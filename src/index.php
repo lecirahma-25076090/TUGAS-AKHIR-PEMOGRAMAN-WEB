@@ -1,7 +1,7 @@
 
 <?php
 require_once 'config/koneksi.php';
-?>
+?>git 
 <!DOCTYPE html>
 <html lang="id">
 <head>
