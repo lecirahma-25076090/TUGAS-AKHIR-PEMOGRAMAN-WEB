@@ -135,7 +135,7 @@ $keranjang = $_SESSION['keranjang'] ?? [];
 
 <body>
 
-<?php include "../components/navbar.php"; ?>
+<?php include "../components/novbar.php"; ?>
 
 <div class="container-keranjang">
 

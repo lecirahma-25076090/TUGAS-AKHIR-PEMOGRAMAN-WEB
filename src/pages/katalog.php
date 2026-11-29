@@ -47,9 +47,9 @@ include __DIR__ . '/../components/novbar.php';
                         <p class="product-stock">Stok: <?= (int)$p['stok'] ?></p>
                         <div class="product-actions">
                             <a href="detail_produk.php?id=<?= (int)$p['id_produk'] ?>" class="btn-outline">Detail</a>
-                            <a href="keranjang.php?tambah=<?= (int)$p['id_produk'] ?>" class="btn-primary">+ Keranjang</a>
+                            
                         </div>
-                    </div>
+                    </div><a href="../proses/proses_keranjang.php?id=<?= (int)$p['id_produk'] ?>" class="btn-primary">+ Keranjang</a>
                 </div>
             <?php endwhile; ?>
         <?php else: ?>
