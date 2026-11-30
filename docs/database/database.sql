@@ -1,3 +1,4 @@
+
 -- =====================================================
 -- DATABASE SISTEM PEMESANAN BUKET
 -- BLOOMCRAFT
@@ -114,6 +115,7 @@ CREATE TABLE IF NOT EXISTS pembayaran (
     id_pembayaran INT AUTO_INCREMENT PRIMARY KEY,
     id_pesanan INT NOT NULL UNIQUE,
     metode_pembayaran VARCHAR(50) NOT NULL,
+    nama_pengirim VARCHAR(100) NOT NULL,
     bukti_pembayaran VARCHAR(255),
     tanggal_pembayaran DATETIME NULL,
     status_pembayaran VARCHAR(30) NOT NULL DEFAULT 'menunggu verifikasi',
