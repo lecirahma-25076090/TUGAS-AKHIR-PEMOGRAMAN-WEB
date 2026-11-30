@@ -1,12 +1,20 @@
-
 -- =====================================================
 -- DATABASE SISTEM PEMESANAN BUKET
+-- BLOOMCRAFT
 -- =====================================================
 
+-- Membuat database jika belum tersedia
 CREATE DATABASE IF NOT EXISTS pemesanan_buket;
+
+-- Menggunakan database pemesanan_buket
 USE pemesanan_buket;
 
--- 1. Tabel Admin
+
+-- =====================================================
+-- 1. TABEL ADMIN
+-- Menyimpan akun administrator website
+-- =====================================================
+
 CREATE TABLE IF NOT EXISTS admin (
     id_admin INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(50) NOT NULL UNIQUE,
@@ -14,7 +22,12 @@ CREATE TABLE IF NOT EXISTS admin (
     nama_admin VARCHAR(100) NOT NULL
 );
 
--- 2. Tabel Pelanggan
+
+-- =====================================================
+-- 2. TABEL PELANGGAN
+-- Menyimpan informasi pelanggan
+-- =====================================================
+
 CREATE TABLE IF NOT EXISTS pelanggan (
     id_pelanggan INT AUTO_INCREMENT PRIMARY KEY,
     nama_pelanggan VARCHAR(100) NOT NULL,
@@ -22,7 +35,12 @@ CREATE TABLE IF NOT EXISTS pelanggan (
     email VARCHAR(100) NULL
 );
 
--- 3. Tabel Produk
+
+-- =====================================================
+-- 3. TABEL PRODUK
+-- Menyimpan data produk buket
+-- =====================================================
+
 CREATE TABLE IF NOT EXISTS produk (
     id_produk INT AUTO_INCREMENT PRIMARY KEY,
     nama_produk VARCHAR(150) NOT NULL,
@@ -30,10 +48,16 @@ CREATE TABLE IF NOT EXISTS produk (
     harga DECIMAL(12,2) NOT NULL,
     stok INT NOT NULL DEFAULT 0,
     gambar VARCHAR(255),
-    status_produk VARCHAR(20) NOT NULL DEFAULT 'tersedia'
+    status_produk VARCHAR(20) NOT NULL DEFAULT 'tersedia',
+    kategori VARCHAR(100) NOT NULL DEFAULT 'Bunga Segar'
 );
 
--- 4. Tabel Pesanan
+
+-- =====================================================
+-- 4. TABEL PESANAN
+-- Menyimpan transaksi pemesanan pelanggan
+-- =====================================================
+
 CREATE TABLE IF NOT EXISTS pesanan (
     id_pesanan INT AUTO_INCREMENT PRIMARY KEY,
     id_pelanggan INT NOT NULL,
@@ -42,6 +66,7 @@ CREATE TABLE IF NOT EXISTS pesanan (
     tanggal_pesan DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     tanggal_pengiriman DATE NOT NULL,
     alamat_pengiriman TEXT NOT NULL,
+    catatan_kartu TEXT NULL,
     total_harga DECIMAL(12,2) NOT NULL,
     status_pesanan VARCHAR(30) NOT NULL DEFAULT 'menunggu pembayaran',
 
@@ -55,7 +80,12 @@ CREATE TABLE IF NOT EXISTS pesanan (
         ON DELETE SET NULL
 );
 
--- 5. Tabel Detail Pesanan
+
+-- =====================================================
+-- 5. TABEL DETAIL PESANAN
+-- Menyimpan rincian produk dalam setiap pesanan
+-- =====================================================
+
 CREATE TABLE IF NOT EXISTS detail_pesanan (
     id_detail INT AUTO_INCREMENT PRIMARY KEY,
     id_pesanan INT NOT NULL,
@@ -74,7 +104,12 @@ CREATE TABLE IF NOT EXISTS detail_pesanan (
         REFERENCES produk(id_produk)
 );
 
--- 6. Tabel Pembayaran
+
+-- =====================================================
+-- 6. TABEL PEMBAYARAN
+-- Menyimpan informasi pembayaran pesanan
+-- =====================================================
+
 CREATE TABLE IF NOT EXISTS pembayaran (
     id_pembayaran INT AUTO_INCREMENT PRIMARY KEY,
     id_pesanan INT NOT NULL UNIQUE,
