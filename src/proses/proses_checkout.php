@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 require_once "../config/koneksi.php";
@@ -21,7 +22,7 @@ $alamat_pengiriman = trim($_POST['alamat_pengiriman'] ?? '');
 $tanggal_kirim = trim($_POST['tanggal_kirim'] ?? '');
 $catatan_kartu = trim($_POST['catatan_kartu'] ?? '');
 
-// Validasi input
+// Validasi data checkout
 if (
     $nama_pelanggan === '' ||
     $no_hp === '' ||
@@ -34,20 +35,25 @@ if (
 // Validasi tanggal pengiriman
 $tanggal = DateTime::createFromFormat('Y-m-d', $tanggal_kirim);
 
-if (!$tanggal || $tanggal->format('Y-m-d') !== $tanggal_kirim || $tanggal_kirim < date('Y-m-d')) {
+if (
+    !$tanggal ||
+    $tanggal->format('Y-m-d') !== $tanggal_kirim ||
+    $tanggal_kirim < date('Y-m-d')
+) {
     die("Tanggal pengiriman tidak valid.");
 }
 
-// Mengambil ID produk dari keranjang
+// Mengambil keranjang dari session
 $keranjang = $_SESSION['keranjang'];
-$total_harga = 0;
 $items = [];
+$total_harga = 0;
 
+// Memulai transaksi database
 mysqli_begin_transaction($conn);
 
 try {
 
-    // Memeriksa stok dan harga produk langsung dari database
+    // Memeriksa produk, harga dan stok dari database
     foreach ($keranjang as $id_produk => $item) {
 
         $id_produk = (int)$id_produk;
@@ -58,9 +64,12 @@ try {
         }
 
         // Mengunci data produk selama transaksi
-        $stmt = mysqli_prepare($conn, 
-            "SELECT id_produk, nama_produk, harga, stok 
-             FROM produk WHERE id_produk = ? FOR UPDATE"
+        $stmt = mysqli_prepare(
+            $conn,
+            "SELECT id_produk, nama_produk, harga, stok
+             FROM produk
+             WHERE id_produk = ?
+             FOR UPDATE"
         );
 
         mysqli_stmt_bind_param($stmt, "i", $id_produk);
@@ -92,52 +101,76 @@ try {
         ];
     }
 
+    // Memastikan keranjang memiliki produk
     if (empty($items)) {
         throw new Exception("Keranjang tidak memiliki produk.");
     }
 
-    // Membuat kode pesanan
-    $kode_pesanan = 'BKT-' . date('ymd') . '-' . strtoupper(bin2hex(random_bytes(2)));
-
-    // Menyimpan data pesanan
-    $stmt = mysqli_prepare($conn, 
-        "INSERT INTO pesanan (
-            kode_pesanan,
-            nama_pelanggan,
-            no_hp,
-            alamat_pengiriman,
-            catatan_kartu,
-            tanggal_kirim,
-            total_harga,
-            status_pesanan
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, 'Menunggu Pembayaran')"
+    // Menyimpan data pelanggan
+    $stmt = mysqli_prepare(
+        $conn,
+        "INSERT INTO pelanggan (nama_pelanggan, no_whatsapp)
+         VALUES (?, ?)"
     );
 
     mysqli_stmt_bind_param(
         $stmt,
-        "ssssssi",
-        $kode_pesanan,
+        "ss",
         $nama_pelanggan,
-        $no_hp,
+        $no_hp
+    );
+
+    mysqli_stmt_execute($stmt);
+
+    $id_pelanggan = mysqli_insert_id($conn);
+
+    mysqli_stmt_close($stmt);
+
+    // Membuat kode pesanan
+    $kode_pesanan = 'BKT-' . date('ymd') . '-' .
+                    strtoupper(bin2hex(random_bytes(2)));
+
+    // Menyimpan data pesanan
+    $stmt = mysqli_prepare(
+        $conn,
+        "INSERT INTO pesanan (
+            id_pelanggan,
+            kode_pesanan,
+            tanggal_pengiriman,
+            alamat_pengiriman,
+            catatan_kartu,
+            total_harga,
+            status_pesanan
+        ) VALUES (?, ?, ?, ?, ?, ?, 'menunggu pembayaran')"
+    );
+
+    mysqli_stmt_bind_param(
+        $stmt,
+        "issssi",
+        $id_pelanggan,
+        $kode_pesanan,
+        $tanggal_kirim,
         $alamat_pengiriman,
         $catatan_kartu,
-        $tanggal_kirim,
         $total_harga
     );
 
     mysqli_stmt_execute($stmt);
+
     $id_pesanan = mysqli_insert_id($conn);
+
     mysqli_stmt_close($stmt);
 
     // Menyimpan detail setiap produk pesanan
     foreach ($items as $item) {
 
-        $stmt = mysqli_prepare($conn,
+        $stmt = mysqli_prepare(
+            $conn,
             "INSERT INTO detail_pesanan (
                 id_pesanan,
                 id_produk,
                 jumlah,
-                harga_satuan,
+                harga_saat_pesan,
                 subtotal
             ) VALUES (?, ?, ?, ?, ?)"
         );
@@ -156,8 +189,11 @@ try {
         mysqli_stmt_close($stmt);
 
         // Mengurangi stok produk
-        $stmt = mysqli_prepare($conn,
-            "UPDATE produk SET stok = stok - ? WHERE id_produk = ?"
+        $stmt = mysqli_prepare(
+            $conn,
+            "UPDATE produk
+             SET stok = stok - ?
+             WHERE id_produk = ?"
         );
 
         mysqli_stmt_bind_param(
@@ -171,19 +207,22 @@ try {
         mysqli_stmt_close($stmt);
     }
 
-    // Menyelesaikan transaksi
+    // Menyelesaikan transaksi database
     mysqli_commit($conn);
 
-    // Mengosongkan keranjang setelah pesanan berhasil
+    // Mengosongkan keranjang setelah berhasil
     unset($_SESSION['keranjang']);
 
     // Mengarahkan ke halaman konfirmasi
-    header("Location: ../pages/konfirmasi.php?kode=" . urlencode($kode_pesanan));
+    header(
+        "Location: ../pages/konfirmasi.php?kode=" .
+        urlencode($kode_pesanan)
+    );
     exit;
 
 } catch (Throwable $e) {
 
-    // Membatalkan perubahan database jika terjadi kegagalan
+    // Membatalkan transaksi jika terjadi kegagalan
     mysqli_rollback($conn);
 
     die("Checkout gagal: " . htmlspecialchars($e->getMessage()));
