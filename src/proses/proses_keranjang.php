@@ -1,69 +1,123 @@
 <?php
+// Memulai session untuk menyimpan keranjang belanja
 session_start();
 
-require_once "../config/koneksi.php";
+// Menghubungkan dengan database
+require_once __DIR__ . '/../config/koneksi.php';
 
-// Memastikan ID produk dikirim
-if (!isset($_GET['id'])) {
+// Fungsi untuk mengarahkan pengguna kembali ke katalog
+function kembaliKeKatalog()
+{
     header("Location: ../pages/katalog.php");
     exit;
 }
 
+// Memastikan ID produk dikirim melalui URL
+if (!isset($_GET['id'])) {
+    kembaliKeKatalog();
+}
+
+// Mengubah ID produk menjadi integer
 $id_produk = (int) $_GET['id'];
 
+// Memastikan ID produk valid
 if ($id_produk <= 0) {
-    header("Location: ../pages/katalog.php");
-    exit;
+    kembaliKeKatalog();
 }
 
-// Mengambil produk dari database
-$stmt = mysqli_prepare($conn, "SELECT * FROM produk WHERE id_produk = ?");
+// Mengambil produk dari database menggunakan prepared statement
+$stmt = mysqli_prepare(
+    $conn,
+    "SELECT id_produk, nama_produk, harga, stok, gambar, status_produk
+     FROM produk
+     WHERE id_produk = ?"
+);
+
+// Mengikat ID produk ke query
 mysqli_stmt_bind_param($stmt, "i", $id_produk);
+
+// Menjalankan query
 mysqli_stmt_execute($stmt);
 
+// Mengambil hasil query
 $result = mysqli_stmt_get_result($stmt);
 
-if (!$result || mysqli_num_rows($result) == 0) {
+// Memastikan produk ditemukan
+if (!$result || mysqli_num_rows($result) === 0) {
+
+    $_SESSION['pesan_keranjang'] = "Produk tidak ditemukan.";
+
     header("Location: ../pages/katalog.php");
     exit;
 }
 
+// Mengambil data produk
 $produk = mysqli_fetch_assoc($result);
 
-// Memastikan produk tersedia
-if ((int)$produk['stok'] <= 0) {
+// Menutup statement
+mysqli_stmt_close($stmt);
+
+// Memastikan produk berstatus tersedia
+if ($produk['status_produk'] !== 'tersedia') {
+
+    $_SESSION['pesan_keranjang'] = "Produk sedang tidak tersedia.";
+
     header("Location: ../pages/katalog.php");
     exit;
 }
 
-// Membuat keranjang jika belum ada
-if (!isset($_SESSION['keranjang'])) {
+// Memastikan stok produk masih tersedia
+if ((int)$produk['stok'] <= 0) {
+
+    $_SESSION['pesan_keranjang'] = "Stok produk sudah habis.";
+
+    header("Location: ../pages/katalog.php");
+    exit;
+}
+
+// Membuat keranjang jika belum tersedia
+if (!isset($_SESSION['keranjang']) || !is_array($_SESSION['keranjang'])) {
     $_SESSION['keranjang'] = [];
 }
 
 // Mengecek apakah produk sudah ada di keranjang
 if (isset($_SESSION['keranjang'][$id_produk])) {
 
+    // Mengambil jumlah produk saat ini di keranjang
     $jumlah_sekarang = (int) $_SESSION['keranjang'][$id_produk]['jumlah'];
 
-    // Menambah jumlah jika tidak melebihi stok
+    // Memastikan penambahan jumlah tidak melebihi stok
     if ($jumlah_sekarang < (int)$produk['stok']) {
+
+        // Menambah jumlah produk
         $_SESSION['keranjang'][$id_produk]['jumlah']++;
+
+        $_SESSION['pesan_keranjang'] =
+            "Jumlah " . $produk['nama_produk'] . " berhasil ditambahkan.";
+
+    } else {
+
+        // Memberikan pesan jika jumlah sudah mencapai stok
+        $_SESSION['pesan_keranjang'] =
+            "Jumlah produk sudah mencapai batas stok yang tersedia.";
     }
 
 } else {
 
-    // Memasukkan produk baru ke keranjang
+    // Menambahkan produk baru ke keranjang
     $_SESSION['keranjang'][$id_produk] = [
-        'id_produk' => $produk['id_produk'],
+        'id_produk' => (int) $produk['id_produk'],
         'nama'      => $produk['nama_produk'],
-        'harga'     => $produk['harga'],
+        'harga'     => (float) $produk['harga'],
         'gambar'    => $produk['gambar'],
         'jumlah'    => 1
     ];
+
+    $_SESSION['pesan_keranjang'] =
+        $produk['nama_produk'] . " berhasil ditambahkan ke keranjang.";
 }
 
-// Mengarahkan ke halaman keranjang
+// Mengarahkan pengguna ke halaman keranjang
 header("Location: ../pages/keranjang.php");
 exit;
 ?>
