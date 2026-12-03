@@ -1,12 +1,17 @@
+
 <?php
 require_once __DIR__ . '/../config/koneksi.php';
 
+// Proses logout harus dijalankan terlebih dahulu
 if (isset($_GET['logout'])) {
-    unset($_SESSION['admin_id'], $_SESSION['admin_username'], $_SESSION['admin_nama']);
+    session_unset();
+    session_destroy();
+
     header("Location: login.php");
     exit;
 }
 
+// Jika admin sudah login, arahkan ke dashboard
 if (isset($_SESSION['admin_id'])) {
     header("Location: dashboard.php");
     exit;
@@ -14,24 +19,44 @@ if (isset($_SESSION['admin_id'])) {
 
 $error = "";
 
+// Proses login
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username = mysqli_real_escape_string($conn, trim($_POST['username'] ?? ''));
+    $username = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';
 
     if ($username === '' || $password === '') {
         $error = "Username dan password wajib diisi.";
     } else {
-        $query = mysqli_query($conn, "SELECT * FROM admin WHERE username = '$username' LIMIT 1");
-        $admin = mysqli_fetch_assoc($query);
+        $query = "SELECT id_admin, username, password, nama_admin
+                  FROM admin
+                  WHERE username = ?
+                  LIMIT 1";
 
-        if ($admin && (password_verify($password, $admin['password']) || $password === $admin['password'])) {
-            $_SESSION['admin_id'] = $admin['id_admin'];
-            $_SESSION['admin_username'] = $admin['username'];
-            $_SESSION['admin_nama'] = $admin['nama_lengkap'];
-            header("Location: dashboard.php");
-            exit;
+        $stmt = mysqli_prepare($conn, $query);
+
+        if ($stmt) {
+            mysqli_stmt_bind_param($stmt, "s", $username);
+            mysqli_stmt_execute($stmt);
+
+            $result = mysqli_stmt_get_result($stmt);
+            $admin = mysqli_fetch_assoc($result);
+
+            mysqli_stmt_close($stmt);
+
+            if ($admin && password_verify($password, $admin['password'])) {
+                session_regenerate_id(true);
+
+                $_SESSION['admin_id'] = $admin['id_admin'];
+                $_SESSION['admin_username'] = $admin['username'];
+                $_SESSION['admin_nama'] = $admin['nama_admin'];
+
+                header("Location: dashboard.php");
+                exit;
+            } else {
+                $error = "Username atau password tidak sesuai.";
+            }
         } else {
-            $error = "Username atau password tidak sesuai.";
+            $error = "Terjadi kesalahan saat memproses login.";
         }
     }
 }
@@ -54,18 +79,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
 
         <?php if ($error): ?>
-            <div class="alert-error"><?= htmlspecialchars($error) ?></div>
+            <div class="alert-error">
+                <?= htmlspecialchars($error) ?>
+            </div>
         <?php endif; ?>
 
         <form method="POST" class="admin-form">
             <div class="form-group">
                 <label for="username">Username</label>
-                <input type="text" id="username" name="username" class="form-control" required autofocus>
+                <input type="text" id="username" name="username"
+                       class="form-control" required autofocus>
             </div>
 
             <div class="form-group">
                 <label for="password">Password</label>
-                <input type="password" id="password" name="password" class="form-control" required>
+                <input type="password" id="password" name="password"
+                       class="form-control" required>
             </div>
 
             <button type="submit" class="btn-primary-admin btn-full">
@@ -74,7 +103,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </form>
 
         <div class="login-footer">
-            <a href="../index.php"><i class="fa-solid fa-arrow-left"></i> Kembali ke Halaman Pelanggan</a>
+            <a href="../index.php">
+                <i class="fa-solid fa-arrow-left"></i>
+                Kembali ke Halaman Pelanggan
+            </a>
         </div>
     </div>
 </body>
