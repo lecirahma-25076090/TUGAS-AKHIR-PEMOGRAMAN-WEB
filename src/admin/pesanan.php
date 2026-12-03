@@ -6,17 +6,27 @@ if (!isset($_SESSION['admin_id'])) {
     exit;
 }
 
+
 $filter_status = isset($_GET['status']) ? mysqli_real_escape_string($conn, $_GET['status']) : '';
+
 $where = "";
+
 if ($filter_status !== '') {
-    $where = "WHERE status_pesanan = '$filter_status'";
+    $where = "WHERE LOWER(p.status_pesanan) = LOWER('$filter_status')";
 }
 
 $q_pesanan = mysqli_query($conn, "
-    SELECT * FROM pesanan
+    SELECT
+        p.*,
+        pl.nama_pelanggan,
+        pl.no_whatsapp
+    FROM pesanan p
+    LEFT JOIN pelanggan pl
+        ON p.id_pelanggan = pl.id_pelanggan
     $where
-    ORDER BY created_at DESC
+    ORDER BY p.tanggal_pesan DESC
 ");
+
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -73,8 +83,8 @@ $q_pesanan = mysqli_query($conn, "
                                     <tr>
                                         <td><strong><?= htmlspecialchars($row['kode_pesanan']) ?></strong></td>
                                         <td><?= htmlspecialchars($row['nama_pelanggan']) ?></td>
-                                        <td><?= htmlspecialchars($row['no_hp']) ?></td>
-                                        <td><?= htmlspecialchars($row['tanggal_kirim']) ?></td>
+                                        <td><?= htmlspecialchars($row['no_whatsapp'] ?? '-') ?></td>
+                                        <td><?= htmlspecialchars($row['tanggal_pengiriman'] ?? '-') ?></td>
                                         <td><?= formatRupiah((int)$row['total_harga']) ?></td>
                                         <td><span class="badge-status"><?= htmlspecialchars($row['status_pesanan']) ?></span></td>
                                         <td>
