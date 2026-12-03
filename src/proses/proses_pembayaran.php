@@ -13,6 +13,7 @@ $kode_pesanan = trim($_POST['kode_pesanan'] ?? '');
 $metode = trim($_POST['metode_pembayaran'] ?? '');
 $nama_pengirim = trim($_POST['nama_pengirim'] ?? '');
 
+// Fungsi untuk kembali ke halaman pembayaran jika terjadi kesalahan
 function kembali($kode, $error) {
     header(
         "Location: ../pages/pembayaran.php?kode=" .
@@ -43,7 +44,7 @@ if (strlen($nama_pengirim) > 100) {
     kembali($kode_pesanan, "Nama pengirim maksimal 100 karakter.");
 }
 
-// Validasi file
+// Validasi file bukti pembayaran
 if (
     !isset($_FILES['bukti_transfer']) ||
     $_FILES['bukti_transfer']['error'] !== UPLOAD_ERR_OK
@@ -93,6 +94,9 @@ if (!is_dir($dir_bukti)) {
 $nama_bukti = 'bukti_' . bin2hex(random_bytes(16)) . '.' . $ekstensi;
 $path_bukti = $dir_bukti . $nama_bukti;
 
+// Menyiapkan variabel bukti lama
+$bukti_lama = null;
+
 // Memulai transaksi database
 mysqli_begin_transaction($conn);
 
@@ -123,7 +127,7 @@ try {
     $id_pesanan = (int)$pesanan['id_pesanan'];
     $status_pesanan = strtolower(trim($pesanan['status_pesanan']));
 
-    // Memastikan pesanan belum masuk tahap pembayaran
+    // Memastikan pesanan masih menunggu pembayaran
     if ($status_pesanan !== 'menunggu pembayaran') {
         throw new Exception(
             "Pesanan tidak dapat dibayar karena statusnya bukan menunggu pembayaran."
@@ -133,10 +137,11 @@ try {
     // Memeriksa apakah pembayaran sudah pernah dicatat
     $stmt = mysqli_prepare(
         $conn,
-        "SELECT id_pembayaran
+        "SELECT id_pembayaran, status_pembayaran, bukti_pembayaran
          FROM pembayaran
          WHERE id_pesanan = ?
-         LIMIT 1"
+         LIMIT 1
+         FOR UPDATE"
     );
 
     mysqli_stmt_bind_param($stmt, "i", $id_pesanan);
@@ -147,41 +152,93 @@ try {
 
     mysqli_stmt_close($stmt);
 
+    // Jika pembayaran sudah ada, hanya izinkan upload ulang
+    // ketika status pembayaran sebelumnya tidak valid
     if ($pembayaran_lama) {
-        throw new Exception("Pesanan ini sudah memiliki data pembayaran.");
+
+        $status_pembayaran_lama = strtolower(
+            trim($pembayaran_lama['status_pembayaran'])
+        );
+
+        if ($status_pembayaran_lama !== 'tidak valid') {
+            throw new Exception(
+                "Pembayaran sudah dikirim dan tidak dapat diunggah ulang."
+            );
+        }
+
+        $bukti_lama = $pembayaran_lama['bukti_pembayaran'];
     }
 
-    // Memindahkan file bukti ke folder penyimpanan
+    // Memindahkan file bukti baru ke folder penyimpanan
     if (!move_uploaded_file($file['tmp_name'], $path_bukti)) {
         throw new Exception("Gagal menyimpan file bukti pembayaran.");
     }
 
-    // Menyimpan data pembayaran
-    $stmt = mysqli_prepare(
-        $conn,
-        "INSERT INTO pembayaran (
-            id_pesanan,
-            metode_pembayaran,
-            nama_pengirim,
-            bukti_pembayaran,
-            tanggal_pembayaran,
-            status_pembayaran
-        ) VALUES (?, ?, ?, ?, NOW(), 'menunggu verifikasi')"
-    );
+    // Menyimpan pembayaran baru atau memperbarui pembayaran lama
+    if ($pembayaran_lama) {
 
-    mysqli_stmt_bind_param(
-        $stmt,
-        "isss",
-        $id_pesanan,
-        $metode,
-        $nama_pengirim,
-        $nama_bukti
-    );
+        // Memperbarui data pembayaran yang sebelumnya ditolak
+        $id_pembayaran = (int)$pembayaran_lama['id_pembayaran'];
 
+        $stmt = mysqli_prepare(
+            $conn,
+            "UPDATE pembayaran
+             SET metode_pembayaran = ?,
+                 nama_pengirim = ?,
+                 bukti_pembayaran = ?,
+                 tanggal_pembayaran = NOW(),
+                 status_pembayaran = 'menunggu verifikasi'
+             WHERE id_pembayaran = ?"
+        );
+
+        mysqli_stmt_bind_param(
+            $stmt,
+            "sssi",
+            $metode,
+            $nama_pengirim,
+            $nama_bukti,
+            $id_pembayaran
+        );
+
+    } else {
+
+        // Menyimpan pembayaran pertama kali
+        $stmt = mysqli_prepare(
+            $conn,
+            "INSERT INTO pembayaran (
+                id_pesanan,
+                metode_pembayaran,
+                nama_pengirim,
+                bukti_pembayaran,
+                tanggal_pembayaran,
+                status_pembayaran
+            ) VALUES (?, ?, ?, ?, NOW(), 'menunggu verifikasi')"
+        );
+
+        mysqli_stmt_bind_param(
+            $stmt,
+            "isss",
+            $id_pesanan,
+            $metode,
+            $nama_pengirim,
+            $nama_bukti
+        );
+    }
+
+    // Menjalankan INSERT atau UPDATE pembayaran
     mysqli_stmt_execute($stmt);
+
+    // Memastikan pembayaran lama berhasil diperbarui
+    if (
+        $pembayaran_lama &&
+        mysqli_stmt_affected_rows($stmt) < 1
+    ) {
+        throw new Exception("Data pembayaran gagal diperbarui.");
+    }
+
     mysqli_stmt_close($stmt);
 
-    // Mengubah status pesanan
+    // Mengubah status pesanan menjadi menunggu verifikasi
     $stmt = mysqli_prepare(
         $conn,
         "UPDATE pesanan
@@ -193,14 +250,25 @@ try {
     mysqli_stmt_execute($stmt);
     mysqli_stmt_close($stmt);
 
-    // Menyelesaikan transaksi
+    // Menyelesaikan transaksi database
     mysqli_commit($conn);
+
+    // Menghapus bukti lama setelah transaksi berhasil
+    if ($bukti_lama) {
+        $path_bukti_lama = $dir_bukti . basename($bukti_lama);
+
+        if (is_file($path_bukti_lama)) {
+            unlink($path_bukti_lama);
+        }
+    }
 
     // Mengarahkan pelanggan setelah pembayaran berhasil dikirim
     header(
         "Location: ../pages/pembayaran.php?kode=" .
         urlencode($kode_pesanan) .
-        "&pesan=" . urlencode("Bukti pembayaran berhasil dikirim dan menunggu verifikasi admin.")
+        "&pesan=" . urlencode(
+            "Bukti pembayaran berhasil dikirim dan menunggu verifikasi admin."
+        )
     );
     exit;
 
@@ -209,11 +277,10 @@ try {
     // Membatalkan transaksi jika terjadi kegagalan
     mysqli_rollback($conn);
 
-    // Menghapus file jika sudah terlanjur dipindahkan
+    // Menghapus file baru jika sudah terlanjur dipindahkan
     if (file_exists($path_bukti)) {
         unlink($path_bukti);
     }
 
     kembali($kode_pesanan, $e->getMessage());
 }
-?>
