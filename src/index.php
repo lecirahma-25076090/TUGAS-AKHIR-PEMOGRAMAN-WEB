@@ -1,7 +1,6 @@
-
 <?php
 require_once 'config/koneksi.php';
-?>git 
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -15,14 +14,14 @@ require_once 'config/koneksi.php';
     <header class="navbar">
         <div class="logo">Bloomify<span>.</span></div>
 
-        <nav>
-            <a href="index.php" class="active">Beranda</a>
-            <a href="#">Katalog</a>
-            <a href="#">Cara Pemesanan</a>
-            <a href="#">Tentang Kami</a>
-        </nav>
+       <nav>
+    <a href="index.php" class="active">Beranda</a>
+    <a href="pages/katalog.php">Katalog</a>
+    <a href="#cara-pemesanan">Cara Pemesanan</a>
+    <a href="#tentang-kami">Tentang Kami</a>
+</nav>
 
-        <a href="#" class="btn-cart">Keranjang</a>
+<a href="pages/keranjang.php" class="btn-cart">Keranjang</a>
     </header>
 
     <section class="hero">
@@ -37,8 +36,7 @@ require_once 'config/koneksi.php';
                 Temukan buket cantik yang dirangkai dengan penuh cinta
                 untuk setiap momen istimewa orang tersayang.
             </p>
-
-            <a href="#" class="btn-primary">Lihat Koleksi Buket</a>
+                <a href="pages/katalog.php" class="btn-primary">Lihat Koleksi Buket</a>
         </div>
 
         <div class="hero-image">
