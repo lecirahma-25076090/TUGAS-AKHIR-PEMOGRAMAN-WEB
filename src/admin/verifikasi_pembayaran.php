@@ -1,3 +1,4 @@
+
 <?php
 require_once __DIR__ . '/../config/koneksi.php';
 
@@ -9,31 +10,120 @@ if (!isset($_SESSION['admin_id'])) {
 $pesan = "";
 $error = "";
 
+// Proses verifikasi pembayaran
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi_verifikasi'])) {
-    $id_pembayaran = (int)$_POST['id_pembayaran'];
-    $id_pesanan    = (int)$_POST['id_pesanan'];
-    $status_verif  = $_POST['status_verifikasi'] ?? '';
 
-    if ($id_pembayaran > 0 && $id_pesanan > 0 && in_array($status_verif, ['Valid', 'Tidak Valid'], true)) {
-        $verif_sql = mysqli_real_escape_string($conn, $status_verif);
-        mysqli_query($conn, "UPDATE pembayaran SET status_verifikasi = '$verif_sql' WHERE id_pembayaran = $id_pembayaran");
+    $id_pembayaran = (int) ($_POST['id_pembayaran'] ?? 0);
+    $id_pesanan = (int) ($_POST['id_pesanan'] ?? 0);
+    $status_verif = $_POST['status_pembayaran'] ?? '';
 
-        $status_pesanan_baru = ($status_verif === 'Valid') ? 'Diproses' : 'Menunggu Pembayaran';
-        mysqli_query($conn, "UPDATE pesanan SET status_pesanan = '$status_pesanan_baru' WHERE id_pesanan = $id_pesanan");
+    $allowed_status = ['valid', 'tidak valid'];
 
-        $pesan = "Status pembayaran diperbarui menjadi '$status_verif' dan status pesanan menjadi '$status_pesanan_baru'.";
+    if (
+        $id_pembayaran > 0 &&
+        $id_pesanan > 0 &&
+        in_array($status_verif, $allowed_status, true)
+    ) {
+
+        // Tentukan status pesanan berdasarkan hasil verifikasi
+        $status_pesanan_baru = ($status_verif === 'valid')
+            ? 'diproses'
+            : 'menunggu pembayaran';
+
+        mysqli_begin_transaction($conn);
+
+        try {
+
+            // Update status pembayaran
+            $stmt_bayar = mysqli_prepare($conn, "
+                UPDATE pembayaran
+                SET status_pembayaran = ?
+                WHERE id_pembayaran = ?
+                AND id_pesanan = ?
+            ");
+
+            if (!$stmt_bayar) {
+                throw new Exception("Gagal menyiapkan query pembayaran.");
+            }
+
+            mysqli_stmt_bind_param(
+                $stmt_bayar,
+                "sii",
+                $status_verif,
+                $id_pembayaran,
+                $id_pesanan
+            );
+
+            if (!mysqli_stmt_execute($stmt_bayar)) {
+                throw new Exception("Gagal memperbarui status pembayaran.");
+            }
+
+            if (mysqli_stmt_affected_rows($stmt_bayar) === -1) {
+                throw new Exception("Data pembayaran tidak berhasil diperbarui.");
+            }
+
+            mysqli_stmt_close($stmt_bayar);
+
+            // Update status pesanan
+            $stmt_pesanan = mysqli_prepare($conn, "
+                UPDATE pesanan
+                SET status_pesanan = ?
+                WHERE id_pesanan = ?
+            ");
+
+            if (!$stmt_pesanan) {
+                throw new Exception("Gagal menyiapkan query pesanan.");
+            }
+
+            mysqli_stmt_bind_param(
+                $stmt_pesanan,
+                "si",
+                $status_pesanan_baru,
+                $id_pesanan
+            );
+
+            if (!mysqli_stmt_execute($stmt_pesanan)) {
+                throw new Exception("Gagal memperbarui status pesanan.");
+            }
+
+            mysqli_stmt_close($stmt_pesanan);
+
+            mysqli_commit($conn);
+
+            $pesan = "Pembayaran berhasil diperbarui menjadi '" .
+                $status_verif . "' dan status pesanan menjadi '" .
+                $status_pesanan_baru . "'.";
+
+        } catch (Throwable $e) {
+
+            mysqli_rollback($conn);
+            $error = "Verifikasi gagal: " . $e->getMessage();
+
+        }
+
     } else {
         $error = "Data verifikasi tidak valid.";
     }
 }
 
+// Ambil daftar pembayaran beserta data pesanan dan pelanggan
 $q_bayar = mysqli_query($conn, "
-    SELECT pb.*, ps.kode_pesanan, ps.nama_pelanggan, ps.total_harga, ps.status_pesanan
+    SELECT
+        pb.*,
+        ps.kode_pesanan,
+        ps.total_harga,
+        ps.status_pesanan,
+        pl.nama_pelanggan,
+        pl.no_whatsapp
     FROM pembayaran pb
-    JOIN pesanan ps ON pb.id_pesanan = ps.id_pesanan
-    ORDER BY pb.tanggal_bayar DESC
+    JOIN pesanan ps
+        ON pb.id_pesanan = ps.id_pesanan
+    LEFT JOIN pelanggan pl
+        ON ps.id_pelanggan = pl.id_pelanggan
+    ORDER BY pb.tanggal_pembayaran DESC
 ");
 ?>
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -91,18 +181,18 @@ $q_bayar = mysqli_query($conn, "
                                         <td><?= htmlspecialchars($row['metode_pembayaran']) ?></td>
                                         <td><?= formatRupiah((int)$row['total_harga']) ?></td>
                                         <td>
-                                            <a href="../assets/images/bukti/<?= htmlspecialchars($row['bukti_transfer']) ?>" target="_blank" class="link-sm">
+                                            <a href="../assets/images/bukti/<?= htmlspecialchars($row['bukti_pembayaran'] ?? '') ?>" target="_blank" class="link-sm">
                                                 Lihat Bukti
                                             </a>
                                         </td>
-                                        <td><span class="badge-status"><?= htmlspecialchars($row['status_verifikasi']) ?></span></td>
+                                        <td><span class="badge-status"><?= htmlspecialchars($row['status_pembayaran']) ?></span></td>
                                         <td>
                                             <form method="POST" class="verif-actions">
                                                 <input type="hidden" name="id_pembayaran" value="<?= (int)$row['id_pembayaran'] ?>">
                                                 <input type="hidden" name="id_pesanan" value="<?= (int)$row['id_pesanan'] ?>">
-                                                <button type="submit" name="aksi_verifikasi" value="1" onclick="this.form.status_verifikasi.value='Valid'" class="btn-sm-success">Valid</button>
-                                                <button type="submit" name="aksi_verifikasi" value="1" onclick="this.form.status_verifikasi.value='Tidak Valid'" class="btn-sm-danger">Tolak</button>
-                                                <input type="hidden" name="status_verifikasi" value="">
+                                                <button type="submit" name="aksi_verifikasi" value="1" onclick="this.form.status_pembayaran.value='valid'" class="btn-sm-success">Valid</button>
+                                                <button type="submit" name="aksi_verifikasi" value="1" onclick="this.form.status_pembayaran.value='tidak valid'" class="btn-sm-danger">Tolak</button>
+                                                <input type="hidden" name="status_pembayaran" value="">
                                             </form>
                                         </td>
                                     </tr>
