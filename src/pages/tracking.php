@@ -166,6 +166,20 @@ include __DIR__ . '/../components/novbar.php';
                     <?= htmlspecialchars($pembayaran['status_pembayaran']) ?>
                 </p>
 
+                <?php if ($pembayaran['status_pembayaran'] === 'tidak valid'): ?>
+                    <div class="alert-err">
+                        Bukti pembayaran kamu ditolak oleh admin.
+                        Silakan upload ulang bukti pembayaran yang benar.
+                    </div>
+
+                    <a
+                        href="pembayaran.php?kode=<?= urlencode($pesanan['kode_pesanan']) ?>"
+                        class="btn-primary"
+                    >
+                        Upload Ulang Bukti Pembayaran
+                    </a>
+                <?php endif; ?>
+
             <?php else: ?>
                 <p>Belum ada pembayaran yang tercatat.</p>
             <?php endif; ?>
