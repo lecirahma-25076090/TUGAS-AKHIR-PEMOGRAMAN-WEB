@@ -140,6 +140,22 @@ $keranjang = $_SESSION['keranjang'] ?? [];
 <div class="container-keranjang">
 
     <h1>Keranjang Belanja</h1>
+    <?php
+// Menampilkan pesan hasil proses keranjang
+if (isset($_SESSION['pesan_keranjang'])):
+
+    // Mengambil pesan dari session
+    $pesan = $_SESSION['pesan_keranjang'];
+
+    // Menghapus pesan agar tidak muncul berulang kali
+    unset($_SESSION['pesan_keranjang']);
+?>
+
+    <div class="empty-note">
+        <?= htmlspecialchars($pesan) ?>
+    </div>
+
+<?php endif; ?>
 
     <?php if (empty($keranjang)): ?>
 
