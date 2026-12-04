@@ -1,3 +1,4 @@
+
 <?php
 // Menghubungkan halaman katalog dengan database
 require_once __DIR__ . '/../config/koneksi.php';
@@ -20,20 +21,14 @@ $sql .= " AND status_produk = 'tersedia'";
 
 // Filter berdasarkan kategori yang dipilih
 if ($kategori !== '' && $kategori !== 'Semua') {
-
-    // Mengamankan input kategori
     $kat_safe = mysqli_real_escape_string($conn, $kategori);
-
     $sql .= " AND kategori = '$kat_safe'";
 }
 
 // Filter berdasarkan kata kunci pencarian
 if ($cari !== '') {
-
-    // Mengamankan input pencarian
     $cari_safe = mysqli_real_escape_string($conn, $cari);
 
-    // Mencari nama produk atau deskripsi produk
     $sql .= " AND (
         nama_produk LIKE '%$cari_safe%'
         OR deskripsi LIKE '%$cari_safe%'
@@ -60,75 +55,123 @@ $daftar_kategori = [
 include __DIR__ . '/../components/novbar.php';
 ?>
 
-<div class="container">
+<div class="container catalog-page">
 
-    <!-- Judul halaman katalog -->
-    <div class="page-head">
-        <h1>Katalog Buket</h1>
+    <!-- Banner judul katalog -->
+    <section class="catalog-banner">
+        <div class="catalog-banner-content">
+            <span class="catalog-subtitle">
+                SPECIAL FOR EVERY MOMENT
+            </span>
 
-        <p>
-            Pilih buket terbaik untuk wisuda, ulang tahun,
-            anniversary, atau momen spesial lainnya.
-        </p>
-    </div>
+            <h1>Katalog Buket ♡</h1>
 
-    <!-- Form pencarian dan filter kategori -->
-    <form method="GET" class="search-filter-box">
+            <p>
+                Pilih buket terbaik untuk wisuda, ulang tahun,
+                anniversary, atau momen spesial lainnya ♡
+            </p>
+        </div>
 
-        <!-- Input pencarian produk -->
-        <input
-            type="text"
-            name="cari"
-            class="form-input"
-            placeholder="Cari nama buket..."
-            value="<?= htmlspecialchars($cari) ?>"
-        >
+        <div class="catalog-banner-decoration">
+            ♡
+        </div>
+    </section>
 
-        <!-- Pilihan kategori produk -->
-        <select name="kategori" class="form-input">
+    <!-- Filter kategori dan pencarian -->
+    <section class="catalog-filter">
+
+        <!-- Tombol kategori -->
+        <div class="catalog-categories">
 
             <?php foreach ($daftar_kategori as $kat): ?>
 
-                <option
-                    value="<?= htmlspecialchars($kat) ?>"
-                    <?= $kategori === $kat ? 'selected' : '' ?>
+                <a
+                    href="katalog.php?kategori=<?= urlencode($kat) ?>&cari=<?= urlencode($cari) ?>"
+                    class="catalog-category <?= 
+                        ($kategori === $kat || ($kategori === '' && $kat === 'Semua'))
+                        ? 'active' : ''
+                    ?>"
                 >
+
+                    <?php
+                    $ikon = [
+                        'Semua' => '▦',
+                        'Bunga Segar' => '🌸',
+                        'Buket Uang' => '💰',
+                        'Buket Snack' => '🎁',
+                        'Bunga Artifisial' => '🌿',
+                        'Custom' => '⭐'
+                    ];
+                    ?>
+
+                    <span><?= $ikon[$kat] ?></span>
                     <?= htmlspecialchars($kat) ?>
-                </option>
+
+                </a>
 
             <?php endforeach; ?>
 
-        </select>
+        </div>
 
-        <!-- Tombol pencarian -->
-        <button type="submit" class="btn-primary">
-            Cari
-        </button>
+        <!-- Form pencarian -->
+        <form method="GET" class="catalog-search">
 
-    </form>
+            <input
+                type="hidden"
+                name="kategori"
+                value="<?= htmlspecialchars($kategori) ?>"
+            >
+
+            <span class="search-icon">⌕</span>
+
+            <input
+                type="text"
+                name="cari"
+                placeholder="Cari produk..."
+                value="<?= htmlspecialchars($cari) ?>"
+            >
+
+            <button type="submit">Cari</button>
+
+        </form>
+
+    </section>
+
+    <!-- Judul bagian produk -->
+    <div class="catalog-section-heading">
+        <div>
+            <span>OUR COLLECTION</span>
+            <h2>Pilihan Buket</h2>
+        </div>
+
+        <p>Temukan buket cantik untuk orang tersayang ♡</p>
+    </div>
 
     <!-- Menampilkan daftar produk -->
-    <div class="product-grid">
+    <div class="product-grid catalog-product-grid">
 
         <?php if ($q_produk && mysqli_num_rows($q_produk) > 0): ?>
 
             <?php while ($p = mysqli_fetch_assoc($q_produk)): ?>
 
-                <div class="product-card">
+                <div class="product-card catalog-product-card">
 
                     <!-- Gambar produk -->
-                    <img
-                        src="../assets/images/<?= htmlspecialchars($p['gambar'] ?? '') ?>"
-                        alt="<?= htmlspecialchars($p['nama_produk']) ?>"
-                        class="product-img"
-                    >
+                    <div class="catalog-image-wrapper">
 
-                    <div class="product-body">
+                        <img
+                            src="../assets/images/<?= htmlspecialchars($p['gambar'] ?? '') ?>"
+                            alt="<?= htmlspecialchars($p['nama_produk']) ?>"
+                            class="product-img"
+                        >
 
-                        <!-- Kategori produk -->
-                        <span class="product-cat">
+                        <span class="product-cat catalog-product-cat">
                             <?= htmlspecialchars($p['kategori']) ?>
                         </span>
+
+                    </div>
+
+                    <div class="product-body">
 
                         <!-- Nama produk -->
                         <h3>
@@ -142,30 +185,30 @@ include __DIR__ . '/../components/novbar.php';
 
                         <!-- Stok produk -->
                         <p class="product-stock">
+                            <span>●</span>
                             Stok: <?= (int)$p['stok'] ?>
                         </p>
 
-                        <!-- Tombol detail produk -->
-                        <div class="product-actions">
+                        <!-- Tombol detail dan keranjang -->
+                        <div class="product-actions catalog-product-actions">
 
                             <a
                                 href="detail_produk.php?id=<?= (int)$p['id_produk'] ?>"
                                 class="btn-outline"
                             >
-                                Detail
+                                ⌕ Detail
+                            </a>
+
+                            <a
+                                href="../proses/proses_keranjang.php?id=<?= (int)$p['id_produk'] ?>"
+                                class="btn-primary"
+                            >
+                                🛒 + Keranjang
                             </a>
 
                         </div>
 
                     </div>
-
-                    <!-- Tombol menambahkan produk ke keranjang -->
-                    <a
-                        href="../proses/proses_keranjang.php?id=<?= (int)$p['id_produk'] ?>"
-                        class="btn-primary"
-                    >
-                        + Keranjang
-                    </a>
 
                 </div>
 
