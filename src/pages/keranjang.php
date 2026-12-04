@@ -1,16 +1,19 @@
 
 <?php
-session_start();
+// Memulai session jika belum aktif
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+// Menghubungkan database
 require_once "../config/koneksi.php";
 
 // Mengambil data keranjang
 $keranjang = $_SESSION['keranjang'] ?? [];
 
-$total = 0;
-
 // Menghapus produk dari keranjang
 if (isset($_GET['hapus'])) {
-    $id_hapus = $_GET['hapus'];
+    $id_hapus = (int) $_GET['hapus'];
 
     unset($_SESSION['keranjang'][$id_hapus]);
 
@@ -18,13 +21,88 @@ if (isset($_GET['hapus'])) {
     exit;
 }
 
-// Mengubah jumlah produk
-if (isset($_POST['update'])) {
+// Memastikan keranjang berbentuk array
+if (!is_array($keranjang)) {
+    $keranjang = [];
+    $_SESSION['keranjang'] = [];
+}
+
+// Menyesuaikan format data keranjang dengan database
+foreach ($keranjang as $id => $item) {
+
+    $id_produk = (int) $id;
+
+    if ($id_produk <= 0) {
+        unset($_SESSION['keranjang'][$id]);
+        continue;
+    }
+
+    // Mengambil data produk terbaru dari database
+    $stmt = mysqli_prepare(
+        $conn,
+        "SELECT id_produk, nama_produk, harga, stok, gambar, status_produk
+         FROM produk
+         WHERE id_produk = ?"
+    );
+
+    mysqli_stmt_bind_param($stmt, "i", $id_produk);
+    mysqli_stmt_execute($stmt);
+
+    $result = mysqli_stmt_get_result($stmt);
+    $produk = mysqli_fetch_assoc($result);
+
+    mysqli_stmt_close($stmt);
+
+    // Jika produk tidak ditemukan atau tidak tersedia
+    if (
+        !$produk ||
+        $produk['status_produk'] !== 'tersedia' ||
+        (int) $produk['stok'] <= 0
+    ) {
+        unset($_SESSION['keranjang'][$id]);
+        continue;
+    }
+
+    // Mengambil jumlah dari format session lama atau baru
+    if (is_array($item)) {
+        $jumlah = (int) ($item['jumlah'] ?? 1);
+    } else {
+        $jumlah = (int) $item;
+    }
+
+    // Jumlah minimal 1 dan maksimal sesuai stok
+    $jumlah = max(1, min($jumlah, (int) $produk['stok']));
+
+    // Menyimpan kembali dalam format array yang benar
+    $_SESSION['keranjang'][$id_produk] = [
+        'id_produk' => (int) $produk['id_produk'],
+        'nama'      => $produk['nama_produk'],
+        'harga'     => (float) $produk['harga'],
+        'gambar'    => $produk['gambar'],
+        'jumlah'    => $jumlah,
+        'stok'      => (int) $produk['stok']
+    ];
+
+    // Menghapus key lama jika bukan integer yang sama
+    if ((string) $id !== (string) $id_produk) {
+        unset($_SESSION['keranjang'][$id]);
+    }
+}
+
+// Memperbarui jumlah produk
+if (isset($_POST['update']) && isset($_POST['jumlah'])) {
+
     foreach ($_POST['jumlah'] as $id => $jumlah) {
+
+        $id = (int) $id;
         $jumlah = max(1, (int) $jumlah);
 
         if (isset($_SESSION['keranjang'][$id])) {
-            $_SESSION['keranjang'][$id]['jumlah'] = $jumlah;
+
+            $stok = (int) $_SESSION['keranjang'][$id]['stok'];
+
+            $_SESSION['keranjang'][$id]['jumlah'] =
+                min($jumlah, $stok);
         }
     }
 
@@ -32,7 +110,10 @@ if (isset($_POST['update'])) {
     exit;
 }
 
+// Mengambil data keranjang terbaru
 $keranjang = $_SESSION['keranjang'] ?? [];
+
+$total = 0;
 ?>
 
 <!DOCTYPE html>
@@ -40,7 +121,8 @@ $keranjang = $_SESSION['keranjang'] ?? [];
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Keranjang Belanja - Buket Kita</title>
+
+    <title>Keranjang Belanja - Bloomify</title>
 
     <link rel="stylesheet" href="../assets/css/style.css">
 
@@ -140,28 +222,27 @@ $keranjang = $_SESSION['keranjang'] ?? [];
 <div class="container-keranjang">
 
     <h1>Keranjang Belanja</h1>
+
     <?php
-// Menampilkan pesan hasil proses keranjang
-if (isset($_SESSION['pesan_keranjang'])):
+    if (isset($_SESSION['pesan_keranjang'])):
+        $pesan = $_SESSION['pesan_keranjang'];
+        unset($_SESSION['pesan_keranjang']);
+    ?>
 
-    // Mengambil pesan dari session
-    $pesan = $_SESSION['pesan_keranjang'];
+        <div class="empty-note">
+            <?= htmlspecialchars($pesan); ?>
+        </div>
 
-    // Menghapus pesan agar tidak muncul berulang kali
-    unset($_SESSION['pesan_keranjang']);
-?>
-
-    <div class="empty-note">
-        <?= htmlspecialchars($pesan) ?>
-    </div>
-
-<?php endif; ?>
+    <?php endif; ?>
 
     <?php if (empty($keranjang)): ?>
 
         <div class="kosong">
             <h2>Keranjang Kamu Masih Kosong</h2>
-            <p>Yuk, pilih buket favoritmu terlebih dahulu!</p>
+
+            <p>
+                Yuk, pilih buket favoritmu terlebih dahulu!
+            </p>
 
             <a href="katalog.php" class="btn btn-checkout">
                 Lihat Katalog
@@ -173,6 +254,7 @@ if (isset($_SESSION['pesan_keranjang'])):
         <form method="POST">
 
             <table class="tabel-keranjang">
+
                 <thead>
                     <tr>
                         <th>Nama Buket</th>
@@ -197,6 +279,7 @@ if (isset($_SESSION['pesan_keranjang'])):
                     ?>
 
                     <tr>
+
                         <td>
                             <?= htmlspecialchars($nama); ?>
                         </td>
@@ -208,9 +291,10 @@ if (isset($_SESSION['pesan_keranjang'])):
                         <td>
                             <input
                                 type="number"
-                                name="jumlah[<?= htmlspecialchars((string)$id); ?>]"
+                                name="jumlah[<?= (int) $id; ?>]"
                                 value="<?= $jumlah; ?>"
                                 min="1"
+                                max="<?= (int) $item['stok']; ?>"
                             >
                         </td>
 
@@ -220,21 +304,27 @@ if (isset($_SESSION['pesan_keranjang'])):
 
                         <td>
                             <a
-                                href="keranjang.php?hapus=<?= urlencode((string)$id); ?>"
+                                href="keranjang.php?hapus=<?= (int) $id; ?>"
                                 class="btn btn-hapus"
                                 onclick="return confirm('Yakin ingin menghapus buket ini?')"
                             >
                                 Hapus
                             </a>
                         </td>
+
                     </tr>
 
                 <?php endforeach; ?>
 
                 </tbody>
+
             </table>
 
-            <button type="submit" name="update" class="btn btn-update">
+            <button
+                type="submit"
+                name="update"
+                class="btn btn-update"
+            >
                 Perbarui Keranjang
             </button>
 
