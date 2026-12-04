@@ -1,351 +1,365 @@
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+/* ======================================
+   BLOOMCRAFT - KATALOG PINK SOFT
+====================================== */
+
+.catalog-page {
+    padding-top: 20px;
+    padding-bottom: 40px;
+    color: #382735;
 }
 
-body {
-    font-family: Arial, Helvetica, sans-serif;
-    background-color: #fffaf7;
-    color: #493b38;
-}
+/* BANNER */
 
-.navbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 25px 8%;
-    background-color: #fffaf7;
-}
-
-.logo {
-    font-size: 25px;
-    font-weight: bold;
-    color: #493b38;
-}
-
-.logo span {
-    color: #c77b83;
-}
-
-nav {
-    display: flex;
-    gap: 30px;
-}
-
-nav a {
-    text-decoration: none;
-    color: #665754;
-    font-size: 14px;
-}
-
-nav a:hover,
-nav a.active {
-    color: #c77b83;
-}
-
-.btn-cart {
-    text-decoration: none;
-    border: 1px solid #c77b83;
-    color: #c77b83;
-    padding: 10px 22px;
-    border-radius: 25px;
-    font-size: 14px;
-}
-
-.hero {
+.catalog-banner {
+    min-height: 240px;
+    padding: 35px 6%;
+    border-radius: 16px;
+    background: linear-gradient(110deg, #f7dce7, #fcecf2, #f6d5e3);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 70px 8%;
-    gap: 50px;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 22px;
 }
 
-.hero-content {
-    flex: 1;
+.catalog-banner-content {
+    max-width: 650px;
+    position: relative;
+    z-index: 2;
 }
 
-.subtitle {
-    color: #c77b83;
-    font-size: 12px;
-    letter-spacing: 3px;
+.catalog-subtitle {
+    color: #a54e72;
+    font-size: 11px;
+    letter-spacing: 2px;
     font-weight: bold;
-    margin-bottom: 20px;
 }
 
-.hero h1 {
-    font-size: 48px;
-    line-height: 1.3;
-    margin-bottom: 20px;
+.catalog-banner h1 {
+    color: #9d2858;
+    font-family: Georgia, serif;
+    font-size: clamp(34px, 5vw, 55px);
+    margin: 12px 0;
 }
 
-.hero h1 span {
-    color: #c77b83;
+.catalog-banner p {
+    color: #713d54;
+    font-size: 16px;
+    line-height: 1.7;
 }
 
-.description {
-    color: #82736e;
-    line-height: 1.8;
-    max-width: 450px;
+.catalog-banner-decoration {
+    color: #c75b87;
+    font-size: 130px;
+    opacity: 0.45;
+    padding-right: 5%;
+}
+
+/* KATEGORI */
+
+.catalog-filter {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
     margin-bottom: 30px;
 }
 
-.btn-primary {
-    display: inline-block;
-    background-color: #c77b83;
-    color: white;
-    padding: 14px 28px;
-    text-decoration: none;
-    border-radius: 30px;
-}
-
-.btn-primary:hover {
-    background-color: #a96169;
-}
-
-.hero-image {
-    flex: 1;
-}
-
-.image-placeholder {
-    min-height: 350px;
-    border-radius: 30px;
-    background: linear-gradient(
-        135deg,
-        #f5d9d5,
-        #e9bfc3,
-        #f8e8dd
-    );
+.catalog-categories {
     display: flex;
     align-items: center;
-    justify-content: center;
-    color: #8c6064;
-    font-size: 20px;
+    gap: 10px;
+    flex-wrap: wrap;
 }
 
-.categories {
-    padding: 60px 8%;
-    text-align: center;
+.catalog-category {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 11px 16px;
+    background: #fff;
+    border: 1px solid #ead3de;
+    border-radius: 30px;
+    color: #553b49;
+    text-decoration: none;
+    font-size: 13px;
+    transition: 0.25s;
 }
 
-.categories h2 {
-    font-size: 30px;
-    margin-bottom: 40px;
+.catalog-category:hover,
+.catalog-category.active {
+    background: #db6395;
+    color: #fff;
+    border-color: #db6395;
 }
 
-.category-list {
+/* PENCARIAN */
+
+.catalog-search {
     display: flex;
-    gap: 25px;
-    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    border: 1px solid #ead3de;
+    border-radius: 30px;
+    padding: 5px 7px 5px 14px;
+    min-width: 250px;
 }
 
-.category-card {
-    background-color: white;
-    padding: 30px 25px;
-    border-radius: 20px;
-    flex: 1;
-    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.04);
+.catalog-search .search-icon {
+    font-size: 22px;
+    color: #a64c73;
 }
 
-.category-icon {
-    font-size: 40px;
-    margin-bottom: 15px;
-}
-
-.category-card h3 {
-    margin-bottom: 12px;
-}
-
-.category-card p {
-    color: #82736e;
-    font-size: 14px;
-    line-height: 1.7;
-}
-
-footer {
-    padding: 25px;
-    text-align: center;
-    color: #82736e;
-    font-size: 14px;
-    border-top: 1px solid #f0e5df;
-}
-
-@media (max-width: 768px) {
-    .navbar {
-        flex-direction: column;
-        gap: 20px;
-    }
-
-    nav {
-        flex-wrap: wrap;
-        justify-content: center;
-    }
-
-    .hero {
-        flex-direction: column;
-        text-align: center;
-    }
-
-    .hero h1 {
-        font-size: 35px;
-    }
-
-    .description {
-        margin-left: auto;
-        margin-right: auto;
-    }
-
-    .hero-image {
-        width: 100%;
-    }
-
-    .category-list {
-        flex-direction: column;
-    }
-}
-
-
-
-/* =========================
-   HALAMAN KATALOG PRODUK
-========================= */
-
-.catalog-section {
-    padding: 60px 8%;
-}
-
-.catalog-heading {
-    text-align: center;
-    margin-bottom: 50px;
-}
-
-.catalog-heading h1 {
-    font-size: 38px;
-    margin-bottom: 15px;
-}
-
-.catalog-heading > p:last-child {
-    color: #82736e;
-    line-height: 1.8;
-}
-
-.product-list {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 30px;
-}
-
-.product-card {
-    background-color: white;
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
-    transition: transform 0.3s ease;
-}
-
-.product-card:hover {
-    transform: translateY(-5px);
-}
-
-.product-image {
+.catalog-search input {
+    min-width: 0;
     width: 100%;
-    height: 280px;
-    background-color: #f7e9e5;
-    overflow: hidden;
+    border: none;
+    outline: none;
+    padding: 9px 0;
+    background: transparent;
+    color: #553b49;
 }
 
-.product-image img {
+.catalog-search button {
+    border: none;
+    border-radius: 25px;
+    background: #db6395;
+    color: white;
+    padding: 9px 16px;
+    cursor: pointer;
+}
+
+/* JUDUL PRODUK */
+
+.catalog-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.catalog-section-heading span {
+    color: #a64c73;
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: bold;
+}
+
+.catalog-section-heading h2 {
+    color: #853b5b;
+    font-family: Georgia, serif;
+    font-size: 27px;
+    margin-top: 5px;
+}
+
+.catalog-section-heading p {
+    color: #987b89;
+    font-size: 13px;
+}
+
+/* KARTU PRODUK */
+
+.catalog-product-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.catalog-product-card {
+    background: #fff;
+    border: 1px solid #efdce5;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(130, 67, 94, 0.08);
+    transition: 0.25s;
+}
+
+.catalog-product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 22px rgba(130, 67, 94, 0.14);
+}
+
+/* GAMBAR PRODUK */
+
+.catalog-image-wrapper {
+    height: 235px;
+    position: relative;
+    overflow: hidden;
+    background: #f8e9ef;
+}
+
+.catalog-image-wrapper .product-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-}
-
-.product-placeholder {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, #f5d9d5, #e9bfc3);
-    color: #8c6064;
-    font-size: 20px;
-}
-
-.product-info {
-    padding: 25px;
-}
-
-.product-info h3 {
-    font-size: 20px;
-    margin-bottom: 12px;
-}
-
-.product-description {
-    color: #82736e;
-    font-size: 14px;
-    line-height: 1.7;
-    margin-bottom: 15px;
-}
-
-.product-price {
-    color: #c77b83;
-    font-weight: bold;
-    font-size: 20px;
-    margin-bottom: 10px;
-}
-
-.product-stock {
-    font-size: 13px;
-    color: #82736e;
-    margin-bottom: 20px;
-}
-
-.product-button {
     display: block;
+    transition: 0.4s;
+}
+
+.catalog-product-card:hover .product-img {
+    transform: scale(1.04);
+}
+
+.catalog-product-cat {
+    position: absolute;
+    top: 13px;
+    left: 13px;
+    background: #db6395;
+    color: white;
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 11px;
+}
+
+/* INFORMASI PRODUK */
+
+.catalog-product-card .product-body {
+    padding: 13px;
+}
+
+.catalog-product-card .product-body h3 {
+    color: #392832;
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+.catalog-product-card .product-price {
+    color: #bd3e76;
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.catalog-product-card .product-stock {
+    color: #72876b;
+    font-size: 12px;
+    margin-bottom: 13px;
+}
+
+.catalog-product-card .product-stock span {
+    color: #67a76d;
+}
+
+/* TOMBOL DETAIL DAN KERANJANG */
+
+.catalog-product-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.catalog-product-actions a {
+    flex: 1;
     text-align: center;
     text-decoration: none;
-    background-color: #c77b83;
-    color: white;
-    padding: 12px;
     border-radius: 25px;
+    padding: 10px 5px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
 }
 
-.product-button:hover {
-    background-color: #a96169;
+.catalog-product-actions .btn-outline {
+    background: white;
+    border: 1px solid #ca6490;
+    color: #a34670;
 }
 
-.empty-product {
-    text-align: center;
-    padding: 50px 20px;
-    grid-column: 1 / -1;
+.catalog-product-actions .btn-outline:hover {
+    background: #fceaf1;
 }
 
-.empty-product p {
-    margin-top: 10px;
-    color: #82736e;
+.catalog-product-actions .btn-primary {
+    background: #db6395;
+    border: 1px solid #db6395;
+    color: white;
 }
 
-@media (max-width: 900px) {
-    .product-list {
-        grid-template-columns: repeat(2, 1fr);
+.catalog-product-actions .btn-primary:hover {
+    background: #bd477c;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+    .catalog-product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
 @media (max-width: 600px) {
-    .catalog-section {
-        padding: 40px 5%;
+    .catalog-page {
+        padding-top: 12px;
     }
 
-    .catalog-heading h1 {
-        font-size: 30px;
+    .catalog-banner {
+        min-height: 200px;
+        padding: 25px;
     }
 
-    .product-list {
-        grid-template-columns: 1fr;
+    .catalog-banner h1 {
+        font-size: 32px;
     }
 
-    .product-image {
-        height: 300px;
+    .catalog-banner p {
+        font-size: 13px;
+    }
+
+    .catalog-banner-decoration {
+        font-size: 65px;
+        padding: 0;
+    }
+
+    .catalog-filter {
+        align-items: stretch;
+    }
+
+    .catalog-categories {
+        width: 100%;
+        gap: 7px;
+    }
+
+    .catalog-category {
+        padding: 9px 11px;
+        font-size: 11px;
+    }
+
+    .catalog-search {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .catalog-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .catalog-product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .catalog-image-wrapper {
+        height: 155px;
+    }
+
+    .catalog-product-card .product-body {
+        padding: 10px;
+    }
+
+    .catalog-product-card .product-body h3 {
+        font-size: 13px;
+    }
+
+    .catalog-product-card .product-price {
+        font-size: 16px;
+    }
+
+    .catalog-product-actions {
+        flex-direction: column;
     }
 }
