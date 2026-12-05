@@ -1,4 +1,6 @@
 # Mengabaikan file bukti pembayaran pelanggan
 src/assets/images/bukti/
+
 # Mengamankan konfigurasi database
 /src/config/koneksi.php
+/src/config/koneksi.example.php
