@@ -1,4 +1,3 @@
-
 <?php
 // Memulai session jika belum aktif
 if (session_status() === PHP_SESSION_NONE) {
@@ -6,30 +5,46 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 // Menghubungkan database
-require_once "../config/koneksi.php";
-
-// Mengambil data keranjang
-$keranjang = $_SESSION['keranjang'] ?? [];
+require_once __DIR__ . '/../config/koneksi.php';
 
 // Menghapus produk dari keranjang
 if (isset($_GET['hapus'])) {
     $id_hapus = (int) $_GET['hapus'];
 
-    unset($_SESSION['keranjang'][$id_hapus]);
+    if ($id_hapus > 0 && isset($_SESSION['keranjang'][$id_hapus])) {
+        unset($_SESSION['keranjang'][$id_hapus]);
+        $_SESSION['pesan_keranjang'] = 'Buket berhasil dihapus dari keranjang.';
+    }
 
     header("Location: keranjang.php");
     exit;
 }
 
 // Memastikan keranjang berbentuk array
-if (!is_array($keranjang)) {
-    $keranjang = [];
+if (!isset($_SESSION['keranjang']) || !is_array($_SESSION['keranjang'])) {
     $_SESSION['keranjang'] = [];
 }
 
-// Menyesuaikan format data keranjang dengan database
-foreach ($keranjang as $id => $item) {
+// Memperbarui jumlah produk
+if (isset($_POST['update']) && isset($_POST['jumlah']) && is_array($_POST['jumlah'])) {
+    foreach ($_POST['jumlah'] as $id => $jumlah) {
+        $id = (int) $id;
+        $jumlah = max(1, (int) $jumlah);
 
+        if ($id > 0 && isset($_SESSION['keranjang'][$id])) {
+            $stok = isset($_SESSION['keranjang'][$id]['stok']) ? (int) $_SESSION['keranjang'][$id]['stok'] : $jumlah;
+            $stok = max(1, $stok);
+            $_SESSION['keranjang'][$id]['jumlah'] = min($jumlah, $stok);
+        }
+    }
+
+    $_SESSION['pesan_keranjang'] = 'Jumlah buket di keranjang berhasil diperbarui.';
+    header("Location: keranjang.php");
+    exit;
+}
+
+// Memperbarui data produk berdasarkan database
+foreach ($_SESSION['keranjang'] as $id => $item) {
     $id_produk = (int) $id;
 
     if ($id_produk <= 0) {
@@ -37,23 +52,26 @@ foreach ($keranjang as $id => $item) {
         continue;
     }
 
-    // Mengambil data produk terbaru dari database
     $stmt = mysqli_prepare(
         $conn,
         "SELECT id_produk, nama_produk, harga, stok, gambar, status_produk
          FROM produk
-         WHERE id_produk = ?"
+         WHERE id_produk = ?
+         LIMIT 1"
     );
+
+    if (!$stmt) {
+        continue;
+    }
 
     mysqli_stmt_bind_param($stmt, "i", $id_produk);
     mysqli_stmt_execute($stmt);
 
     $result = mysqli_stmt_get_result($stmt);
-    $produk = mysqli_fetch_assoc($result);
+    $produk = $result ? mysqli_fetch_assoc($result) : null;
 
     mysqli_stmt_close($stmt);
 
-    // Jika produk tidak ditemukan atau tidak tersedia
     if (
         !$produk ||
         $produk['status_produk'] !== 'tersedia' ||
@@ -63,295 +81,1146 @@ foreach ($keranjang as $id => $item) {
         continue;
     }
 
-    // Mengambil jumlah dari format session lama atau baru
-    if (is_array($item)) {
-        $jumlah = (int) ($item['jumlah'] ?? 1);
-    } else {
-        $jumlah = (int) $item;
-    }
-
-    // Jumlah minimal 1 dan maksimal sesuai stok
+    $jumlah = is_array($item) ? (int) ($item['jumlah'] ?? 1) : (int) $item;
     $jumlah = max(1, min($jumlah, (int) $produk['stok']));
 
-    // Menyimpan kembali dalam format array yang benar
     $_SESSION['keranjang'][$id_produk] = [
         'id_produk' => (int) $produk['id_produk'],
         'nama'      => $produk['nama_produk'],
         'harga'     => (float) $produk['harga'],
         'gambar'    => $produk['gambar'],
         'jumlah'    => $jumlah,
-        'stok'      => (int) $produk['stok']
+        'stok'      => (int) $produk['stok'],
     ];
 
-    // Menghapus key lama jika bukan integer yang sama
     if ((string) $id !== (string) $id_produk) {
         unset($_SESSION['keranjang'][$id]);
     }
 }
 
-// Memperbarui jumlah produk
-if (isset($_POST['update']) && isset($_POST['jumlah'])) {
+// Ambil data terbaru
+$keranjang = $_SESSION['keranjang'] ?? [];
+$total = 0;
+$total_kuantitas = 0;
 
-    foreach ($_POST['jumlah'] as $id => $jumlah) {
-
-        $id = (int) $id;
-        $jumlah = max(1, (int) $jumlah);
-
-        if (isset($_SESSION['keranjang'][$id])) {
-
-            $stok = (int) $_SESSION['keranjang'][$id]['stok'];
-
-            $_SESSION['keranjang'][$id]['jumlah'] =
-                min($jumlah, $stok);
-        }
-    }
-
-    header("Location: keranjang.php");
-    exit;
+foreach ($keranjang as $it) {
+    $total_kuantitas += (int) ($it['jumlah'] ?? 1);
 }
 
-// Mengambil data keranjang terbaru
-$keranjang = $_SESSION['keranjang'] ?? [];
-
-$total = 0;
+// Memanggil navbar
+include __DIR__ . '/../components/novbar.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+/* =====================================================
+   BLOOMCRAFT KERANJANG — SOFT LAVENDER & MULTI-SIDE
+   (Selaras dengan Admin • Tanpa mengubah struktur & logika)
+===================================================== */
 
-    <title>Keranjang Belanja - Bloomify</title>
+.cart-page {
+    --lav-bg: #d8c3f8;
+    --lav-bg-grad: linear-gradient(135deg, #cbb2f5 0%, #e2d1fc 52%, #f5d9ec 100%);
+    --lav-banner-grad: linear-gradient(145deg, rgba(252, 248, 255, 0.94) 0%, rgba(242, 228, 252, 0.92) 56%, rgba(232, 212, 248, 0.92) 100%);
+    --lav-card: rgba(251, 246, 255, 0.92);
+    --lav-soft-card: rgba(243, 232, 255, 0.88);
+    --lav-border: rgba(139, 92, 246, 0.32);
+    --lav-border-soft: rgba(255, 255, 255, 0.78);
+    --lav-ink: #190830;
+    --lav-body: #361863;
+    --lav-muted: #5b3a8c;
+    --lav-primary: #6d28d9;
+    --lav-accent: #c026d3;
+    --lav-rose: #be185d;
+    --lav-btn: linear-gradient(135deg, #6d28d9 0%, #c026d3 100%);
+    --lav-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --lav-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
 
-    <link rel="stylesheet" href="../assets/css/style.css">
+    width: 100%;
+    max-width: 100% !important;
+    min-height: 82vh;
+    margin: 0 !important;
+    padding: 40px 5.5% 84px !important;
+    box-sizing: border-box;
+    background-color: var(--lav-bg);
+    background-image:
+        radial-gradient(circle at 82% 85%, rgba(255, 228, 242, 0.85) 0%, transparent 45%),
+        radial-gradient(circle at 18% 15%, rgba(167, 139, 250, 0.55) 0%, transparent 50%),
+        var(--lav-bg-grad);
+    color: var(--lav-ink);
+    font-family: 'Plus Jakarta Sans', 'Poppins', 'Segoe UI', system-ui, sans-serif;
+    overflow-x: clip;
+}
 
-    <style>
-        .container-keranjang {
-            max-width: 1100px;
-            margin: 40px auto;
-            padding: 20px;
-        }
+.cart-page * {
+    box-sizing: border-box;
+}
 
-        .container-keranjang h1 {
-            text-align: center;
-            margin-bottom: 30px;
-            color: #8b4562;
-        }
+.cart-inner {
+    width: 100%;
+    max-width: 1250px;
+    margin: 0 auto;
+}
 
-        .tabel-keranjang {
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-        }
+/* HERO BANNER */
+.cart-heading {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 235px;
+    padding: 38px 5%;
+    margin-bottom: 24px;
+    overflow: hidden;
+    border: 1.5px solid var(--lav-border-soft);
+    border-radius: 26px;
+    background: var(--lav-banner-grad);
+    box-shadow: 0 16px 34px rgba(88, 28, 135, 0.14);
+    animation: bcCartFromTop 0.68s var(--lav-ease) both;
+}
 
-        .tabel-keranjang th,
-        .tabel-keranjang td {
-            padding: 15px;
-            border-bottom: 1px solid #eee;
-            text-align: center;
-        }
+.cart-heading::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, #6d28d9, #c026d3, #be185d);
+}
 
-        .tabel-keranjang th {
-            background: #f8e6ed;
-            color: #713b52;
-        }
+.cart-heading-content {
+    position: relative;
+    z-index: 2;
+    animation: bcCartFromLeft 0.7s var(--lav-ease) 0.1s both;
+}
 
-        .tabel-keranjang input {
-            width: 65px;
-            padding: 8px;
-            text-align: center;
-        }
+.cart-heading > .cart-heading-content > span {
+    display: inline-block;
+    padding: 8px 16px;
+    margin-bottom: 14px;
+    border: 1.5px solid var(--lav-border);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    color: var(--lav-primary);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+}
 
-        .btn {
-            display: inline-block;
-            padding: 10px 16px;
-            border: none;
-            border-radius: 6px;
-            text-decoration: none;
-            cursor: pointer;
-            margin: 5px;
-        }
+.cart-heading h1 {
+    margin: 0 0 10px;
+    color: var(--lav-ink);
+    font-family: Georgia, serif;
+    font-size: clamp(32px, 4vw, 45px);
+    font-weight: 600;
+    line-height: 1.18;
+    letter-spacing: -0.6px;
+}
 
-        .btn-update {
-            background: #9b5875;
-            color: white;
-        }
+.cart-heading h1 .title-heart {
+    display: inline-block;
+    margin-left: 6px;
+    font-family: Georgia, serif;
+    font-weight: 400;
+    font-size: 0.85em;
+    color: var(--lav-rose);
+    animation: bcCartPulse 2.8s ease-in-out infinite;
+}
 
-        .btn-hapus {
-            background: #dc5353;
-            color: white;
-        }
+.cart-heading p {
+    margin: 0;
+    max-width: 620px;
+    color: var(--lav-body);
+    font-size: 13.5px;
+    line-height: 1.75;
+    font-weight: 500;
+}
 
-        .btn-checkout {
-            background: #7b3656;
-            color: white;
-        }
+.cart-heading p .inline-heart {
+    font-family: Georgia, serif;
+    color: var(--lav-rose);
+}
 
-        .ringkasan {
-            margin-top: 25px;
-            padding: 20px;
-            background: #fff0f5;
-            border-radius: 10px;
-            text-align: right;
-        }
+.cart-heading-decoration {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 170px;
+    height: 170px;
+    margin-right: 4%;
+    border: 1.5px solid var(--lav-border);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.65);
+    box-shadow:
+        0 0 0 12px rgba(255, 255, 255, 0.22),
+        0 0 0 24px rgba(255, 255, 255, 0.12);
+    pointer-events: none;
+    animation: bcCartArtFromRight 0.78s var(--lav-spring) 0.14s both, bcCartFloat 4s ease-in-out 0.9s infinite;
+}
 
-        .kosong {
-            text-align: center;
-            padding: 50px 15px;
-            background: #fff5f8;
-            border-radius: 10px;
-        }
+.cart-heading-decoration .flower-icon {
+    font-family: Georgia, serif;
+    font-size: 118px;
+    line-height: 1;
+    color: rgba(109, 40, 217, 0.24);
+    user-select: none;
+}
 
-        @media (max-width: 650px) {
-            .container-keranjang {
-                overflow-x: auto;
-            }
+.cart-heading-decoration .heart-icon {
+    position: absolute;
+    font-family: Georgia, serif;
+    font-size: 28px;
+    line-height: 1;
+    color: var(--lav-rose);
+    transform: translate3d(0, 2px, 0);
+    user-select: none;
+}
 
-            .tabel-keranjang {
-                min-width: 650px;
-            }
-        }
-    </style>
-</head>
+/* NOTIFICATION */
+.cart-message {
+    padding: 15px 20px;
+    margin-bottom: 22px;
+    border: 1.5px solid var(--lav-border);
+    border-radius: 16px;
+    background: var(--lav-card);
+    color: var(--lav-primary);
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 10px 24px rgba(88, 28, 135, 0.1);
+    animation: bcCartFromTop 0.52s var(--lav-ease) both;
+}
 
-<body>
+/* SKELETON SCREEN */
+.cart-skeleton {
+    display: none;
+    grid-template-columns: minmax(0, 1.8fr) minmax(285px, 0.8fr);
+    gap: 26px;
+    margin-bottom: 24px;
+}
 
-<?php include "../components/novbar.php"; ?>
+.cart-skeleton.is-active {
+    display: grid;
+}
 
-<div class="container-keranjang">
+.cart-body-wrap.is-loading {
+    display: none;
+}
 
-    <h1>Keranjang Belanja</h1>
+.cart-skel-panel {
+    background: var(--lav-card);
+    border: 1.5px solid var(--lav-border-soft);
+    border-radius: 24px;
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
 
-    <?php
-    if (isset($_SESSION['pesan_keranjang'])):
-        $pesan = $_SESSION['pesan_keranjang'];
-        unset($_SESSION['pesan_keranjang']);
-    ?>
+.cart-shimmer {
+    height: 16px;
+    border-radius: 999px;
+    background: linear-gradient(
+        90deg,
+        rgba(243, 232, 255, 0.75) 0%,
+        rgba(216, 180, 254, 0.55) 48%,
+        rgba(243, 232, 255, 0.75) 100%
+    );
+    background-size: 220% 100%;
+    animation: bcCartShimmer 1.35s ease-in-out infinite;
+}
 
-        <div class="empty-note">
-            <?= htmlspecialchars($pesan); ?>
+.cart-shimmer.title {
+    width: 44%;
+    height: 24px;
+}
+
+.cart-shimmer.row-box {
+    height: 68px;
+    border-radius: 14px;
+}
+
+.cart-shimmer.short {
+    width: 62%;
+}
+
+/* MAIN CART LAYOUT */
+.cart-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(285px, 0.8fr);
+    align-items: start;
+    gap: 26px;
+}
+
+/* TABLE CARD */
+.cart-table-wrapper {
+    min-width: 0;
+    padding: 28px;
+    border: 1.5px solid var(--lav-border-soft);
+    border-radius: 24px;
+    background: var(--lav-card);
+    box-shadow: 0 14px 30px rgba(88, 28, 135, 0.12);
+    animation: bcCartFromLeft 0.68s var(--lav-ease) 0.1s both;
+}
+
+.cart-table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.cart-table-heading h2 {
+    margin: 0;
+    color: var(--lav-ink);
+    font-family: Georgia, serif;
+    font-size: 23px;
+    font-weight: 600;
+}
+
+.cart-table-heading span {
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--lav-soft-card);
+    border: 1px solid var(--lav-border);
+    color: var(--lav-primary);
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+.cart-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.tabel-keranjang {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.tabel-keranjang thead th {
+    padding: 15px 12px;
+    border-bottom: 1.5px solid var(--lav-border);
+    background: var(--lav-soft-card);
+    color: var(--lav-primary);
+    font-size: 11px;
+    font-weight: 800;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.tabel-keranjang thead th:first-child {
+    border-radius: 10px 0 0 10px;
+}
+
+.tabel-keranjang thead th:last-child {
+    border-radius: 0 10px 10px 0;
+}
+
+.tabel-keranjang tbody tr {
+    opacity: 0;
+    transform: translate3d(-20px, 8px, 0);
+    transition: background-color 0.2s ease;
+}
+
+.tabel-keranjang tbody tr:nth-child(even) {
+    transform: translate3d(20px, 8px, 0);
+}
+
+.tabel-keranjang tbody tr.is-ready {
+    animation: bcCartRowMultiIn 0.56s var(--lav-ease) forwards;
+    animation-delay: calc(var(--row-idx, 0) * 65ms);
+}
+
+.tabel-keranjang tbody tr:hover {
+    background: rgba(243, 232, 255, 0.55);
+}
+
+.tabel-keranjang tbody td {
+    padding: 17px 12px;
+    border-bottom: 1px solid var(--lav-border);
+    color: var(--lav-body);
+    font-size: 12.5px;
+    font-weight: 600;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.tabel-keranjang tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.cart-product-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 160px;
+    white-space: normal;
+}
+
+.cart-product-info img {
+    width: 60px;
+    height: 65px;
+    flex-shrink: 0;
+    border: 1.5px solid var(--lav-border);
+    border-radius: 11px;
+    object-fit: cover;
+    background: var(--lav-soft-card);
+    transition: transform 0.3s var(--lav-spring);
+}
+
+.tabel-keranjang tbody tr:hover .cart-product-info img {
+    transform: scale(1.06);
+}
+
+.cart-product-info strong {
+    max-width: 145px;
+    color: var(--lav-ink);
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.6;
+}
+
+.cart-quantity {
+    width: 66px;
+    height: 38px;
+    padding: 0 8px;
+    border: 1.5px solid var(--lav-border);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--lav-ink);
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.22s var(--lav-spring);
+}
+
+.cart-quantity:focus {
+    background: #ffffff;
+    border-color: var(--lav-primary);
+    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.16);
+}
+
+.cart-quantity.is-changed {
+    border-color: var(--lav-primary);
+    background: var(--lav-soft-card);
+    transform: scale(1.05);
+}
+
+.cart-subtotal {
+    color: var(--lav-primary) !important;
+    font-weight: 800;
+}
+
+.cart-remove {
+    display: inline-block;
+    padding: 8px 13px;
+    border: 1.5px solid rgba(190, 24, 93, 0.35);
+    border-radius: 999px;
+    background: rgba(252, 231, 243, 0.9);
+    color: var(--lav-rose);
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.24s var(--lav-spring), background-color 0.2s ease, color 0.2s ease;
+}
+
+.cart-remove:hover {
+    background: var(--lav-rose);
+    color: #ffffff;
+    transform: translate3d(0, -2px, 0);
+}
+
+.cart-remove:active {
+    transform: translate3d(0, 1px, 0) scale(0.96);
+}
+
+.cart-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    border: none;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.28s var(--lav-spring), box-shadow 0.25s ease, background-color 0.24s ease;
+}
+
+.cart-button-update {
+    min-height: 43px;
+    padding: 0 22px;
+    margin-top: 20px;
+    border-radius: 999px;
+    background: var(--lav-soft-card);
+    border: 1.5px solid var(--lav-border);
+    color: var(--lav-ink);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.cart-button-update:hover {
+    background: #ffffff;
+    border-color: var(--lav-primary);
+    color: var(--lav-primary);
+    transform: translate3d(0, -2px, 0);
+}
+
+.cart-button-update:active {
+    transform: translate3d(0, 1px, 0) scale(0.96);
+}
+
+/* ORDER SUMMARY */
+.cart-summary {
+    position: sticky;
+    top: 25px;
+    padding: 29px;
+    border: 1.5px solid var(--lav-border-soft);
+    border-radius: 24px;
+    background: var(--lav-card);
+    box-shadow: 0 14px 30px rgba(88, 28, 135, 0.12);
+    animation: bcCartFromRight 0.68s var(--lav-ease) 0.16s both;
+}
+
+.cart-summary-label {
+    display: block;
+    margin-bottom: 9px;
+    color: var(--lav-primary);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.cart-summary h2 {
+    margin: 0 0 24px;
+    color: var(--lav-ink);
+    font-family: Georgia, serif;
+    font-size: 25px;
+    font-weight: 600;
+}
+
+.cart-summary-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--lav-border);
+    color: var(--lav-body);
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.cart-summary-line strong {
+    color: var(--lav-ink);
+    font-weight: 700;
+    text-align: right;
+}
+
+.cart-summary-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 21px 0;
+    color: var(--lav-ink);
+    font-size: 13.5px;
+    font-weight: 700;
+    animation: bcCartFromBottom 0.65s var(--lav-ease) 0.22s both;
+}
+
+.cart-summary-total strong {
+    color: var(--lav-primary);
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.cart-checkout {
+    width: 100%;
+    min-height: 49px;
+    border-radius: 999px;
+    background: var(--lav-btn);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: 0 10px 22px -5px rgba(109, 40, 217, 0.42);
+}
+
+.cart-checkout:hover {
+    transform: translate3d(0, -2px, 0) scale(1.015);
+    color: #ffffff;
+    box-shadow: 0 14px 26px -5px rgba(192, 38, 211, 0.5);
+}
+
+.cart-checkout:active {
+    transform: translate3d(0, 1px, 0) scale(0.96);
+}
+
+.cart-continue {
+    display: block;
+    margin-top: 17px;
+    color: var(--lav-body);
+    font-size: 11.5px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    transition: color 0.2s ease, transform 0.22s var(--lav-ease);
+}
+
+.cart-continue:hover {
+    color: var(--lav-primary);
+    transform: translate3d(-3px, 0, 0);
+}
+
+/* EMPTY CART */
+.cart-empty {
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 65px 30px;
+    border: 1.5px solid var(--lav-border-soft);
+    border-radius: 24px;
+    background: var(--lav-card);
+    text-align: center;
+    box-shadow: 0 14px 30px rgba(88, 28, 135, 0.12);
+    animation: bcCartFromBottom 0.62s var(--lav-ease) both;
+}
+
+.cart-empty-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 75px;
+    height: 75px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    background: var(--lav-soft-card);
+    border: 1.5px solid var(--lav-border);
+    color: var(--lav-rose);
+    font-family: Georgia, serif;
+    font-size: 36px;
+    animation: bcCartFloat 3.6s ease-in-out infinite;
+}
+
+.cart-empty h2 {
+    margin: 0 0 12px;
+    color: var(--lav-ink);
+    font-family: Georgia, serif;
+    font-size: 27px;
+}
+
+.cart-empty p {
+    max-width: 470px;
+    margin: 0 auto 23px;
+    color: var(--lav-body);
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.8;
+}
+
+.cart-button-primary {
+    min-height: 47px;
+    padding: 0 25px;
+    border-radius: 999px;
+    background: var(--lav-btn);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: 0 10px 22px -5px rgba(109, 40, 217, 0.42);
+}
+
+.cart-button-primary:hover {
+    transform: translate3d(0, -2px, 0) scale(1.02);
+    color: #ffffff;
+    box-shadow: 0 14px 26px -5px rgba(192, 38, 211, 0.5);
+}
+
+/* Visual Feedback Toast */
+.cart-toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 9999;
+    padding: 12px 18px;
+    border-radius: 999px;
+    background: var(--lav-ink);
+    color: #ffffff;
+    border: 1.5px solid rgba(255, 255, 255, 0.75);
+    box-shadow: 0 12px 26px rgba(25, 8, 48, 0.28);
+    font-size: 12.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    pointer-events: none;
+    transition: opacity 0.28s var(--lav-ease), transform 0.28s var(--lav-ease);
+}
+
+.cart-toast.show {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+
+@keyframes bcCartFromTop {
+    from { opacity: 0; transform: translate3d(0, -24px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes bcCartFromBottom {
+    from { opacity: 0; transform: translate3d(0, 24px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes bcCartFromLeft {
+    from { opacity: 0; transform: translate3d(-32px, 0, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes bcCartFromRight {
+    from { opacity: 0; transform: translate3d(32px, 0, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes bcCartArtFromRight {
+    from { opacity: 0; transform: translate3d(36px, 0, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes bcCartRowMultiIn {
+    from { opacity: 0; }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes bcCartFloat {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(0, -6px, 0); }
+}
+
+@keyframes bcCartPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+}
+
+@keyframes bcCartShimmer {
+    0% { background-position: 100% 0; }
+    100% { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cart-page *,
+    .cart-page *::before,
+    .cart-page *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+    .tabel-keranjang tbody tr {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (max-width: 900px) {
+    .cart-layout,
+    .cart-skeleton {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cart-summary {
+        position: static;
+    }
+}
+
+@media (max-width: 768px) {
+    .cart-page {
+        padding: 28px 4% 64px !important;
+    }
+
+    .cart-heading {
+        min-height: auto;
+        padding: 28px 22px;
+        border-radius: 20px;
+    }
+
+    .cart-heading h1 {
+        font-size: 32px;
+    }
+
+    .cart-heading-decoration {
+        display: none;
+    }
+
+    .cart-table-wrapper,
+    .cart-summary,
+    .cart-skel-panel {
+        padding: 20px 16px;
+        border-radius: 18px;
+    }
+
+    .cart-table-heading h2 {
+        font-size: 20px;
+    }
+
+    .tabel-keranjang {
+        min-width: 620px;
+    }
+
+    .cart-empty {
+        padding: 45px 20px;
+    }
+}
+</style>
+
+<div class="container cart-page">
+
+    <div class="cart-inner">
+
+        <section class="cart-heading">
+
+            <div class="cart-heading-content">
+                <span>YOUR FAVORITE BOUQUET</span>
+
+                <h1>
+                    Keranjang Belanja
+                    <span class="title-heart">♡</span>
+                </h1>
+
+                <p>
+                    Periksa kembali buket pilihanmu sebelum
+                    melanjutkan pemesanan <span class="inline-heart">♡</span>
+                </p>
+            </div>
+
+            <div class="cart-heading-decoration" aria-hidden="true">
+                <span class="flower-icon">❀</span>
+                <span class="heart-icon">♡</span>
+            </div>
+
+        </section>
+
+        <?php if (isset($_SESSION['pesan_keranjang'])): ?>
+
+            <div class="cart-message" role="status">
+                <span>♡</span>
+                <span><?= htmlspecialchars($_SESSION['pesan_keranjang']) ?></span>
+            </div>
+
+            <?php unset($_SESSION['pesan_keranjang']); ?>
+
+        <?php endif; ?>
+
+        <!-- SKELETON SCREEN KERANJANG -->
+        <div class="cart-skeleton is-active" id="cartSkeleton" aria-hidden="true">
+            <div class="cart-skel-panel">
+                <div class="cart-shimmer title"></div>
+                <div class="cart-shimmer row-box"></div>
+                <div class="cart-shimmer row-box"></div>
+                <div class="cart-shimmer short"></div>
+            </div>
+            <div class="cart-skel-panel">
+                <div class="cart-shimmer title"></div>
+                <div class="cart-shimmer"></div>
+                <div class="cart-shimmer short"></div>
+                <div class="cart-shimmer row-box"></div>
+            </div>
         </div>
 
-    <?php endif; ?>
+        <div class="cart-body-wrap is-loading" id="cartBodyWrap">
 
-    <?php if (empty($keranjang)): ?>
+            <?php if (empty($keranjang)): ?>
 
-        <div class="kosong">
-            <h2>Keranjang Kamu Masih Kosong</h2>
+                <section class="cart-empty">
 
-            <p>
-                Yuk, pilih buket favoritmu terlebih dahulu!
-            </p>
+                    <div class="cart-empty-icon">♡</div>
 
-            <a href="katalog.php" class="btn btn-checkout">
-                Lihat Katalog
-            </a>
-        </div>
+                    <h2>Keranjang Kamu Masih Kosong</h2>
 
-    <?php else: ?>
+                    <p>
+                        Sepertinya kamu belum memilih buket.
+                        Yuk, temukan buket cantik untuk momen spesialmu!
+                    </p>
 
-        <form method="POST">
+                    <a href="katalog.php" class="cart-button cart-button-primary js-cart-toast-link" data-toast="Membuka katalog buket...">
+                        Jelajahi Katalog
+                    </a>
 
-            <table class="tabel-keranjang">
+                </section>
 
-                <thead>
-                    <tr>
-                        <th>Nama Buket</th>
-                        <th>Harga</th>
-                        <th>Jumlah</th>
-                        <th>Subtotal</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
+            <?php else: ?>
 
-                <tbody>
+                <div class="cart-layout">
 
-                <?php foreach ($keranjang as $id => $item): ?>
+                    <section class="cart-table-wrapper">
 
-                    <?php
-                    $nama = $item['nama'];
-                    $harga = (float) $item['harga'];
-                    $jumlah = (int) $item['jumlah'];
+                        <div class="cart-table-heading">
+                            <h2>Pilihan Buketmu</h2>
+                            <span id="cartItemBadge"><?= count($keranjang) ?> produk • <?= $total_kuantitas ?> item</span>
+                        </div>
 
-                    $subtotal = $harga * $jumlah;
-                    $total += $subtotal;
-                    ?>
+                        <form method="POST" class="js-cart-update-form">
 
-                    <tr>
+                            <div class="cart-table-scroll">
 
-                        <td>
-                            <?= htmlspecialchars($nama); ?>
-                        </td>
+                                <table class="tabel-keranjang">
 
-                        <td>
-                            Rp <?= number_format($harga, 0, ',', '.'); ?>
-                        </td>
+                                    <thead>
+                                        <tr>
+                                            <th>Nama Buket</th>
+                                            <th>Harga</th>
+                                            <th>Jumlah</th>
+                                            <th>Subtotal</th>
+                                            <th>Aksi</th>
+                                        </tr>
+                                    </thead>
 
-                        <td>
-                            <input
-                                type="number"
-                                name="jumlah[<?= (int) $id; ?>]"
-                                value="<?= $jumlah; ?>"
-                                min="1"
-                                max="<?= (int) $item['stok']; ?>"
+                                    <tbody>
+
+                                        <?php $row_idx = 0; ?>
+                                        <?php foreach ($keranjang as $id => $item): ?>
+
+                                            <?php
+                                            $nama = $item['nama'];
+                                            $harga = (float) $item['harga'];
+                                            $jumlah = (int) $item['jumlah'];
+                                            $subtotal = $harga * $jumlah;
+
+                                            $total += $subtotal;
+                                            ?>
+
+                                            <tr class="js-cart-row" style="--row-idx: <?= $row_idx++ ?>;" data-harga="<?= $harga ?>">
+
+                                                <td class="cart-product-name">
+
+                                                    <div class="cart-product-info">
+
+                                                        <?php if (!empty($item['gambar'])): ?>
+
+                                                            <img
+                                                                src="../assets/images/<?= htmlspecialchars($item['gambar']) ?>"
+                                                                alt="<?= htmlspecialchars($nama) ?>"
+                                                            >
+
+                                                        <?php endif; ?>
+
+                                                        <strong>
+                                                            <?= htmlspecialchars($nama) ?>
+                                                        </strong>
+
+                                                    </div>
+
+                                                </td>
+
+                                                <td>
+                                                    Rp <?= number_format($harga, 0, ',', '.') ?>
+                                                </td>
+
+                                                <td>
+
+                                                    <input
+                                                        type="number"
+                                                        name="jumlah[<?= (int) $id ?>]"
+                                                        value="<?= $jumlah ?>"
+                                                        min="1"
+                                                        max="<?= (int) $item['stok'] ?>"
+                                                        class="cart-quantity js-qty-input"
+                                                        aria-label="Jumlah <?= htmlspecialchars($nama) ?>"
+                                                    >
+
+                                                </td>
+
+                                                <td class="cart-subtotal js-row-subtotal">
+                                                    Rp <?= number_format($subtotal, 0, ',', '.') ?>
+                                                </td>
+
+                                                <td>
+
+                                                    <a
+                                                        href="keranjang.php?hapus=<?= (int) $id ?>"
+                                                        class="cart-remove js-remove-item"
+                                                        data-nama="<?= htmlspecialchars($nama) ?>"
+                                                        onclick="return confirm('Yakin ingin menghapus buket ini?')"
+                                                    >
+                                                        Hapus
+                                                    </a>
+
+                                                </td>
+
+                                            </tr>
+
+                                        <?php endforeach; ?>
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                            <button
+                                type="submit"
+                                name="update"
+                                id="btnUpdateCart"
+                                class="cart-button cart-button-update"
                             >
-                        </td>
+                                Perbarui Keranjang
+                            </button>
 
-                        <td>
-                            Rp <?= number_format($subtotal, 0, ',', '.'); ?>
-                        </td>
+                        </form>
 
-                        <td>
-                            <a
-                                href="keranjang.php?hapus=<?= (int) $id; ?>"
-                                class="btn btn-hapus"
-                                onclick="return confirm('Yakin ingin menghapus buket ini?')"
-                            >
-                                Hapus
-                            </a>
-                        </td>
+                    </section>
 
-                    </tr>
+                    <aside class="cart-summary">
 
-                <?php endforeach; ?>
+                        <span class="cart-summary-label">
+                            ORDER SUMMARY
+                        </span>
 
-                </tbody>
+                        <h2>Ringkasan Belanja</h2>
 
-            </table>
+                        <div class="cart-summary-line">
+                            <span>Jumlah jenis buket</span>
+                            <strong><?= count($keranjang) ?> produk</strong>
+                        </div>
 
-            <button
-                type="submit"
-                name="update"
-                class="btn btn-update"
-            >
-                Perbarui Keranjang
-            </button>
+                        <div class="cart-summary-line">
+                            <span>Total belanja</span>
+                            <strong id="summarySubtotal">
+                                Rp <?= number_format($total, 0, ',', '.') ?>
+                            </strong>
+                        </div>
 
-        </form>
+                        <div class="cart-summary-total">
+                            <span>Total Pembayaran</span>
+                            <strong id="summaryTotal">
+                                Rp <?= number_format($total, 0, ',', '.') ?>
+                            </strong>
+                        </div>
 
-        <div class="ringkasan">
+                        <a
+                            href="checkout.php"
+                            class="cart-button cart-checkout js-cart-toast-link"
+                            data-toast="Menuju halaman checkout..."
+                        >
+                            Lanjut Checkout
+                        </a>
 
-            <h3>
-                Total Belanja:
-                Rp <?= number_format($total, 0, ',', '.'); ?>
-            </h3>
+                        <a href="katalog.php" class="cart-continue js-cart-toast-link" data-toast="Kembali ke katalog buket...">
+                            ← Lanjut Belanja
+                        </a>
 
-            <a href="katalog.php" class="btn btn-update">
-                Lanjut Belanja
-            </a>
+                    </aside>
 
-            <a href="checkout.php" class="btn btn-checkout">
-                Lanjut Checkout
-            </a>
+                </div>
+
+            <?php endif; ?>
 
         </div>
 
-    <?php endif; ?>
+    </div>
 
 </div>
 
-<?php include "../components/footer.php"; ?>
+<div class="cart-toast" id="cartToast" role="status" aria-live="polite">
+    <span>♡</span>
+    <span id="cartToastText">Keranjang diperbarui</span>
+</div>
 
-</body>
-</html>
+<script>
+(function () {
+    const skeleton = document.getElementById('cartSkeleton');
+    const bodyWrap = document.getElementById('cartBodyWrap');
+    const toast = document.getElementById('cartToast');
+    const toastText = document.getElementById('cartToastText');
+    const updateForm = document.querySelector('.js-cart-update-form');
+    const updateBtn = document.getElementById('btnUpdateCart');
+    const summarySubtotal = document.getElementById('summarySubtotal');
+    const summaryTotal = document.getElementById('summaryTotal');
+
+    function showToast(msg) {
+        if (!toast || !toastText) return;
+        toastText.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+            toast.classList.remove('show');
+        }, 2200);
+    }
+
+    function formatIdr(num) {
+        return 'Rp ' + Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function revealCart() {
+        if (skeleton && bodyWrap) {
+            skeleton.classList.remove('is-active');
+            bodyWrap.classList.remove('is-loading');
+        }
+        document.querySelectorAll('.js-cart-row').forEach((row) => {
+            row.classList.add('is-ready');
+        });
+    }
+
+    function recalculatePreview() {
+        let grandTotal = 0;
+        document.querySelectorAll('.js-cart-row').forEach((row) => {
+            const harga = parseFloat(row.getAttribute('data-harga') || '0');
+            const input = row.querySelector('.js-qty-input');
+            const subCell = row.querySelector('.js-row-subtotal');
+            const minVal = parseInt(input?.min || '1', 10);
+            const maxVal = parseInt(input?.max || '999', 10);
+            let qty = parseInt(input?.value || '1', 10);
+            if (Number.isNaN(qty)) qty = minVal;
+            qty = Math.max(minVal, Math.min(qty, maxVal));
+            const sub = harga * qty;
+            grandTotal += sub;
+            if (subCell) subCell.textContent = formatIdr(sub);
+        });
+
+        if (summarySubtotal) summarySubtotal.textContent = formatIdr(grandTotal);
+        if (summaryTotal) summaryTotal.textContent = formatIdr(grandTotal);
+    }
+
+    requestAnimationFrame(() => {
+        setTimeout(revealCart, 200);
+    });
+
+    document.querySelectorAll('.js-qty-input').forEach((input) => {
+        input.addEventListener('input', function () {
+            this.classList.add('is-changed');
+            recalculatePreview();
+            showToast('Pratinjau subtotal diperbarui — klik "Perbarui Keranjang" untuk menyimpan');
+        });
+    });
+
+    if (updateForm) {
+        updateForm.addEventListener('submit', function () {
+            if (updateBtn) {
+                updateBtn.textContent = 'Menyimpan...';
+            }
+            showToast('Memperbarui jumlah keranjang...');
+        });
+    }
+
+    document.querySelectorAll('.js-remove-item').forEach((link) => {
+        link.addEventListener('click', function () {
+            const nama = this.getAttribute('data-nama') || 'buket';
+            showToast('Menghapus ' + nama + ' dari keranjang...');
+        });
+    });
+
+    document.querySelectorAll('.js-cart-toast-link').forEach((link) => {
+        link.addEventListener('click', function () {
+            showToast(this.getAttribute('data-toast') || 'Membuka halaman...');
+        });
+    });
+})();
+</script>
+
+<?php include __DIR__ . '/../components/footer.php'; ?>
