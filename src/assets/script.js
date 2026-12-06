@@ -1,4 +1,6 @@
 document.addEventListener("DOMContentLoaded", function () {
+
+    // MENU NAVBAR RESPONSIVE
     const menuToggle = document.getElementById("menuToggle");
     const navLinks = document.getElementById("navLinks");
 
@@ -8,6 +10,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    // MENU SIDEBAR ADMIN
     const adminSidebarToggle = document.getElementById("adminSidebarToggle");
     const adminSidebar = document.getElementById("adminSidebar");
 
@@ -16,4 +19,5 @@ document.addEventListener("DOMContentLoaded", function () {
             adminSidebar.classList.toggle("open");
         });
     }
+
 });
