@@ -1,3 +1,4 @@
+```php
 <?php
 // Menghubungkan halaman katalog dengan database
 require_once __DIR__ . '/../config/koneksi.php';
@@ -6,6 +7,10 @@ require_once __DIR__ . '/../config/koneksi.php';
 $kategori = isset($_GET['kategori'])
     ? trim($_GET['kategori'])
     : '';
+    if ($kategori === 'Custom Bouquet') {
+    header("Location: custom_bouquet.php");
+    exit;
+}
 
 // Mengambil input pencarian dari URL
 $cari = isset($_GET['cari'])
@@ -20,7 +25,7 @@ $sql .= " AND status_produk = 'tersedia'";
 $params = [];
 $types = "";
 
-if ($kategori !== '' && $kategori !== 'Semua') {
+if ($kategori !== '' && $kategori !== 'All') {
     $sql .= " AND kategori = ?";
     $params[] = $kategori;
     $types .= "s";
@@ -35,8 +40,8 @@ if ($cari !== '') {
     $types .= "ss";
 }
 
-// Urutkan produk terbaru
-$sql .= " ORDER BY id_produk DESC";
+// Urutkan agar beberapa buket dalam satu kategori tersusun rapi
+$sql .= " ORDER BY kategori ASC, id_produk DESC";
 
 $q_produk = false;
 if (!empty($params)) {
@@ -51,26 +56,56 @@ if (!empty($params)) {
 }
 
 $total_produk = ($q_produk) ? mysqli_num_rows($q_produk) : 0;
-$kategori_aktif = ($kategori !== '') ? $kategori : 'Semua';
+$kategori_aktif = ($kategori !== '') ? $kategori : 'All';
 
-// Daftar kategori
+// Daftar kategori (English)
 $daftar_kategori = [
-    'Semua',
-    'Bunga Segar',
-    'Buket Uang',
-    'Buket Snack',
-    'Bunga Artifisial',
-    'Custom'
+    'All',
+    'Fresh Flowers',
+    'Money Bouquet',
+    'Snack Bouquet',
+    'Gift Bouquet',
+    'Artificial Flowers',
+    'Custom Bouquet'
 ];
 
 $ikon = [
-    'Semua' => '▦',
-    'Bunga Segar' => '🌸',
-    'Buket Uang' => '💰',
-    'Buket Snack' => '🎁',
-    'Bunga Artifisial' => '🌿',
-    'Custom' => '⭐'
+    'All' => '▦',
+    'Fresh Flowers' => '🌸',
+    'Money Bouquet' => '💰',
+    'Snack Bouquet' => '🎁',
+    'Gift Bouquet' => '🎀',
+    'Artificial Flowers' => '🌿',
+    'Custom Bouquet' => '⭐'
 ];
+
+$tagline_kategori = [
+    'All' => 'Temukan buket cantik penuh makna untuk orang tersayang ♡',
+    'Fresh Flowers' => 'Keharuman kelopak Fresh Flowers pilihan yang mekar menyampaikan rasa sayangmu ♡',
+    'Money Bouquet' => 'Kejutan elegan dari Money Bouquet bernilai istimewa untuk setiap pencapaian ♡',
+    'Snack Bouquet' => 'Rangkaian manis Snack Bouquet penuh keceriaan yang bikin hari mereka makin berwarna ♡',
+    'Gift Bouquet' => 'Hadiah spesial yang dirangkai cantik untuk orang-orang tersayang ♡',
+    'Artificial Flowers' => 'Keindahan abadi Artificial Flowers yang tetap menawan dan bisa disimpan selamanya ♡',
+    'Custom Bouquet' => 'Custom Bouquet dirangkai khusus sesuai ceritamu, menjadikan setiap detail terasa personal ♡'
+];
+
+$tagline_aktif = $tagline_kategori[$kategori_aktif] ?? 'Temukan buket cantik untuk orang tersayang ♡';
+
+$produk_rows = [];
+if ($q_produk && $total_produk > 0) {
+    while ($row_item = mysqli_fetch_assoc($q_produk)) {
+        $produk_rows[] = $row_item;
+    }
+}
+
+$kelompok_kategori = [];
+foreach ($produk_rows as $item_row) {
+    $kat_item = $item_row['kategori'] ?: 'Lainnya';
+    if (!isset($kelompok_kategori[$kat_item])) {
+        $kelompok_kategori[$kat_item] = [];
+    }
+    $kelompok_kategori[$kat_item][] = $item_row;
+}
 
 // Memanggil navbar
 include __DIR__ . '/../components/novbar.php';
@@ -437,6 +472,43 @@ include __DIR__ . '/../components/novbar.php';
     font-weight: 500;
 }
 
+/* Pengelompokan per Kategori */
+.catalog-group-wrap {
+    max-width: 1240px;
+    margin: 0 auto 32px;
+}
+
+.catalog-group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    padding: 12px 18px;
+    border-radius: 16px;
+    background: var(--lav-soft-card);
+    border: 1px solid var(--lav-border);
+}
+
+.catalog-group-title {
+    margin: 0;
+    font-family: Georgia, serif;
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--lav-ink);
+}
+
+.catalog-group-count {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--lav-border);
+    color: var(--lav-primary);
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
 /* Grid Produk & Multi-Side Micro Animation Stagger */
 .catalog-product-grid {
     max-width: 1240px;
@@ -630,6 +702,10 @@ include __DIR__ . '/../components/novbar.php';
 }
 
 .catalog-product-grid.is-loading {
+    display: none;
+}
+
+.catalog-groups-container.is-loading {
     display: none;
 }
 
@@ -841,9 +917,11 @@ include __DIR__ . '/../components/novbar.php';
             <?php foreach ($daftar_kategori as $kat): ?>
 
                 <a
-                    href="katalog.php?kategori=<?= urlencode($kat) ?>&cari=<?= urlencode($cari) ?>"
+                    href="<?= $kat === 'Custom Bouquet'
+                     ? 'custom_bouquet.php'
+                     : 'katalog.php?kategori=' . urlencode($kat) . '&cari=' . urlencode($cari) ?>"
                     class="catalog-category js-filter-trigger <?=
-                        ($kategori === $kat || ($kategori === '' && $kat === 'Semua'))
+                        ($kategori === $kat || ($kategori === '' && $kat === 'All'))
                         ? 'active' : ''
                     ?>"
                 >
@@ -893,7 +971,7 @@ include __DIR__ . '/../components/novbar.php';
             <?php endif; ?>
         </div>
 
-        <?php if ($kategori_aktif !== 'Semua' || $cari !== ''): ?>
+        <?php if ($kategori_aktif !== 'All' || $cari !== ''): ?>
             <a href="katalog.php" class="catalog-reset-link js-filter-trigger">
                 ↺ Reset Filter
             </a>
@@ -906,7 +984,7 @@ include __DIR__ . '/../components/novbar.php';
             <h2>Pilihan Buket</h2>
         </div>
 
-        <p>Temukan buket cantik untuk orang tersayang ♡</p>
+        <p><?= htmlspecialchars($tagline_aktif) ?></p>
     </div>
 
     <!-- Skeleton Screen saat memuat atau berpindah filter -->
@@ -925,83 +1003,123 @@ include __DIR__ . '/../components/novbar.php';
         <?php endfor; ?>
     </div>
 
-    <div class="product-grid catalog-product-grid is-loading" id="catalogGrid">
-
-        <?php if ($q_produk && $total_produk > 0): ?>
-
+    <?php if ($kategori_aktif === 'All' && !empty($kelompok_kategori)): ?>
+        <div class="catalog-groups-container is-loading" id="catalogGrid">
             <?php $idx = 0; ?>
-            <?php while ($p = mysqli_fetch_assoc($q_produk)): ?>
-
-                <div
-                    class="product-card catalog-product-card"
-                    style="--card-idx: <?= $idx++ ?>;"
-                >
-
-                    <div class="catalog-image-wrapper">
-
-                        <img
-                            src="../assets/images/<?= htmlspecialchars($p['gambar'] ?? '') ?>"
-                            alt="<?= htmlspecialchars($p['nama_produk']) ?>"
-                            class="product-img"
-                            loading="lazy"
-                        >
-
-                        <span class="product-cat catalog-product-cat">
-                            <?= htmlspecialchars($p['kategori']) ?>
-                        </span>
-
+            <?php foreach ($kelompok_kategori as $nama_kat => $items_kat): ?>
+                <section class="catalog-group-wrap">
+                    <div class="catalog-group-header">
+                        <h3 class="catalog-group-title"><?= htmlspecialchars($nama_kat) ?></h3>
+                        <span class="catalog-group-count"><?= count($items_kat) ?> Buket</span>
                     </div>
-
-                    <div class="product-body">
-
-                        <h3>
-                            <?= htmlspecialchars($p['nama_produk']) ?>
-                        </h3>
-
-                        <p class="product-price">
-                            <?= formatRupiah((int) $p['harga']) ?>
-                        </p>
-
-                        <p class="product-stock">
-                            <span class="stock-dot">●</span>
-                            Stok: <?= (int) $p['stok'] ?>
-                        </p>
-
-                        <div class="product-actions catalog-product-actions">
-
-                            <a
-                                href="detail_produk.php?id=<?= (int) $p['id_produk'] ?>"
-                                class="btn-outline js-detail-link"
-                                data-nama="<?= htmlspecialchars($p['nama_produk']) ?>"
+                    <div class="product-grid catalog-product-grid">
+                        <?php foreach ($items_kat as $p): ?>
+                            <div
+                                class="product-card catalog-product-card"
+                                style="--card-idx: <?= $idx++ ?>;"
                             >
-                                ⌕ Detail
-                            </a>
-
-                            <a
-                                href="../proses/proses_keranjang.php?id=<?= (int) $p['id_produk'] ?>"
-                                class="btn-primary js-add-cart"
-                                data-nama="<?= htmlspecialchars($p['nama_produk']) ?>"
+                                <div class="catalog-image-wrapper">
+                                    <img
+                                        src="../assets/images/<?= htmlspecialchars($p['gambar'] ?? '') ?>"
+                                        alt="<?= htmlspecialchars($p['nama_produk']) ?>"
+                                        class="product-img"
+                                        loading="lazy"
+                                    >
+                                    <span class="product-cat catalog-product-cat">
+                                        <?= htmlspecialchars($p['kategori']) ?>
+                                    </span>
+                                </div>
+                                <div class="product-body">
+                                    <h3>
+                                        <?= htmlspecialchars($p['nama_produk']) ?>
+                                    </h3>
+                                    <p class="product-price">
+                                        <?= formatRupiah((int) $p['harga']) ?>
+                                    </p>
+                                    <p class="product-stock">
+                                        <span class="stock-dot">●</span>
+                                        Stok: <?= (int) $p['stok'] ?>
+                                    </p>
+                                    <div class="product-actions catalog-product-actions">
+                                        <a
+                                            href="detail_produk.php?id=<?= (int) $p['id_produk'] ?>"
+                                            class="btn-outline js-detail-link"
+                                            data-nama="<?= htmlspecialchars($p['nama_produk']) ?>"
+                                        >
+                                            ⌕ Detail
+                                        </a>
+                                        <a
+                                            href="../proses/proses_keranjang.php?id=<?= (int) $p['id_produk'] ?>"
+                                            class="btn-primary js-add-cart"
+                                            data-nama="<?= htmlspecialchars($p['nama_produk']) ?>"
+                                        >
+                                            🛒 + Keranjang
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </section>
+            <?php endforeach; ?>
+        </div>
+    <?php else: ?>
+        <div class="product-grid catalog-product-grid is-loading" id="catalogGrid">
+            <?php if (!empty($produk_rows)): ?>
+                <?php $idx = 0; ?>
+                <?php foreach ($produk_rows as $p): ?>
+                    <div
+                        class="product-card catalog-product-card"
+                        style="--card-idx: <?= $idx++ ?>;"
+                    >
+                        <div class="catalog-image-wrapper">
+                            <img
+                                src="../assets/images/<?= htmlspecialchars($p['gambar'] ?? '') ?>"
+                                alt="<?= htmlspecialchars($p['nama_produk']) ?>"
+                                class="product-img"
+                                loading="lazy"
                             >
-                                🛒 + Keranjang
-                            </a>
-
+                            <span class="product-cat catalog-product-cat">
+                                <?= htmlspecialchars($p['kategori']) ?>
+                            </span>
                         </div>
-
+                        <div class="product-body">
+                            <h3>
+                                <?= htmlspecialchars($p['nama_produk']) ?>
+                            </h3>
+                            <p class="product-price">
+                                <?= formatRupiah((int) $p['harga']) ?>
+                            </p>
+                            <p class="product-stock">
+                                <span class="stock-dot">●</span>
+                                Stok: <?= (int) $p['stok'] ?>
+                            </p>
+                            <div class="product-actions catalog-product-actions">
+                                <a
+                                    href="detail_produk.php?id=<?= (int) $p['id_produk'] ?>"
+                                    class="btn-outline js-detail-link"
+                                    data-nama="<?= htmlspecialchars($p['nama_produk']) ?>"
+                                >
+                                    ⌕ Detail
+                                </a>
+                                <a
+                                    href="../proses/proses_keranjang.php?id=<?= (int) $p['id_produk'] ?>"
+                                    class="btn-primary js-add-cart"
+                                    data-nama="<?= htmlspecialchars($p['nama_produk']) ?>"
+                                >
+                                    🛒 + Keranjang
+                                </a>
+                            </div>
+                        </div>
                     </div>
-
-                </div>
-
-            <?php endwhile; ?>
-
-        <?php else: ?>
-
-            <p class="empty-note">
-                Produk buket tidak ditemukan.
-            </p>
-
-        <?php endif; ?>
-
-    </div>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <p class="empty-note">
+                    Produk buket tidak ditemukan.
+                </p>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
 
 </div>
 
