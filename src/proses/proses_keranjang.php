@@ -25,6 +25,18 @@ if ($id_produk <= 0) {
     kembaliKeKatalog();
 }
 
+// Menentukan ukuran dan faktor harga (Kecil, Menengah, Besar)
+$ukuran = strtolower(trim($_GET['ukuran'] ?? $_POST['ukuran'] ?? 'kecil'));
+$multiplier_map = [
+    'kecil'    => 1.0,
+    'menengah' => 1.3,
+    'besar'    => 1.6,
+];
+if (!isset($multiplier_map[$ukuran])) {
+    $ukuran = 'kecil';
+}
+$label_ukuran = ucfirst($ukuran);
+
 // Mengambil produk dari database menggunakan prepared statement
 $stmt = mysqli_prepare(
     $conn,
@@ -75,25 +87,30 @@ if ((int)$produk['stok'] <= 0) {
     exit;
 }
 
+$harga_ukuran = (float)(round(((float)$produk['harga'] * $multiplier_map[$ukuran]) / 5000) * 5000);
+$cart_key = $id_produk . '_' . $ukuran;
+
 // Membuat keranjang jika belum tersedia
 if (!isset($_SESSION['keranjang']) || !is_array($_SESSION['keranjang'])) {
     $_SESSION['keranjang'] = [];
 }
 
-// Mengecek apakah produk sudah ada di keranjang
-if (isset($_SESSION['keranjang'][$id_produk])) {
+// Mengecek apakah produk dengan ukuran yang sama sudah ada di keranjang
+if (isset($_SESSION['keranjang'][$cart_key])) {
 
     // Mengambil jumlah produk saat ini di keranjang
-    $jumlah_sekarang = (int) $_SESSION['keranjang'][$id_produk]['jumlah'];
+    $jumlah_sekarang = (int) ($_SESSION['keranjang'][$cart_key]['jumlah'] ?? 0);
 
     // Memastikan penambahan jumlah tidak melebihi stok
     if ($jumlah_sekarang < (int)$produk['stok']) {
 
         // Menambah jumlah produk
-        $_SESSION['keranjang'][$id_produk]['jumlah']++;
+        $_SESSION['keranjang'][$cart_key]['jumlah']++;
+        $_SESSION['keranjang'][$cart_key]['harga'] = $harga_ukuran;
+        $_SESSION['keranjang'][$cart_key]['ukuran'] = $ukuran;
 
         $_SESSION['pesan_keranjang'] =
-            "Jumlah " . $produk['nama_produk'] . " berhasil ditambahkan.";
+            "Jumlah " . $produk['nama_produk'] . " (" . $label_ukuran . ") berhasil ditambahkan.";
 
     } else {
 
@@ -105,16 +122,17 @@ if (isset($_SESSION['keranjang'][$id_produk])) {
 } else {
 
     // Menambahkan produk baru ke keranjang
-    $_SESSION['keranjang'][$id_produk] = [
+    $_SESSION['keranjang'][$cart_key] = [
         'id_produk' => (int) $produk['id_produk'],
         'nama'      => $produk['nama_produk'],
-        'harga'     => (float) $produk['harga'],
+        'ukuran'    => $ukuran,
+        'harga'     => $harga_ukuran,
         'gambar'    => $produk['gambar'],
         'jumlah'    => 1
     ];
 
     $_SESSION['pesan_keranjang'] =
-        $produk['nama_produk'] . " berhasil ditambahkan ke keranjang.";
+        $produk['nama_produk'] . " (" . $label_ukuran . ") berhasil ditambahkan ke keranjang.";
 }
 
 // Mengarahkan pengguna ke halaman keranjang
