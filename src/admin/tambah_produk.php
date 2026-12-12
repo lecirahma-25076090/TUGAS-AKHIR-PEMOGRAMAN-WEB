@@ -97,11 +97,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <div class="form-group">
                             <label for="kategori">Kategori</label>
                             <select id="kategori" name="kategori" class="form-control" required>
-                                <option value="Bunga Segar">Bunga Segar</option>
-                                <option value="Buket Uang">Buket Uang</option>
-                                <option value="Buket Snack">Buket Snack</option>
-                                <option value="Bunga Artifisial">Bunga Artifisial</option>
-                                <option value="Custom">Custom</option>
+                                <option value="Fresh Flowers">Fresh Flowers</option>
+                                <option value="Money Bouquet">Money Bouquet</option>
+                                <option value="Snack Bouquet">Snack Bouquet</option>
+                                <option value="Artificial Flowers">Artificial Flowers</option>
+                                <option value="Custom Bouquet">Custom Bouquet</option>
                             </select>
                         </div>
 
