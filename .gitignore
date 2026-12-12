@@ -4,3 +4,5 @@ src/assets/images/bukti/
 # Mengamankan konfigurasi database
 /src/config/koneksi.php
 /src/config/koneksi.example.php
+# Mengabaikan sertifikat database
+*.pem
