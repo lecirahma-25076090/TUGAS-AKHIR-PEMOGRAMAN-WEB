@@ -9,44 +9,99 @@ if (!function_exists('formatRupiah')) {
     }
 }
 
+function parseCheckoutKeyAndSize($raw_key, $raw_val)
+{
+    $key_str = (string) $raw_key;
+    $id_produk = is_array($raw_val) ? (int) ($raw_val['id_produk'] ?? 0) : (int) $key_str;
+    $ukuran = is_array($raw_val) ? strtolower(trim((string) ($raw_val['ukuran'] ?? ''))) : '';
+
+    if ($ukuran === '' && strpos($key_str, '_') !== false) {
+        $parts = explode('_', $key_str, 2);
+        if ($id_produk <= 0) {
+            $id_produk = (int) $parts[0];
+        }
+        $ukuran = strtolower(trim($parts[1] ?? 'kecil'));
+    }
+
+    if (!in_array($ukuran, ['kecil', 'menengah', 'besar'], true)) {
+        $ukuran = 'kecil';
+    }
+
+    $qty = is_array($raw_val) ? (int) ($raw_val['jumlah'] ?? 0) : (is_numeric($raw_val) ? (int) $raw_val : 0);
+
+    return [$id_produk, $ukuran, $qty];
+}
+
+function hitungHargaCheckoutUkuran($harga_dasar, $ukuran)
+{
+    $multipliers = [
+        'kecil'    => 1.0,
+        'menengah' => 1.3,
+        'besar'    => 1.6,
+    ];
+    $mult = $multipliers[$ukuran] ?? 1.0;
+    return (int)(round(((float)$harga_dasar * $mult) / 5000) * 5000);
+}
+
 // Memastikan keranjang tersedia
 if (empty($_SESSION['keranjang']) || !is_array($_SESSION['keranjang'])) {
     header("Location: keranjang.php");
     exit;
 }
 
-// Mengambil ID produk dari keranjang
-$ids = array_values(array_filter(array_map('intval', array_keys($_SESSION['keranjang']))));
+$parsed_entries = [];
+$ids = [];
+foreach ($_SESSION['keranjang'] as $raw_key => $raw_val) {
+    [$id_p, $ukuran, $raw_qty] = parseCheckoutKeyAndSize($raw_key, $raw_val);
+    if ($id_p > 0 && $raw_qty > 0) {
+        $parsed_entries[] = [
+            'id_produk' => $id_p,
+            'ukuran'    => $ukuran,
+            'qty'       => $raw_qty,
+        ];
+        $ids[$id_p] = $id_p;
+    }
+}
+
 if (empty($ids)) {
     header("Location: keranjang.php");
     exit;
 }
-$id_list = implode(',', $ids);
+$id_list = implode(',', array_values($ids));
 
 // Mengambil data produk dari database
 $q_items = mysqli_query($conn, "SELECT * FROM produk WHERE id_produk IN ($id_list)");
 
+$produk_map = [];
+if ($q_items) {
+    while ($row = mysqli_fetch_assoc($q_items)) {
+        $produk_map[(int) $row['id_produk']] = $row;
+    }
+}
+
 $items = [];
 $total_harga = 0;
 
-if ($q_items) {
-    while ($row = mysqli_fetch_assoc($q_items)) {
-        $id_p = (int) $row['id_produk'];
+foreach ($parsed_entries as $entry) {
+    $id_p = $entry['id_produk'];
+    if (!isset($produk_map[$id_p])) {
+        continue;
+    }
+    $row = $produk_map[$id_p];
+    $qty = min((int) $entry['qty'], (int) $row['stok']);
 
-        $raw_qty = $_SESSION['keranjang'][$id_p]['jumlah']
-            ?? (is_numeric($_SESSION['keranjang'][$id_p] ?? null) ? $_SESSION['keranjang'][$id_p] : 0);
+    if ($qty > 0) {
+        $harga_satuan = hitungHargaCheckoutUkuran($row['harga'], $entry['ukuran']);
+        $subtotal = $harga_satuan * $qty;
+        $total_harga += $subtotal;
 
-        $qty = min((int) $raw_qty, (int) $row['stok']);
+        $item_view = $row;
+        $item_view['ukuran'] = $entry['ukuran'];
+        $item_view['harga_ukuran'] = $harga_satuan;
+        $item_view['qty'] = $qty;
+        $item_view['subtotal'] = $subtotal;
 
-        if ($qty > 0) {
-            $subtotal = (int) $row['harga'] * $qty;
-            $total_harga += $subtotal;
-
-            $row['qty'] = $qty;
-            $row['subtotal'] = $subtotal;
-
-            $items[] = $row;
-        }
+        $items[] = $item_view;
     }
 }
 
@@ -647,7 +702,7 @@ include __DIR__ . '/../components/novbar.php';
                     <div class="summary-row">
                         <span>
                             <?= htmlspecialchars($it['nama_produk']) ?>
-                            (x<?= (int) $it['qty'] ?>)
+                            (<?= htmlspecialchars(ucfirst($it['ukuran'])) ?>, x<?= (int) $it['qty'] ?>)
                         </span>
 
                         <strong>
