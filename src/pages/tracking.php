@@ -1,48 +1,163 @@
+
 <?php
 require_once __DIR__ . '/../config/koneksi.php';
 
-$kode = isset($_GET['kode']) ? trim($_GET['kode']) : '';
+// Mengambil kata kunci pencarian.
+// Tetap mendukung URL lama yang menggunakan parameter ?kode=
+$cari = trim($_GET['cari'] ?? $_GET['kode'] ?? '');
+
 $pesanan = null;
 $items = [];
 $pembayaran = null;
 
-if ($kode !== '') {
+$hasil_pesanan = [];
+$hasil_custom = [];
+$custom_ditemukan = null;
 
-    // Mengambil data pesanan dan pelanggan
-    $query = "SELECT
-                ps.*,
-                pl.nama_pelanggan
+// Fungsi untuk menjalankan pencarian berdasarkan kode pesanan.
+function cariPesanan($conn, $kode)
+{
+    $query = "SELECT ps.*, pl.nama_pelanggan
               FROM pesanan ps
-              JOIN pelanggan pl
-                ON ps.id_pelanggan = pl.id_pelanggan
+              JOIN pelanggan pl ON ps.id_pelanggan = pl.id_pelanggan
               WHERE ps.kode_pesanan = ?
               LIMIT 1";
 
     $stmt = mysqli_prepare($conn, $query);
-    if ($stmt) {
-        mysqli_stmt_bind_param($stmt, "s", $kode);
-        mysqli_stmt_execute($stmt);
-
-        $result = mysqli_stmt_get_result($stmt);
-        $pesanan = $result ? mysqli_fetch_assoc($result) : null;
-
-        mysqli_stmt_close($stmt);
+    if (!$stmt) {
+        return null;
     }
 
+    mysqli_stmt_bind_param($stmt, "s", $kode);
+    mysqli_stmt_execute($stmt);
+
+    $result = mysqli_stmt_get_result($stmt);
+    $data = $result ? mysqli_fetch_assoc($result) : null;
+
+    mysqli_stmt_close($stmt);
+
+    return $data;
+}
+
+// Fungsi untuk mencari pengajuan Custom Bouquet.
+function cariCustom($conn, $kode)
+{
+    $query = "SELECT *
+              FROM custom_bouquet
+              WHERE kode_custom = ?
+              LIMIT 1";
+
+    $stmt = mysqli_prepare($conn, $query);
+    if (!$stmt) {
+        return null;
+    }
+
+    mysqli_stmt_bind_param($stmt, "s", $kode);
+    mysqli_stmt_execute($stmt);
+
+    $result = mysqli_stmt_get_result($stmt);
+    $data = $result ? mysqli_fetch_assoc($result) : null;
+
+    mysqli_stmt_close($stmt);
+
+    return $data;
+}
+
+if ($cari !== '') {
+
+    // Pencarian menggunakan kode Custom Bouquet.
+    if (stripos($cari, 'CUS-') === 0) {
+
+        $custom_ditemukan = cariCustom($conn, $cari);
+
+    // Pencarian menggunakan kode pesanan biasa.
+    } elseif (stripos($cari, 'BKT-') === 0) {
+
+        $pesanan = cariPesanan($conn, $cari);
+
+    // Selain kode BKT/CUS, pencarian dianggap sebagai nomor WhatsApp.
+    } else {
+
+        // Mencari seluruh pesanan berdasarkan nomor WhatsApp.
+        $query_pesanan = "SELECT
+                            ps.id_pesanan,
+                            ps.kode_pesanan,
+                            ps.tanggal_pesan,
+                            ps.tanggal_pengiriman,
+                            ps.status_pesanan,
+                            pl.nama_pelanggan
+                          FROM pesanan ps
+                          JOIN pelanggan pl
+                            ON ps.id_pelanggan = pl.id_pelanggan
+                          WHERE pl.no_whatsapp = ?
+                          ORDER BY ps.tanggal_pesan DESC";
+
+        $stmt = mysqli_prepare($conn, $query_pesanan);
+
+        if ($stmt) {
+            mysqli_stmt_bind_param($stmt, "s", $cari);
+            mysqli_stmt_execute($stmt);
+
+            $result = mysqli_stmt_get_result($stmt);
+
+            while ($result && ($data = mysqli_fetch_assoc($result))) {
+                $hasil_pesanan[] = $data;
+            }
+
+            mysqli_stmt_close($stmt);
+        }
+
+        // Mencari seluruh pengajuan Custom Bouquet berdasarkan WhatsApp.
+        $query_custom = "SELECT
+                            id_custom,
+                            kode_custom,
+                            nama_pelanggan,
+                            no_whatsapp,
+                            status_custom,
+                            harga_penawaran,
+                            tanggal_pengajuan
+                         FROM custom_bouquet
+                         WHERE no_whatsapp = ?
+                         ORDER BY tanggal_pengajuan DESC";
+
+        $stmt = mysqli_prepare($conn, $query_custom);
+
+        if ($stmt) {
+            mysqli_stmt_bind_param($stmt, "s", $cari);
+            mysqli_stmt_execute($stmt);
+
+            $result = mysqli_stmt_get_result($stmt);
+
+            while ($result && ($data = mysqli_fetch_assoc($result))) {
+                $hasil_custom[] = $data;
+            }
+
+            mysqli_stmt_close($stmt);
+        }
+    }
+
+    // Jika pesanan ditemukan, ambil rincian dan pembayarannya.
     if ($pesanan) {
 
         $id_psn = (int) $pesanan['id_pesanan'];
 
-        // Mengambil rincian produk pesanan
+        // LEFT JOIN diperlukan agar rincian Custom Bouquet
+        // yang tidak memiliki id_produk tetap dapat ditampilkan.
         $query_detail = "SELECT
                             dp.*,
-                            p.nama_produk
+                            COALESCE(
+                                p.nama_produk,
+                                CONCAT('Custom Bouquet - ', cb.kode_custom)
+                            ) AS nama_produk
                          FROM detail_pesanan dp
-                         JOIN produk p
-                           ON dp.id_produk = p.id_produk
+                         LEFT JOIN produk p
+                            ON dp.id_produk = p.id_produk
+                         LEFT JOIN custom_bouquet cb
+                            ON dp.id_custom = cb.id_custom
                          WHERE dp.id_pesanan = ?";
 
         $stmt_detail = mysqli_prepare($conn, $query_detail);
+
         if ($stmt_detail) {
             mysqli_stmt_bind_param($stmt_detail, "i", $id_psn);
             mysqli_stmt_execute($stmt_detail);
@@ -56,19 +171,22 @@ if ($kode !== '') {
             mysqli_stmt_close($stmt_detail);
         }
 
-        // Mengambil informasi pembayaran
+        // Mengambil informasi pembayaran.
         $query_pembayaran = "SELECT *
                              FROM pembayaran
                              WHERE id_pesanan = ?
                              LIMIT 1";
 
         $stmt_pembayaran = mysqli_prepare($conn, $query_pembayaran);
+
         if ($stmt_pembayaran) {
             mysqli_stmt_bind_param($stmt_pembayaran, "i", $id_psn);
             mysqli_stmt_execute($stmt_pembayaran);
 
             $result_pembayaran = mysqli_stmt_get_result($stmt_pembayaran);
-            $pembayaran = $result_pembayaran ? mysqli_fetch_assoc($result_pembayaran) : null;
+            $pembayaran = $result_pembayaran
+                ? mysqli_fetch_assoc($result_pembayaran)
+                : null;
 
             mysqli_stmt_close($stmt_pembayaran);
         }
@@ -779,17 +897,18 @@ include __DIR__ . '/../components/novbar.php';
 
         <div class="tracking-search-top">
             <label for="kode-pesanan">
-                Masukkan Kode Pesanan <span class="label-heart">♡</span>
+                Masukkan Kode Pesanan atau Nomor WhatsApp
+                <span class="label-heart">♡</span>
             </label>
 
             <div class="tracking-search-row">
                 <input
                     type="text"
                     id="kode-pesanan"
-                    name="kode"
+                    name="cari"
                     class="form-input"
-                    placeholder="Contoh: BKT-2026..."
-                    value="<?= htmlspecialchars($kode) ?>"
+                    placeholder="Contoh: BKT-... / CUS-... / 08xxxxxxxxxx"
+                    value="<?= htmlspecialchars($cari, ENT_QUOTES, 'UTF-8') ?>"
                     required
                 >
 
@@ -800,7 +919,8 @@ include __DIR__ . '/../components/novbar.php';
         </div>
 
         <small>
-            Masukkan kode pesanan yang kamu dapatkan setelah checkout.
+            Masukkan kode pesanan, kode pengajuan Custom Bouquet,
+            atau nomor WhatsApp yang digunakan saat memesan.
         </small>
 
     </form>
@@ -813,146 +933,301 @@ include __DIR__ . '/../components/novbar.php';
         <div class="track-shimmer mid"></div>
     </div>
 
+    <!-- Pembungkus hasil pencarian -->
     <div class="tracking-result-wrap" id="trackingResultWrap">
 
-        <?php if ($kode !== '' && !$pesanan): ?>
+        <?php if ($cari !== '' && stripos($cari, 'CUS-') === 0): ?>
 
-            <div class="tracking-not-found">
-                <span>♡</span>
-                <h3>Pesanan Belum Ditemukan</h3>
-                <p>
-                    Pesanan dengan kode
-                    <strong><?= htmlspecialchars($kode) ?></strong>
-                    tidak ditemukan. Periksa kembali kode pesananmu.
-                </p>
-            </div>
+            <?php if ($custom_ditemukan): ?>
 
-        <?php endif; ?>
+                <section class="tracking-card">
+                    <div class="tracking-top">
+                        <div>
+                            <span class="tracking-card-label">CUSTOM BOUQUET INFORMATION</span>
+                            <h2><?= htmlspecialchars($custom_ditemukan['kode_custom']); ?></h2>
+                            <p>
+                                Pelanggan:
+                                <?= htmlspecialchars($custom_ditemukan['nama_pelanggan']); ?>
+                            </p>
+                        </div>
 
-        <?php if ($pesanan): ?>
-
-            <section class="tracking-card">
-
-                <div class="tracking-top">
-                    <div>
-                        <span class="tracking-card-label">ORDER INFORMATION</span>
-
-                        <h2>
-                            <?= htmlspecialchars($pesanan['kode_pesanan']) ?>
-                        </h2>
-
-                        <p>
-                            Pelanggan:
-                            <?= htmlspecialchars($pesanan['nama_pelanggan']) ?>
-                        </p>
-
-                        <p>
-                            Tanggal Kirim:
-                            <?= htmlspecialchars($pesanan['tanggal_pengiriman']) ?>
-                        </p>
+                        <span class="status-pill">
+                            <?= htmlspecialchars($custom_ditemukan['status_custom']); ?>
+                        </span>
                     </div>
 
-                    <span class="status-pill">
-                        <?= htmlspecialchars($pesanan['status_pesanan']) ?>
-                    </span>
-                </div>
+                    <div class="tracking-information">
+                        <h3>Informasi Pengajuan</h3>
+                        <p>
+                            Nomor WhatsApp:
+                            <?= htmlspecialchars($custom_ditemukan['no_whatsapp']); ?>
+                        </p>
 
-                <div class="tracking-information">
-                    <h3>Alamat Pengiriman</h3>
+                        <p>
+                            Harga Penawaran:
+                            <?= $custom_ditemukan['harga_penawaran'] !== null
+                                ? formatRupiah((int)$custom_ditemukan['harga_penawaran'])
+                                : 'Belum tersedia'; ?>
+                        </p>
 
+                        <a
+                            href="status_custom_bouquet.php?kode=<?= urlencode($custom_ditemukan['kode_custom']); ?>"
+                            class="tracking-reupload"
+                        >
+                            Lihat Detail dan Status Pengajuan
+                        </a>
+                    </div>
+                </section>
+
+            <?php else: ?>
+
+                <div class="tracking-not-found">
+                    <span>♡</span>
+                    <h3>Pengajuan Custom Bouquet Tidak Ditemukan</h3>
                     <p>
-                        <?= nl2br(htmlspecialchars($pesanan['alamat_pengiriman'])) ?>
+                        Kode pengajuan
+                        <strong><?= htmlspecialchars($cari); ?></strong>
+                        tidak ditemukan. Periksa kembali kode yang kamu masukkan.
                     </p>
                 </div>
 
-                <div class="tracking-information">
-                    <h3>Rincian Buket</h3>
+            <?php endif; ?>
 
-                    <ul class="track-list">
+        <?php elseif ($cari !== '' && stripos($cari, 'BKT-') === 0): ?>
 
-                        <?php foreach ($items as $it): ?>
+            <?php if ($pesanan): ?>
 
-                            <li>
-                                <span>
-                                    <?= htmlspecialchars($it['nama_produk']) ?>
-                                    <small><?= (int) $it['jumlah'] ?> buah</small>
-                                </span>
+                <section class="tracking-card">
 
-                                <strong>
-                                    <?= formatRupiah((int) $it['subtotal']) ?>
-                                </strong>
-                            </li>
+                    <div class="tracking-top">
+                        <div>
+                            <span class="tracking-card-label">ORDER INFORMATION</span>
 
-                        <?php endforeach; ?>
+                            <h2>
+                                <?= htmlspecialchars($pesanan['kode_pesanan']) ?>
+                            </h2>
 
-                    </ul>
+                            <p>
+                                Pelanggan:
+                                <?= htmlspecialchars($pesanan['nama_pelanggan']) ?>
+                            </p>
 
-                    <div class="track-total">
-                        <span>Total Pesanan</span>
+                            <p>
+                                Tanggal Kirim:
+                                <?= htmlspecialchars($pesanan['tanggal_pengiriman']) ?>
+                            </p>
+                        </div>
 
-                        <strong>
-                            <?= formatRupiah((int) $pesanan['total_harga']) ?>
-                        </strong>
+                        <span class="status-pill">
+                            <?= htmlspecialchars($pesanan['status_pesanan']) ?>
+                        </span>
                     </div>
-                </div>
 
-                <div class="tracking-information">
-                    <h3>Informasi Pembayaran</h3>
+                    <div class="tracking-information">
+                        <h3>Alamat Pengiriman</h3>
 
-                    <?php if ($pembayaran): ?>
+                        <p>
+                            <?= nl2br(htmlspecialchars($pesanan['alamat_pengiriman'])) ?>
+                        </p>
+                    </div>
 
-                        <div class="payment-detail-row">
-                            <span>Metode Pembayaran</span>
+                    <div class="tracking-information">
+                        <h3>Rincian Buket</h3>
+
+                        <ul class="track-list">
+
+                            <?php foreach ($items as $it): ?>
+
+                                <li>
+                                    <span>
+                                        <?= htmlspecialchars($it['nama_produk']) ?>
+                                        <small><?= (int) $it['jumlah'] ?> buah</small>
+                                    </span>
+
+                                    <strong>
+                                        <?= formatRupiah((int) $it['subtotal']) ?>
+                                    </strong>
+                                </li>
+
+                            <?php endforeach; ?>
+
+                        </ul>
+
+                        <div class="track-total">
+                            <span>Total Pesanan</span>
+
                             <strong>
-                                <?= htmlspecialchars($pembayaran['metode_pembayaran']) ?>
+                                <?= formatRupiah((int) $pesanan['total_harga']) ?>
                             </strong>
                         </div>
+                    </div>
 
-                        <div class="payment-detail-row">
-                            <span>Nama Pengirim</span>
-                            <strong>
-                                <?= htmlspecialchars($pembayaran['nama_pengirim']) ?>
-                            </strong>
-                        </div>
+                    <div class="tracking-information">
+                        <h3>Informasi Pembayaran</h3>
 
-                        <div class="payment-detail-row">
-                            <span>Status Pembayaran</span>
-                            <strong>
-                                <?= htmlspecialchars($pembayaran['status_pembayaran']) ?>
-                            </strong>
-                        </div>
+                        <?php if ($pembayaran): ?>
 
-                        <?php if ($pembayaran['status_pembayaran'] === 'tidak valid'): ?>
-
-                            <div class="alert-err tracking-alert">
-                                Bukti pembayaran kamu ditolak oleh admin.
-                                Silakan upload ulang bukti pembayaran yang benar.
+                            <div class="payment-detail-row">
+                                <span>Metode Pembayaran</span>
+                                <strong>
+                                    <?= htmlspecialchars($pembayaran['metode_pembayaran']) ?>
+                                </strong>
                             </div>
 
-                            <a
-                                href="pembayaran.php?kode=<?= urlencode($pesanan['kode_pesanan']) ?>"
-                                class="btn-primary tracking-reupload js-track-toast-link"
-                                data-toast="Membuka halaman upload ulang bukti pembayaran..."
-                            >
-                                Upload Ulang Bukti Pembayaran
-                            </a>
+                            <div class="payment-detail-row">
+                                <span>Nama Pengirim</span>
+                                <strong>
+                                    <?= htmlspecialchars($pembayaran['nama_pengirim']) ?>
+                                </strong>
+                            </div>
+
+                            <div class="payment-detail-row">
+                                <span>Status Pembayaran</span>
+                                <strong>
+                                    <?= htmlspecialchars($pembayaran['status_pembayaran']) ?>
+                                </strong>
+                            </div>
+
+                            <?php if ($pembayaran['status_pembayaran'] === 'tidak valid'): ?>
+
+                                <div class="alert-err tracking-alert">
+                                    Bukti pembayaran kamu ditolak oleh admin.
+                                    Silakan upload ulang bukti pembayaran yang benar.
+                                </div>
+
+                                <a
+                                    href="pembayaran.php?kode=<?= urlencode($pesanan['kode_pesanan']) ?>"
+                                    class="btn-primary tracking-reupload js-track-toast-link"
+                                    data-toast="Membuka halaman upload ulang bukti pembayaran..."
+                                >
+                                    Upload Ulang Bukti Pembayaran
+                                </a>
+
+                            <?php endif; ?>
+
+                        <?php else: ?>
+
+                            <p>Belum ada pembayaran yang tercatat.</p>
 
                         <?php endif; ?>
 
-                    <?php else: ?>
+                    </div>
 
-                        <p>Belum ada pembayaran yang tercatat.</p>
+                </section>
+
+            <?php else: ?>
+
+                <div class="tracking-not-found">
+                    <span>♡</span>
+                    <h3>Pesanan Tidak Ditemukan</h3>
+                    <p>
+                        Kode pesanan
+                        <strong><?= htmlspecialchars($cari); ?></strong>
+                        tidak ditemukan. Periksa kembali kode yang kamu masukkan.
+                    </p>
+                </div>
+
+            <?php endif; ?>
+
+        <?php elseif ($cari !== ''): ?>
+
+            <?php if (count($hasil_pesanan) > 0 || count($hasil_custom) > 0): ?>
+
+                <section class="tracking-card">
+                    <div class="tracking-top">
+                        <div>
+                            <span class="tracking-card-label">SEARCH RESULTS</span>
+                            <h2>Hasil Pencarian</h2>
+                            <p>
+                                Nomor WhatsApp:
+                                <?= htmlspecialchars($cari); ?>
+                            </p>
+                        </div>
+                    </div>
+
+                    <?php if (count($hasil_pesanan) > 0): ?>
+
+                        <div class="tracking-information">
+                            <h3>Pesanan</h3>
+
+                            <ul class="track-list">
+                                <?php foreach ($hasil_pesanan as $hasil): ?>
+                                    <li>
+                                        <span>
+                                            <strong>
+                                                <?= htmlspecialchars($hasil['kode_pesanan']); ?>
+                                            </strong>
+                                            <br>
+                                            <small>
+                                                Status:
+                                                <?= htmlspecialchars($hasil['status_pesanan']); ?>
+                                            </small>
+                                        </span>
+
+                                        <a
+                                            href="tracking.php?cari=<?= urlencode($hasil['kode_pesanan']); ?>"
+                                            class="tracking-reupload"
+                                        >
+                                            Lihat Detail
+                                        </a>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </div>
 
                     <?php endif; ?>
 
+                    <?php if (count($hasil_custom) > 0): ?>
+
+                        <div class="tracking-information">
+                            <h3>Pengajuan Custom Bouquet</h3>
+
+                            <ul class="track-list">
+                                <?php foreach ($hasil_custom as $hasil): ?>
+                                    <li>
+                                        <span>
+                                            <strong>
+                                                <?= htmlspecialchars($hasil['kode_custom']); ?>
+                                            </strong>
+                                            <br>
+                                            <small>
+                                                Status:
+                                                <?= htmlspecialchars($hasil['status_custom']); ?>
+                                            </small>
+                                        </span>
+
+                                        <a
+                                            href="status_custom_bouquet.php?kode=<?= urlencode($hasil['kode_custom']); ?>"
+                                            class="tracking-reupload"
+                                        >
+                                            Lihat Status
+                                        </a>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </div>
+
+                    <?php endif; ?>
+                </section>
+
+            <?php else: ?>
+
+                <div class="tracking-not-found">
+                    <span>♡</span>
+                    <h3>Data Tidak Ditemukan</h3>
+                    <p>
+                        Tidak ditemukan pesanan atau pengajuan Custom Bouquet
+                        dengan nomor WhatsApp
+                        <strong><?= htmlspecialchars($cari); ?></strong>.
+                        Periksa kembali nomor yang kamu masukkan.
+                    </p>
                 </div>
 
-            </section>
+            <?php endif; ?>
 
         <?php endif; ?>
 
     </div>
-
 </div>
 
 <div class="tracking-toast" id="trackingToast" role="status" aria-live="polite">
@@ -971,37 +1246,51 @@ include __DIR__ . '/../components/novbar.php';
 
     function showToast(msg) {
         if (!toast || !toastText) return;
+
         toastText.textContent = msg;
         toast.classList.add('show');
+
         clearTimeout(showToast._timer);
+
         showToast._timer = setTimeout(() => {
             toast.classList.remove('show');
         }, 2200);
     }
 
-    <?php if ($kode !== ''): ?>
-    if (skeleton && resultWrap) {
-        resultWrap.classList.add('is-loading');
-        skeleton.classList.add('is-active');
-        setTimeout(() => {
-            skeleton.classList.remove('is-active');
-            resultWrap.classList.remove('is-loading');
-            <?php if ($pesanan): ?>
-            showToast('Pesanan <?= htmlspecialchars($pesanan['kode_pesanan'], ENT_QUOTES) ?> ditemukan ♡');
-            <?php else: ?>
-            showToast('Kode pesanan belum ditemukan');
-            <?php endif; ?>
-        }, 220);
-    }
+    <?php if ($cari !== ''): ?>
+
+        if (skeleton && resultWrap) {
+            resultWrap.classList.add('is-loading');
+            skeleton.classList.add('is-active');
+
+            setTimeout(() => {
+                skeleton.classList.remove('is-active');
+                resultWrap.classList.remove('is-loading');
+
+                <?php if ($pesanan || $custom_ditemukan || count($hasil_pesanan) > 0 || count($hasil_custom) > 0): ?>
+
+                    showToast('Data berhasil ditemukan ♡');
+
+                <?php else: ?>
+
+                    showToast('Data belum ditemukan');
+
+                <?php endif; ?>
+
+            }, 450);
+        }
+
     <?php endif; ?>
 
     if (form) {
         form.addEventListener('submit', function () {
             const val = input ? input.value.trim() : '';
+
             if (skeleton && resultWrap) {
                 resultWrap.classList.add('is-loading');
                 skeleton.classList.add('is-active');
             }
+
             showToast(val ? ('Melacak kode ' + val + '...') : 'Melacak status pesanan...');
         });
     }
