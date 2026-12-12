@@ -1,5 +1,15 @@
+
 <?php
 require_once __DIR__ . '/../config/koneksi.php';
+
+// Nomor WhatsApp dummy untuk pengujian
+$nomor_admin = '6281234567890';
+
+// Pesan otomatis ketika pelanggan menghubungi admin
+$pesan_wa = 'Halo Admin Bloomify, saya ingin bertanya mengenai pemesanan buket.';
+
+// Membuat tautan WhatsApp
+$link_wa = 'https://wa.me/' . $nomor_admin . '?text=' . urlencode($pesan_wa);
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -599,6 +609,14 @@ require_once __DIR__ . '/../config/koneksi.php';
         <div class="bl-about-cta-actions">
             <a href="katalog.php" class="bl-about-btn-main js-about-tip" data-msg="Membuka Katalog...">Lihat Katalog</a>
             <a href="cara_pemesanan.php" class="bl-about-btn-sec js-about-tip" data-msg="Membuka Cara Pemesanan...">Cara Pemesanan</a>
+
+            <!-- Tombol WhatsApp Admin -->
+            <a href="<?= htmlspecialchars($link_wa, ENT_QUOTES, 'UTF-8'); ?>"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="bl-about-btn-sec">
+                Hubungi Admin via WhatsApp
+            </a>
         </div>
     </div>
 </section>
