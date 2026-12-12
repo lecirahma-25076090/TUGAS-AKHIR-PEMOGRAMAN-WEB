@@ -14,13 +14,51 @@ if (!$produk) {
     exit;
 }
 
+function hitungHargaUkuran($harga_dasar, $ukuran)
+{
+    $multipliers = [
+        'kecil'    => 1.0,
+        'menengah' => 1.3,
+        'besar'    => 1.6,
+    ];
+    $mult = $multipliers[$ukuran] ?? 1.0;
+    return (int)(round(((float)$harga_dasar * $mult) / 5000) * 5000);
+}
+
+$harga_kecil    = hitungHargaUkuran($produk['harga'], 'kecil');
+$harga_menengah = hitungHargaUkuran($produk['harga'], 'menengah');
+$harga_besar    = hitungHargaUkuran($produk['harga'], 'besar');
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['tambah_keranjang'])) {
     $qty = max(1, min((int)$produk['stok'], (int)($_POST['jumlah'] ?? 1)));
+    $ukuran_dipilih = strtolower(trim($_POST['ukuran'] ?? 'kecil'));
+    if (!in_array($ukuran_dipilih, ['kecil', 'menengah', 'besar'], true)) {
+        $ukuran_dipilih = 'kecil';
+    }
+    $harga_ukuran = hitungHargaUkuran($produk['harga'], $ukuran_dipilih);
+    $cart_key = $id . '_' . $ukuran_dipilih;
+
     if (!isset($_SESSION['keranjang']) || !is_array($_SESSION['keranjang'])) {
         $_SESSION['keranjang'] = [];
     }
-    $sekarang = $_SESSION['keranjang'][$id] ?? 0;
-    $_SESSION['keranjang'][$id] = min((int)$produk['stok'], $sekarang + $qty);
+
+    $sekarang = 0;
+    if (isset($_SESSION['keranjang'][$cart_key])) {
+        $sekarang = is_array($_SESSION['keranjang'][$cart_key])
+            ? (int)($_SESSION['keranjang'][$cart_key]['jumlah'] ?? 0)
+            : (int)$_SESSION['keranjang'][$cart_key];
+    }
+
+    $jumlah_baru = min((int)$produk['stok'], $sekarang + $qty);
+    $_SESSION['keranjang'][$cart_key] = [
+        'id_produk' => (int)$produk['id_produk'],
+        'nama'      => $produk['nama_produk'],
+        'ukuran'    => $ukuran_dipilih,
+        'harga'     => (float)$harga_ukuran,
+        'gambar'    => $produk['gambar'],
+        'jumlah'    => $jumlah_baru,
+        'stok'      => (int)$produk['stok'],
+    ];
     header("Location: keranjang.php");
     exit;
 }
@@ -199,7 +237,7 @@ include __DIR__ . '/../components/novbar.php';
 }
 
 .bc-detail-page .detail-desc {
-    margin: 0 0 24px;
+    margin: 0 0 20px;
     padding: 16px 18px;
     border-radius: 16px;
     background: var(--lav-soft-card);
@@ -208,6 +246,49 @@ include __DIR__ . '/../components/novbar.php';
     line-height: 1.75;
     color: var(--lav-body);
     font-weight: 500;
+}
+
+.bc-size-group {
+    margin-bottom: 18px;
+}
+
+.bc-size-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--lav-body);
+}
+
+.bc-size-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.bc-size-btn {
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1.5px solid var(--lav-border);
+    background: rgba(255, 255, 255, 0.88);
+    color: var(--lav-ink);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.24s var(--lav-spring), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.bc-size-btn:hover {
+    transform: translate3d(0, -2px, 0);
+    border-color: var(--lav-primary);
+}
+
+.bc-size-btn.active {
+    background: var(--lav-btn);
+    border-color: transparent;
+    color: #ffffff;
+    box-shadow: 0 8px 18px -4px rgba(109, 40, 217, 0.4);
 }
 
 .bc-detail-page .add-cart-form {
@@ -370,12 +451,22 @@ include __DIR__ . '/../components/novbar.php';
             <div class="detail-info">
                 <span class="product-cat"><?= htmlspecialchars($produk['kategori']) ?></span>
                 <h1><?= htmlspecialchars($produk['nama_produk']) ?></h1>
-                <p class="detail-price"><?= formatRupiah((int)$produk['harga']) ?></p>
+                <p class="detail-price" id="detailPriceDisplay"><?= formatRupiah($harga_kecil) ?></p>
                 <p class="product-stock">Stok tersedia: <strong><?= (int)$produk['stok'] ?></strong></p>
                 <p class="detail-desc"><?= nl2br(htmlspecialchars($produk['deskripsi'])) ?></p>
 
                 <?php if ((int)$produk['stok'] > 0): ?>
                     <form method="POST" class="add-cart-form">
+                        <div class="bc-size-group" style="width: 100%;">
+                            <label class="bc-size-label">Pilih Ukuran Buket:</label>
+                            <div class="bc-size-options" id="bcSizeOptions">
+                                <button type="button" class="bc-size-btn active" data-size="kecil" data-price="<?= $harga_kecil ?>">Kecil</button>
+                                <button type="button" class="bc-size-btn" data-size="menengah" data-price="<?= $harga_menengah ?>">Menengah</button>
+                                <button type="button" class="bc-size-btn" data-size="besar" data-price="<?= $harga_besar ?>">Besar</button>
+                            </div>
+                        </div>
+                        <input type="hidden" name="ukuran" id="bcUkuranInput" value="kecil">
+
                         <label for="jumlah">Jumlah:</label>
                         <input type="number" id="jumlah" name="jumlah" value="1" min="1" max="<?= (int)$produk['stok'] ?>" class="qty-input">
                         <button type="submit" name="tambah_keranjang" class="btn-primary">
@@ -389,5 +480,32 @@ include __DIR__ . '/../components/novbar.php';
         </div>
     </div>
 </div>
+
+<script>
+(function () {
+    const sizeBtns = document.querySelectorAll('#bcSizeOptions .bc-size-btn');
+    const sizeInput = document.getElementById('bcUkuranInput');
+    const priceDisplay = document.getElementById('detailPriceDisplay');
+
+    function formatIdr(val) {
+        return 'Rp ' + Math.round(val).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    sizeBtns.forEach((btn) => {
+        btn.addEventListener('click', function () {
+            sizeBtns.forEach((b) => b.classList.remove('active'));
+            this.classList.add('active');
+
+            const chosenSize = this.getAttribute('data-size') || 'kecil';
+            const chosenPrice = Number(this.getAttribute('data-price') || 0);
+
+            if (sizeInput) sizeInput.value = chosenSize;
+            if (priceDisplay && chosenPrice > 0) {
+                priceDisplay.textContent = formatIdr(chosenPrice);
+            }
+        });
+    });
+})();
+</script>
 
 <?php include __DIR__ . '/../components/footer.php'; ?>
