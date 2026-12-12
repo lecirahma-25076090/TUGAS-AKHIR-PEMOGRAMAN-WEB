@@ -7,12 +7,44 @@ if (session_status() === PHP_SESSION_NONE) {
 // Menghubungkan database
 require_once __DIR__ . '/../config/koneksi.php';
 
+function resolveCartKeyAndUkuran($raw_key, $item)
+{
+    $key_str = (string) $raw_key;
+    $id_produk = is_array($item) ? (int) ($item['id_produk'] ?? 0) : (int) $key_str;
+    $ukuran = is_array($item) ? strtolower(trim((string) ($item['ukuran'] ?? ''))) : '';
+
+    if ($ukuran === '' && strpos($key_str, '_') !== false) {
+        $parts = explode('_', $key_str, 2);
+        if ($id_produk <= 0) {
+            $id_produk = (int) $parts[0];
+        }
+        $ukuran = strtolower(trim($parts[1] ?? 'kecil'));
+    }
+
+    if (!in_array($ukuran, ['kecil', 'menengah', 'besar'], true)) {
+        $ukuran = 'kecil';
+    }
+
+    return [$id_produk, $ukuran, $id_produk . '_' . $ukuran];
+}
+
+function hitungHargaKeranjangUkuran($harga_dasar, $ukuran)
+{
+    $multipliers = [
+        'kecil'    => 1.0,
+        'menengah' => 1.3,
+        'besar'    => 1.6,
+    ];
+    $mult = $multipliers[$ukuran] ?? 1.0;
+    return (float)(round(((float)$harga_dasar * $mult) / 5000) * 5000);
+}
+
 // Menghapus produk dari keranjang
 if (isset($_GET['hapus'])) {
-    $id_hapus = (int) $_GET['hapus'];
+    $hapus_key = trim((string) $_GET['hapus']);
 
-    if ($id_hapus > 0 && isset($_SESSION['keranjang'][$id_hapus])) {
-        unset($_SESSION['keranjang'][$id_hapus]);
+    if ($hapus_key !== '' && isset($_SESSION['keranjang'][$hapus_key])) {
+        unset($_SESSION['keranjang'][$hapus_key]);
         $_SESSION['pesan_keranjang'] = 'Buket berhasil dihapus dari keranjang.';
     }
 
@@ -27,14 +59,14 @@ if (!isset($_SESSION['keranjang']) || !is_array($_SESSION['keranjang'])) {
 
 // Memperbarui jumlah produk
 if (isset($_POST['update']) && isset($_POST['jumlah']) && is_array($_POST['jumlah'])) {
-    foreach ($_POST['jumlah'] as $id => $jumlah) {
-        $id = (int) $id;
+    foreach ($_POST['jumlah'] as $key_item => $jumlah) {
+        $key_item = (string) $key_item;
         $jumlah = max(1, (int) $jumlah);
 
-        if ($id > 0 && isset($_SESSION['keranjang'][$id])) {
-            $stok = isset($_SESSION['keranjang'][$id]['stok']) ? (int) $_SESSION['keranjang'][$id]['stok'] : $jumlah;
+        if ($key_item !== '' && isset($_SESSION['keranjang'][$key_item])) {
+            $stok = isset($_SESSION['keranjang'][$key_item]['stok']) ? (int) $_SESSION['keranjang'][$key_item]['stok'] : $jumlah;
             $stok = max(1, $stok);
-            $_SESSION['keranjang'][$id]['jumlah'] = min($jumlah, $stok);
+            $_SESSION['keranjang'][$key_item]['jumlah'] = min($jumlah, $stok);
         }
     }
 
@@ -44,11 +76,11 @@ if (isset($_POST['update']) && isset($_POST['jumlah']) && is_array($_POST['jumla
 }
 
 // Memperbarui data produk berdasarkan database
-foreach ($_SESSION['keranjang'] as $id => $item) {
-    $id_produk = (int) $id;
+$keranjang_bersih = [];
+foreach ($_SESSION['keranjang'] as $key_item => $item) {
+    [$id_produk, $ukuran, $normalized_key] = resolveCartKeyAndUkuran($key_item, $item);
 
     if ($id_produk <= 0) {
-        unset($_SESSION['keranjang'][$id]);
         continue;
     }
 
@@ -77,26 +109,32 @@ foreach ($_SESSION['keranjang'] as $id => $item) {
         $produk['status_produk'] !== 'tersedia' ||
         (int) $produk['stok'] <= 0
     ) {
-        unset($_SESSION['keranjang'][$id]);
         continue;
     }
 
     $jumlah = is_array($item) ? (int) ($item['jumlah'] ?? 1) : (int) $item;
     $jumlah = max(1, min($jumlah, (int) $produk['stok']));
+    $harga_ukuran = hitungHargaKeranjangUkuran($produk['harga'], $ukuran);
 
-    $_SESSION['keranjang'][$id_produk] = [
-        'id_produk' => (int) $produk['id_produk'],
-        'nama'      => $produk['nama_produk'],
-        'harga'     => (float) $produk['harga'],
-        'gambar'    => $produk['gambar'],
-        'jumlah'    => $jumlah,
-        'stok'      => (int) $produk['stok'],
-    ];
-
-    if ((string) $id !== (string) $id_produk) {
-        unset($_SESSION['keranjang'][$id]);
+    if (isset($keranjang_bersih[$normalized_key])) {
+        $keranjang_bersih[$normalized_key]['jumlah'] = min(
+            (int) $produk['stok'],
+            (int) $keranjang_bersih[$normalized_key]['jumlah'] + $jumlah
+        );
+    } else {
+        $keranjang_bersih[$normalized_key] = [
+            'id_produk' => (int) $produk['id_produk'],
+            'nama'      => $produk['nama_produk'],
+            'ukuran'    => $ukuran,
+            'harga'     => $harga_ukuran,
+            'gambar'    => $produk['gambar'],
+            'jumlah'    => $jumlah,
+            'stok'      => (int) $produk['stok'],
+        ];
     }
 }
+
+$_SESSION['keranjang'] = $keranjang_bersih;
 
 // Ambil data terbaru
 $keranjang = $_SESSION['keranjang'] ?? [];
@@ -483,11 +521,24 @@ include __DIR__ . '/../components/novbar.php';
 }
 
 .cart-product-info strong {
-    max-width: 145px;
+    display: block;
+    max-width: 155px;
     color: var(--lav-ink);
     font-size: 12.5px;
     font-weight: 700;
-    line-height: 1.6;
+    line-height: 1.5;
+}
+
+.cart-size-tag {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--lav-soft-card);
+    border: 1px solid var(--lav-border);
+    color: var(--lav-primary);
+    font-size: 10.5px;
+    font-weight: 700;
 }
 
 .cart-quantity {
@@ -984,10 +1035,11 @@ include __DIR__ . '/../components/novbar.php';
                                     <tbody>
 
                                         <?php $row_idx = 0; ?>
-                                        <?php foreach ($keranjang as $id => $item): ?>
+                                        <?php foreach ($keranjang as $cart_key => $item): ?>
 
                                             <?php
                                             $nama = $item['nama'];
+                                            $ukuran = ucfirst((string) ($item['ukuran'] ?? 'kecil'));
                                             $harga = (float) $item['harga'];
                                             $jumlah = (int) $item['jumlah'];
                                             $subtotal = $harga * $jumlah;
@@ -1010,9 +1062,14 @@ include __DIR__ . '/../components/novbar.php';
 
                                                         <?php endif; ?>
 
-                                                        <strong>
-                                                            <?= htmlspecialchars($nama) ?>
-                                                        </strong>
+                                                        <div>
+                                                            <strong>
+                                                                <?= htmlspecialchars($nama) ?>
+                                                            </strong>
+                                                            <span class="cart-size-tag">
+                                                                Ukuran: <?= htmlspecialchars($ukuran) ?>
+                                                            </span>
+                                                        </div>
 
                                                     </div>
 
@@ -1026,12 +1083,12 @@ include __DIR__ . '/../components/novbar.php';
 
                                                     <input
                                                         type="number"
-                                                        name="jumlah[<?= (int) $id ?>]"
+                                                        name="jumlah[<?= htmlspecialchars((string) $cart_key) ?>]"
                                                         value="<?= $jumlah ?>"
                                                         min="1"
                                                         max="<?= (int) $item['stok'] ?>"
                                                         class="cart-quantity js-qty-input"
-                                                        aria-label="Jumlah <?= htmlspecialchars($nama) ?>"
+                                                        aria-label="Jumlah <?= htmlspecialchars($nama) ?> (<?= htmlspecialchars($ukuran) ?>)"
                                                     >
 
                                                 </td>
@@ -1043,9 +1100,9 @@ include __DIR__ . '/../components/novbar.php';
                                                 <td>
 
                                                     <a
-                                                        href="keranjang.php?hapus=<?= (int) $id ?>"
+                                                        href="keranjang.php?hapus=<?= urlencode((string) $cart_key) ?>"
                                                         class="cart-remove js-remove-item"
-                                                        data-nama="<?= htmlspecialchars($nama) ?>"
+                                                        data-nama="<?= htmlspecialchars($nama . ' (' . $ukuran . ')') ?>"
                                                         onclick="return confirm('Yakin ingin menghapus buket ini?')"
                                                     >
                                                         Hapus
