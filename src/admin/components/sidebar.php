@@ -30,5 +30,11 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 <span>Verifikasi Pembayaran</span>
             </a>
         </li>
+                <li>
+            <a href="custom_bouquet.php" class="<?= in_array($current_page, ['custom_bouquet.php', 'detail_custom_bouquet.php']) ? 'active' : '' ?>">
+                <i class="fa-solid fa-gift"></i>
+                <span>Custom Bouquet</span>
+            </a>
+        </li>
     </ul>
 </aside>
