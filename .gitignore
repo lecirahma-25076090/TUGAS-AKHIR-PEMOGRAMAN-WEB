@@ -6,3 +6,5 @@ src/assets/images/bukti/
 /src/config/koneksi.example.php
 # Mengabaikan sertifikat database
 *.pem
+# Mengabaikan file pengujian koneksi database
+/src/test-koneksi.php
