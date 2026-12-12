@@ -327,6 +327,72 @@ include __DIR__ . '/../components/novbar.php';
         border-radius: 20px;
     }
 }
+
+/* INFORMASI REKENING PEMBAYARAN - TAMBAHAN */
+.bc-rekening-box {
+    display: none;
+    margin: 0 0 20px;
+    padding: 20px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #f3e8ff, #fce7f3);
+    border: 1.5px solid var(--lav-border);
+    animation: bcPayFromBottom 0.4s var(--lav-ease) both;
+}
+
+.bc-rekening-box.is-visible {
+    display: block;
+}
+
+.bc-rekening-box h3 {
+    margin: 0 0 12px;
+    color: var(--lav-ink);
+    font-size: 16px;
+}
+
+.bc-rekening-box p {
+    margin: 5px 0;
+    color: var(--lav-body);
+    font-size: 12px;
+}
+
+.bc-rekening-number {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 14px 0;
+    padding: 13px;
+    border-radius: 12px;
+    background: #ffffff;
+    border: 1px solid var(--lav-border);
+}
+
+.bc-rekening-number strong {
+    font-size: 19px;
+    color: var(--lav-primary);
+    letter-spacing: 1px;
+    overflow-wrap: anywhere;
+}
+
+.bc-copy-btn {
+    border: none;
+    border-radius: 9px;
+    padding: 9px 13px;
+    background: var(--lav-btn);
+    color: #ffffff;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.bc-rekening-warning {
+    margin-top: 12px !important;
+    padding: 10px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.7);
+    font-weight: 700;
+}
+
 </style>
 
 <div class="bc-pay-page">
@@ -384,6 +450,23 @@ include __DIR__ . '/../components/novbar.php';
                 </select>
             </div>
 
+            <div class="bc-rekening-box" id="bcRekeningBox" aria-live="polite">
+                <h3>Informasi Rekening Tujuan</h3>
+                <p>Metode pembayaran:</p>
+                <strong id="bcNamaBank">-</strong>
+                <div class="bc-rekening-number">
+                    <strong id="bcNomorRekening">-</strong>
+                    <button type="button" class="bc-copy-btn" id="bcCopyRekening">
+                        <i class="fa-regular fa-copy"></i> Salin
+                    </button>
+                </div>
+                <p>Atas nama: <strong>BloomCraft (Simulasi)</strong></p>
+                <p class="bc-rekening-warning">
+                    ⚠️ Nomor rekening/akun ini hanya untuk simulasi tugas akhir.
+                    Jangan melakukan transfer sungguhan.
+                </p>
+            </div>
+
             <div class="form-group">
                 <label for="nama_pengirim">
                     Nama Pemilik Rekening / Akun Pengirim
@@ -438,6 +521,72 @@ include __DIR__ . '/../components/novbar.php';
     const form = document.getElementById('bcPayForm');
     const submitBtn = document.getElementById('bcPaySubmit');
     const toast = document.getElementById('bcPayToast');
+
+
+    // INFORMASI REKENING DUMMY UNTUK SIMULASI
+    const metodeSelect = document.getElementById('metode_pembayaran');
+    const rekeningBox = document.getElementById('bcRekeningBox');
+    const namaBank = document.getElementById('bcNamaBank');
+    const nomorRekening = document.getElementById('bcNomorRekening');
+    const copyRekening = document.getElementById('bcCopyRekening');
+
+    const dataRekening = {
+        'Transfer BCA': {
+            bank: 'Bank BCA (Simulasi)',
+            nomor: '123456789'
+        },
+        'Transfer BRI': {
+            bank: 'Bank BRI (Simulasi)',
+            nomor: '987654321'
+        },
+        'Transfer Mandiri': {
+            bank: 'Bank Mandiri (Simulasi)',
+            nomor: '1122334455'
+        },
+        'DANA / OVO / GoPay': {
+            bank: 'E-Wallet (Simulasi)',
+            nomor: '0808080808'
+        }
+    };
+
+    if (metodeSelect && rekeningBox && namaBank && nomorRekening) {
+        metodeSelect.addEventListener('change', function () {
+            const rekening = dataRekening[this.value];
+
+            if (rekening) {
+                namaBank.textContent = rekening.bank;
+                nomorRekening.textContent = rekening.nomor;
+                rekeningBox.classList.add('is-visible');
+            } else {
+                rekeningBox.classList.remove('is-visible');
+            }
+        });
+    }
+
+    if (copyRekening && nomorRekening) {
+        copyRekening.addEventListener('click', async function () {
+            const nomor = nomorRekening.textContent.trim();
+
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(nomor);
+                } else {
+                    const temporaryInput = document.createElement('textarea');
+                    temporaryInput.value = nomor;
+                    temporaryInput.style.position = 'fixed';
+                    temporaryInput.style.opacity = '0';
+                    document.body.appendChild(temporaryInput);
+                    temporaryInput.select();
+                    document.execCommand('copy');
+                    temporaryInput.remove();
+                }
+                showPayToast('Nomor rekening berhasil disalin');
+            } catch (error) {
+                showPayToast('Nomor rekening gagal disalin');
+            }
+        });
+    }
+
 
     function showPayToast(msg) {
         if (!toast) return;
