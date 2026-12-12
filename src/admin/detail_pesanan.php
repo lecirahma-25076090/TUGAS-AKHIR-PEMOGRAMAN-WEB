@@ -66,6 +66,28 @@ if (!$pesanan) {
     exit;
 }
 
+// Siapkan nomor WhatsApp pelanggan
+$nomor_wa = preg_replace('/\D/', '', $pesanan['no_whatsapp'] ?? '');
+
+if (substr($nomor_wa, 0, 1) === '0') {
+    $nomor_wa = '62' . substr($nomor_wa, 1);
+} elseif (substr($nomor_wa, 0, 1) === '8') {
+    $nomor_wa = '62' . $nomor_wa;
+}
+
+// Pesan otomatis WhatsApp
+$pesan_wa = "Halo " . ($pesanan['nama_pelanggan'] ?? 'Pelanggan') .
+    ", saya Admin BloomCraft. Saya ingin menghubungi Anda mengenai pesanan dengan kode " .
+    $pesanan['kode_pesanan'] .
+    ". Apakah ada waktu untuk membahas pesanan Anda?";
+
+$link_wa = '';
+
+if (!empty($nomor_wa)) {
+    $link_wa = 'https://wa.me/' . $nomor_wa .
+        '?text=' . urlencode($pesan_wa);
+}
+
 // Ambil detail produk yang dipesan
 $q_detail = mysqli_query($conn, "
     SELECT
@@ -97,6 +119,27 @@ $pembayaran = mysqli_fetch_assoc($q_pembayaran);
 
     <link rel="stylesheet" href="../assets/css/admin.css?v=99">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        .btn-whatsapp-admin {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            padding: 10px 15px;
+            background: #25D366;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background .2s ease;
+        }
+
+        .btn-whatsapp-admin:hover {
+            background: #1da851;
+        }
+    </style>
 </head>
 
 <body class="admin-body">
@@ -147,6 +190,20 @@ $pembayaran = mysqli_fetch_assoc($q_pembayaran);
                         <strong>No. HP / WA:</strong>
                         <?= htmlspecialchars($pesanan['no_whatsapp'] ?? '-') ?>
                     </p>
+
+                    <?php if (!empty($link_wa)): ?>
+                        <a
+                            href="<?= htmlspecialchars($link_wa, ENT_QUOTES, 'UTF-8') ?>"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn-whatsapp-admin"
+                        >
+                            <i class="fa-brands fa-whatsapp"></i>
+                            Hubungi Pelanggan via WhatsApp
+                        </a>
+                    <?php else: ?>
+                        <p>Nomor WhatsApp pelanggan belum tersedia.</p>
+                    <?php endif; ?>
 
                     <p>
                         <strong>Tanggal Kirim:</strong>
