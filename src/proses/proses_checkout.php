@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 require_once "../config/koneksi.php";
@@ -43,6 +42,38 @@ if (
     die("Tanggal pengiriman tidak valid.");
 }
 
+function ekstrakIdDanUkuranCheckout($raw_key, $item)
+{
+    $key_str = (string) $raw_key;
+    $id_produk = is_array($item) ? (int) ($item['id_produk'] ?? 0) : (int) $key_str;
+    $ukuran = is_array($item) ? strtolower(trim((string) ($item['ukuran'] ?? ''))) : '';
+
+    if ($ukuran === '' && strpos($key_str, '_') !== false) {
+        $parts = explode('_', $key_str, 2);
+        if ($id_produk <= 0) {
+            $id_produk = (int) $parts[0];
+        }
+        $ukuran = strtolower(trim($parts[1] ?? 'kecil'));
+    }
+
+    if (!in_array($ukuran, ['kecil', 'menengah', 'besar'], true)) {
+        $ukuran = 'kecil';
+    }
+
+    return [$id_produk, $ukuran];
+}
+
+function hitungHargaProsesUkuran($harga_dasar, $ukuran)
+{
+    $multipliers = [
+        'kecil'    => 1.0,
+        'menengah' => 1.3,
+        'besar'    => 1.6,
+    ];
+    $mult = $multipliers[$ukuran] ?? 1.0;
+    return (int)(round(((float)$harga_dasar * $mult) / 5000) * 5000);
+}
+
 // Mengambil keranjang dari session
 $keranjang = $_SESSION['keranjang'];
 $items = [];
@@ -54,10 +85,10 @@ mysqli_begin_transaction($conn);
 try {
 
     // Memeriksa produk, harga dan stok dari database
-    foreach ($keranjang as $id_produk => $item) {
+    foreach ($keranjang as $raw_key => $item) {
 
-        $id_produk = (int)$id_produk;
-        $jumlah = (int)($item['jumlah'] ?? 0);
+        [$id_produk, $ukuran] = ekstrakIdDanUkuranCheckout($raw_key, $item);
+        $jumlah = is_array($item) ? (int)($item['jumlah'] ?? 0) : (int)$item;
 
         if ($id_produk <= 0 || $jumlah <= 0) {
             throw new Exception("Data produk dalam keranjang tidak valid.");
@@ -90,13 +121,16 @@ try {
             );
         }
 
-        $subtotal = (int)$produk['harga'] * $jumlah;
+        $harga_satuan = hitungHargaProsesUkuran($produk['harga'], $ukuran);
+        $subtotal = $harga_satuan * $jumlah;
         $total_harga += $subtotal;
 
         $items[] = [
             'id_produk' => (int)$produk['id_produk'],
+            'nama_produk' => $produk['nama_produk'],
+            'ukuran' => $ukuran,
             'jumlah' => $jumlah,
-            'harga' => (int)$produk['harga'],
+            'harga' => $harga_satuan,
             'subtotal' => $subtotal
         ];
     }
@@ -105,6 +139,15 @@ try {
     if (empty($items)) {
         throw new Exception("Keranjang tidak memiliki produk.");
     }
+
+    $ringkasan_ukuran = [];
+    foreach ($items as $it) {
+        $ringkasan_ukuran[] = $it['nama_produk'] . ' (' . ucfirst($it['ukuran']) . ' x' . $it['jumlah'] . ')';
+    }
+    $info_ukuran_teks = 'Ukuran: ' . implode(', ', $ringkasan_ukuran);
+    $catatan_simpan = ($catatan_kartu !== '')
+        ? ($catatan_kartu . ' | ' . $info_ukuran_teks)
+        : $info_ukuran_teks;
 
     // Menyimpan data pelanggan
     $stmt = mysqli_prepare(
@@ -151,7 +194,7 @@ try {
         $kode_pesanan,
         $tanggal_kirim,
         $alamat_pengiriman,
-        $catatan_kartu,
+        $catatan_simpan,
         $total_harga
     );
 
