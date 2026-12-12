@@ -30,7 +30,42 @@ if (isset($_GET['hapus'])) {
     }
 }
 
-$q_produk = mysqli_query($conn, "SELECT * FROM produk ORDER BY id_produk DESC");
+$filter_kategori = isset($_GET['kategori']) ? trim($_GET['kategori']) : 'All';
+
+$daftar_kategori_admin = [
+    'All',
+    'Fresh Flowers',
+    'Money Bouquet',
+    'Snack Bouquet',
+    'Artificial Flowers',
+    'Custom Bouquet'
+];
+
+$rekap_kategori = [];
+$q_rekap = mysqli_query($conn, "SELECT kategori, COUNT(*) AS jml FROM produk GROUP BY kategori ORDER BY kategori ASC");
+if ($q_rekap) {
+    while ($r_kat = mysqli_fetch_assoc($q_rekap)) {
+        $nama_k = trim((string)($r_kat['kategori'] ?? ''));
+        if ($nama_k !== '') {
+            $rekap_kategori[$nama_k] = (int)$r_kat['jml'];
+            if (!in_array($nama_k, $daftar_kategori_admin, true)) {
+                $daftar_kategori_admin[] = $nama_k;
+            }
+        }
+    }
+}
+
+if ($filter_kategori !== '' && $filter_kategori !== 'All') {
+    $stmt_kat = mysqli_prepare($conn, "SELECT * FROM produk WHERE kategori = ? ORDER BY kategori ASC, id_produk DESC");
+    mysqli_stmt_bind_param($stmt_kat, "s", $filter_kategori);
+    mysqli_stmt_execute($stmt_kat);
+    $q_produk = mysqli_stmt_get_result($stmt_kat);
+} else {
+    $filter_kategori = 'All';
+    $q_produk = mysqli_query($conn, "SELECT * FROM produk ORDER BY kategori ASC, id_produk DESC");
+}
+
+$nama_file_aktif = htmlspecialchars(basename($_SERVER['PHP_SELF']));
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -65,6 +100,25 @@ $q_produk = mysqli_query($conn, "SELECT * FROM produk ORDER BY id_produk DESC");
                 <div class="alert-error"><?= htmlspecialchars($error) ?></div>
             <?php endif; ?>
 
+            <div class="admin-card" style="margin-bottom: 16px;">
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+                    <?php foreach ($daftar_kategori_admin as $kat_opt): ?>
+                        <?php
+                        $is_active_kat = ($filter_kategori === $kat_opt);
+                        $jml_kat = ($kat_opt === 'All')
+                            ? array_sum($rekap_kategori)
+                            : ($rekap_kategori[$kat_opt] ?? 0);
+                        ?>
+                        <a
+                            href="<?= $nama_file_aktif ?>?kategori=<?= urlencode($kat_opt) ?>"
+                            class="<?= $is_active_kat ? 'btn-primary-admin' : 'btn-sm-admin' ?>"
+                        >
+                            <?= htmlspecialchars($kat_opt) ?> (<?= (int)$jml_kat ?>)
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+
             <div class="admin-card">
                 <div class="table-responsive">
                     <table class="admin-table">
@@ -79,7 +133,7 @@ $q_produk = mysqli_query($conn, "SELECT * FROM produk ORDER BY id_produk DESC");
                             </tr>
                         </thead>
                         <tbody>
-                            <?php if (mysqli_num_rows($q_produk) > 0): ?>
+                            <?php if ($q_produk && mysqli_num_rows($q_produk) > 0): ?>
                                 <?php while ($row = mysqli_fetch_assoc($q_produk)): ?>
                                     <tr>
                                         <td>
