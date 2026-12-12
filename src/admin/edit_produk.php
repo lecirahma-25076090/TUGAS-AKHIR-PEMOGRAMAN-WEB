@@ -122,10 +122,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <label for="kategori">Kategori</label>
                             <select id="kategori" name="kategori" class="form-control" required>
                                 <?php
-                                $kategori_list = ['Bunga Segar', 'Buket Uang', 'Buket Snack', 'Bunga Artifisial', 'Custom'];
+                                $kategori_list = ['Fresh Flowers', 'Money Bouquet', 'Snack Bouquet', 'Artificial Flowers', 'Custom Bouquet'];
                                 foreach ($kategori_list as $kat):
                                 ?>
-                                    <option value="<?= $kat ?>" <?= $produk['kategori'] === $kat ? 'selected' : '' ?>><?= $kat ?></option>
+                                    <option value="<?= htmlspecialchars($kat) ?>" <?= $produk['kategori'] === $kat ? 'selected' : '' ?>><?= htmlspecialchars($kat) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
