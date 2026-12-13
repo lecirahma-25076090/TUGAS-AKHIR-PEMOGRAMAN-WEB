@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . '/../config/koneksi.php';
 
@@ -240,7 +239,6 @@ include __DIR__ . '/../components/novbar.php';
     box-sizing: border-box;
 }
 
-/* Banner persis gaya Katalog & Keranjang dengan bunga & love di tengahnya */
 .tracking-banner {
     position: relative;
     overflow: hidden;
@@ -364,7 +362,6 @@ include __DIR__ . '/../components/novbar.php';
     color: var(--lav-rose);
 }
 
-/* Kotak pencarian kode pesanan */
 .tracking-search {
     max-width: 1140px;
     margin: 0 auto 24px;
@@ -468,7 +465,6 @@ include __DIR__ . '/../components/novbar.php';
     animation: bcTrackFromBottom 0.65s var(--lav-ease) 0.26s both;
 }
 
-/* Skeleton Screen saat melacak kode pesanan */
 .tracking-skeleton {
     max-width: 1140px;
     margin: 0 auto 24px;
@@ -515,7 +511,6 @@ include __DIR__ . '/../components/novbar.php';
     width: 48%;
 }
 
-/* Not Found & Kartu Hasil Tracking */
 .tracking-not-found {
     max-width: 1140px;
     margin: 0 auto 24px;
@@ -750,7 +745,6 @@ include __DIR__ . '/../components/novbar.php';
     box-shadow: 0 12px 24px -4px rgba(192, 38, 211, 0.5);
 }
 
-/* Visual Feedback Toast */
 .tracking-toast {
     position: fixed;
     right: 24px;
@@ -925,7 +919,6 @@ include __DIR__ . '/../components/novbar.php';
 
     </form>
 
-    <!-- Skeleton Screen saat mencari / memuat hasil pesanan -->
     <div class="tracking-skeleton" id="trackingSkeleton" aria-hidden="true">
         <div class="track-shimmer title"></div>
         <div class="track-shimmer mid"></div>
@@ -933,7 +926,6 @@ include __DIR__ . '/../components/novbar.php';
         <div class="track-shimmer mid"></div>
     </div>
 
-    <!-- Pembungkus hasil pencarian -->
     <div class="tracking-result-wrap" id="trackingResultWrap">
 
         <?php if ($cari !== '' && stripos($cari, 'CUS-') === 0): ?>
@@ -997,6 +989,48 @@ include __DIR__ . '/../components/novbar.php';
 
             <?php if ($pesanan): ?>
 
+                <?php
+                // Mengambil informasi pengiriman dari data pesanan.
+                $metode_pengiriman = $pesanan['metode_pengiriman'] ?? '';
+                $status_validasi = $pesanan['status_validasi_ongkir'] ?? '';
+                $status_persetujuan = $pesanan['status_persetujuan_ongkir'] ?? '';
+                $nama_zona = $pesanan['nama_zona_pengiriman'] ?? '';
+                $ongkir = (float) ($pesanan['ongkir'] ?? 0);
+
+                $ambil_sendiri = ($metode_pengiriman === 'ambil_sendiri');
+
+                $perlu_persetujuan = (
+                    !$ambil_sendiri &&
+                    $status_validasi === 'disetujui' &&
+                    $status_persetujuan === 'menunggu persetujuan'
+                );
+                // Memeriksa apakah pesanan sudah memenuhi syarat untuk pembayaran.
+$status_pembayaran = $pembayaran['status_pembayaran'] ?? '';
+
+$boleh_bayar = (
+    $ambil_sendiri ||
+    (
+        $status_validasi === 'disetujui' &&
+        in_array(
+            $status_persetujuan,
+            ['tidak diperlukan', 'disetujui'],
+            true
+        )
+    )
+);
+
+// Pembayaran hanya dapat dilakukan jika:
+// 1. Ongkir sudah memenuhi ketentuan.
+// 2. Belum ada pembayaran, atau pembayaran sebelumnya ditolak.
+$boleh_upload_pembayaran = (
+    $boleh_bayar &&
+    (
+        !$pembayaran ||
+        $status_pembayaran === 'tidak valid'
+    )
+);
+                ?>
+
                 <section class="tracking-card">
 
                     <div class="tracking-top">
@@ -1023,12 +1057,126 @@ include __DIR__ . '/../components/novbar.php';
                         </span>
                     </div>
 
+                    <!-- Informasi Pengiriman dan Validasi Ongkir -->
                     <div class="tracking-information">
-                        <h3>Alamat Pengiriman</h3>
+                        <h3>Informasi Pengiriman</h3>
 
-                        <p>
-                            <?= nl2br(htmlspecialchars($pesanan['alamat_pengiriman'])) ?>
-                        </p>
+                        <div class="payment-detail-row">
+                            <span>Metode Pengiriman</span>
+                            <strong>
+                                <?= $ambil_sendiri ? 'Ambil Sendiri' : 'Diantar' ?>
+                            </strong>
+                        </div>
+
+                        <?php if ($ambil_sendiri): ?>
+
+                            <div class="payment-detail-row">
+                                <span>Biaya Pengiriman</span>
+                                <strong>Rp0</strong>
+                            </div>
+
+                            <div class="tracking-alert">
+                                Pesanan menggunakan metode ambil sendiri.
+                                Tidak diperlukan validasi alamat maupun persetujuan biaya pengiriman.
+                            </div>
+
+                        <?php else: ?>
+
+                            <p>
+                                <strong>Alamat Pengiriman:</strong><br>
+                                <?= nl2br(htmlspecialchars($pesanan['alamat_pengiriman'] ?? 'Belum tersedia')) ?>
+                            </p>
+
+                            <div class="payment-detail-row">
+                                <span>Zona Pengiriman</span>
+                                <strong>
+                                    <?= htmlspecialchars($nama_zona !== '' ? $nama_zona : 'Belum ditentukan') ?>
+                                </strong>
+                            </div>
+
+                            <div class="payment-detail-row">
+                                <span>Biaya Pengiriman</span>
+                                <strong>
+                                    <?= formatRupiah((int) $ongkir) ?>
+                                </strong>
+                            </div>
+
+                            <div class="payment-detail-row">
+                                <span>Status Validasi Admin</span>
+                                <strong>
+                                    <?= htmlspecialchars($status_validasi !== '' ? $status_validasi : 'Belum diproses') ?>
+                                </strong>
+                            </div>
+
+                            <div class="payment-detail-row">
+                                <span>Status Persetujuan Biaya</span>
+                                <strong>
+                                    <?= htmlspecialchars($status_persetujuan !== '' ? $status_persetujuan : 'Belum diproses') ?>
+                                </strong>
+                            </div>
+
+                            <?php if ($status_validasi !== 'disetujui'): ?>
+
+                                <div class="tracking-alert">
+                                    Alamat dan zona pengiriman kamu masih menunggu pemeriksaan admin.
+                                    Pembayaran belum dapat dilakukan sebelum proses validasi selesai.
+                                </div>
+
+                            <?php elseif ($perlu_persetujuan): ?>
+
+                                <div class="tracking-alert">
+                                    Admin telah memeriksa alamat pengiriman dan menetapkan biaya pengiriman
+                                    sebesar <strong><?= formatRupiah((int) $ongkir) ?></strong>.
+                                    Silakan periksa biaya tersebut dan berikan persetujuan agar kamu dapat
+                                    melanjutkan ke tahap pembayaran.
+                                </div>
+
+                                <form
+                                    method="POST"
+                                    action="../proses/proses_persetujuan_ongkir.php"
+                                    onsubmit="return confirm('Apakah kamu menyetujui biaya pengiriman tersebut?');"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="id_pesanan"
+                                        value="<?= (int) $pesanan['id_pesanan'] ?>"
+                                    >
+
+                                    <input
+                                        type="hidden"
+                                        name="kode_pesanan"
+                                        value="<?= htmlspecialchars($pesanan['kode_pesanan'], ENT_QUOTES, 'UTF-8') ?>"
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        name="aksi"
+                                        value="setujui"
+                                        class="tracking-reupload"
+                                        style="border: none; cursor: pointer;"
+                                    >
+                                        Setujui Biaya Pengiriman
+                                    </button>
+                                </form>
+
+                            <?php elseif ($status_persetujuan === 'disetujui'): ?>
+
+                                <div class="tracking-alert">
+                                    Biaya pengiriman telah kamu setujui.
+                                    Kamu dapat melanjutkan ke tahap pembayaran apabila pesanan
+                                    sudah memenuhi ketentuan pembayaran.
+                                </div>
+
+                            <?php elseif ($status_persetujuan === 'tidak diperlukan'): ?>
+
+                                <div class="tracking-alert">
+                                    Validasi pengiriman telah disetujui oleh admin.
+                                    Tidak ada perubahan biaya pengiriman yang memerlukan persetujuan tambahan.
+                                </div>
+
+                            <?php endif; ?>
+
+                        <?php endif; ?>
                     </div>
 
                     <div class="tracking-information">
@@ -1063,55 +1211,111 @@ include __DIR__ . '/../components/novbar.php';
                     </div>
 
                     <div class="tracking-information">
-                        <h3>Informasi Pembayaran</h3>
+    <h3>Informasi Pembayaran</h3>
 
-                        <?php if ($pembayaran): ?>
+    <?php if ($pembayaran): ?>
 
-                            <div class="payment-detail-row">
-                                <span>Metode Pembayaran</span>
-                                <strong>
-                                    <?= htmlspecialchars($pembayaran['metode_pembayaran']) ?>
-                                </strong>
-                            </div>
+        <div class="payment-detail-row">
+            <span>Metode Pembayaran</span>
+            <strong>
+                <?= htmlspecialchars($pembayaran['metode_pembayaran'] ?? '-') ?>
+            </strong>
+        </div>
 
-                            <div class="payment-detail-row">
-                                <span>Nama Pengirim</span>
-                                <strong>
-                                    <?= htmlspecialchars($pembayaran['nama_pengirim']) ?>
-                                </strong>
-                            </div>
+        <div class="payment-detail-row">
+            <span>Nama Pengirim</span>
+            <strong>
+                <?= htmlspecialchars($pembayaran['nama_pengirim'] ?? '-') ?>
+            </strong>
+        </div>
 
-                            <div class="payment-detail-row">
-                                <span>Status Pembayaran</span>
-                                <strong>
-                                    <?= htmlspecialchars($pembayaran['status_pembayaran']) ?>
-                                </strong>
-                            </div>
+        <div class="payment-detail-row">
+            <span>Status Pembayaran</span>
+            <strong>
+                <?= htmlspecialchars($status_pembayaran) ?>
+            </strong>
+        </div>
 
-                            <?php if ($pembayaran['status_pembayaran'] === 'tidak valid'): ?>
+        <?php if ($status_pembayaran === 'tidak valid'): ?>
 
-                                <div class="alert-err tracking-alert">
-                                    Bukti pembayaran kamu ditolak oleh admin.
-                                    Silakan upload ulang bukti pembayaran yang benar.
-                                </div>
+            <div class="tracking-alert">
+                Bukti pembayaran kamu ditolak oleh admin.
+                Silakan periksa kembali bukti pembayaran dan upload ulang.
+            </div>
 
-                                <a
-                                    href="pembayaran.php?kode=<?= urlencode($pesanan['kode_pesanan']) ?>"
-                                    class="btn-primary tracking-reupload js-track-toast-link"
-                                    data-toast="Membuka halaman upload ulang bukti pembayaran..."
-                                >
-                                    Upload Ulang Bukti Pembayaran
-                                </a>
+            <?php if ($boleh_upload_pembayaran): ?>
 
-                            <?php endif; ?>
+                <a
+                    href="pembayaran.php?kode=<?= urlencode($pesanan['kode_pesanan']) ?>"
+                    class="btn-primary tracking-reupload js-track-toast-link"
+                    data-toast="Membuka halaman upload ulang bukti pembayaran..."
+                >
+                    Upload Ulang Bukti Pembayaran
+                </a>
 
-                        <?php else: ?>
+            <?php else: ?>
 
-                            <p>Belum ada pembayaran yang tercatat.</p>
+                <div class="tracking-alert">
+                    Upload ulang pembayaran belum dapat dilakukan karena
+                    validasi atau persetujuan biaya pengiriman belum selesai.
+                </div>
 
-                        <?php endif; ?>
+            <?php endif; ?>
 
-                    </div>
+        <?php elseif ($status_pembayaran === 'valid'): ?>
+
+            <div class="tracking-alert">
+                Pembayaran kamu sudah dinyatakan valid oleh admin.
+                Silakan pantau perkembangan pesanan melalui halaman ini.
+            </div>
+
+        <?php else: ?>
+
+            <div class="tracking-alert">
+                Bukti pembayaran sudah tercatat dan sedang menunggu
+                pemeriksaan admin.
+            </div>
+
+        <?php endif; ?>
+
+    <?php else: ?>
+
+        <p>Belum ada pembayaran yang tercatat.</p>
+
+        <?php if ($boleh_upload_pembayaran): ?>
+
+            <div class="tracking-alert">
+                Pesanan sudah memenuhi ketentuan pengiriman.
+                Kamu dapat melanjutkan ke tahap pembayaran.
+            </div>
+
+            <a
+                href="pembayaran.php?kode=<?= urlencode($pesanan['kode_pesanan']) ?>"
+                class="btn-primary tracking-reupload js-track-toast-link"
+                data-toast="Membuka halaman pembayaran..."
+            >
+                Lanjutkan Pembayaran
+            </a>
+
+        <?php else: ?>
+
+            <div class="tracking-alert">
+                Pembayaran belum dapat dilakukan.
+
+                <?php if (!$ambil_sendiri && $status_validasi !== 'disetujui'): ?>
+                    Alamat dan zona pengiriman masih menunggu validasi admin.
+                <?php elseif ($perlu_persetujuan): ?>
+                    Silakan setujui biaya pengiriman terlebih dahulu.
+                <?php else: ?>
+                    Persetujuan biaya pengiriman masih belum selesai.
+                <?php endif; ?>
+            </div>
+
+        <?php endif; ?>
+
+    <?php endif; ?>
+
+</div>
 
                 </section>
 
