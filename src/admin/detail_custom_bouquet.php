@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 
@@ -100,39 +99,98 @@ $status_bisa_ditawarkan = (
 
     <title>Detail Custom Bouquet | BloomCraft Admin</title>
 
-    <link rel="stylesheet" href="../assets/css/admin.css">
+    <link rel="stylesheet" href="../assets/css/admin.css?v=12">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <style>
+        body.admin-body {
+            background-color: #FCE9E9 !important;
+            background-image:
+                radial-gradient(circle at 82% 85%, rgba(199, 77, 77, 0.24) 0%, transparent 45%),
+                radial-gradient(circle at 18% 15%, rgba(139, 30, 30, 0.14) 0%, transparent 50%),
+                linear-gradient(135deg, #FCE9E9 0%, #FDEFEF 55%, #F8D7D7 100%) !important;
+        }
+
+        @keyframes detailFadeUp {
+            from {
+                opacity: 0;
+                transform: translate3d(0, 16px, 0);
+            }
+            to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0);
+            }
+        }
+
         .custom-detail-container {
-            padding: 25px;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 8px 0 20px;
         }
 
         .custom-detail-header {
-            margin-bottom: 25px;
+            margin-bottom: 22px;
+            padding: 22px 26px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(252, 233, 233, 0.92) 100%);
+            border: 1.5px solid rgba(199, 77, 77, 0.32);
+            box-shadow: 0 12px 28px -8px rgba(81, 16, 16, 0.12);
+            position: relative;
+            overflow: hidden;
+            animation: detailFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .custom-detail-header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #C74D4D, #8B1E1E, #511010);
         }
 
         .custom-detail-header h1 {
-            color: #bd654d;
-            margin-bottom: 8px;
+            color: #511010;
+            font-size: clamp(20px, 2.2vw, 25px);
+            font-weight: 800;
+            letter-spacing: -0.4px;
+            margin-bottom: 6px;
         }
 
         .custom-detail-header p {
-            color: #888;
+            color: #8B1E1E;
+            font-size: 13.5px;
+            font-weight: 600;
+            line-height: 1.5;
+            margin: 0;
         }
 
         .custom-detail-card {
-            background: #fff;
-            padding: 25px;
-            border-radius: 15px;
-            box-shadow: 0 4px 20px rgba(0,0,0,.05);
-            margin-bottom: 22px;
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.95) 0%, rgba(252, 233, 233, 0.90) 100%);
+            border: 1.5px solid rgba(199, 77, 77, 0.28);
+            padding: 24px;
+            border-radius: 22px;
+            box-shadow: 0 10px 26px -6px rgba(81, 16, 16, 0.12);
+            margin-bottom: 20px;
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+            animation: detailFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .custom-detail-card:hover {
+            transform: translate3d(0, -3px, 0);
+            box-shadow: 0 16px 32px -8px rgba(81, 16, 16, 0.17);
+            border-color: #C74D4D;
         }
 
         .custom-detail-card h3 {
-            color: #bd654d;
+            color: #511010;
+            font-size: 16.5px;
+            font-weight: 800;
             padding-bottom: 12px;
-            border-bottom: 1px solid #eee;
+            border-bottom: 1.5px solid rgba(139, 30, 30, 0.20);
             margin-top: 0;
+            margin-bottom: 18px;
         }
 
         .custom-detail-grid {
@@ -142,18 +200,25 @@ $status_bisa_ditawarkan = (
         }
 
         .custom-detail-item {
-            margin-bottom: 17px;
+            margin-bottom: 4px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(199, 77, 77, 0.18);
         }
 
         .custom-detail-item small {
             display: block;
-            color: #888;
-            margin-bottom: 7px;
+            color: #8B1E1E;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 6px;
         }
 
         .custom-detail-item strong {
-            color: #51413b;
-            line-height: 1.7;
+            color: #511010;
+            font-weight: 800;
+            line-height: 1.65;
             overflow-wrap: anywhere;
         }
 
@@ -162,26 +227,52 @@ $status_bisa_ditawarkan = (
         }
 
         .custom-detail-status {
-            display: inline-block;
-            background: #fff0d8;
-            color: #94621b;
-            padding: 8px 14px;
-            border-radius: 20px;
-            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(252, 233, 233, 0.95);
+            border: 1px solid rgba(139, 30, 30, 0.25);
+            color: #511010;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 800;
+        }
+
+        .custom-detail-status::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #C74D4D;
         }
 
         .custom-back-button {
-            display: inline-block;
-            padding: 11px 18px;
-            background: #bd654d;
-            color: white;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            background: linear-gradient(135deg, #C74D4D 0%, #8B1E1E 100%);
+            color: #FCE9E9;
             text-decoration: none;
-            border-radius: 9px;
-            margin-bottom: 20px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 18px;
+            box-shadow: 0 6px 16px -4px rgba(139, 30, 30, 0.35);
+            transition: transform 0.28s cubic-bezier(0.34, 1.45, 0.64, 1), background 0.25s ease, box-shadow 0.25s ease;
+            animation: detailFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .custom-back-button:hover {
-            background: #a9523d;
+            background: linear-gradient(135deg, #8B1E1E 0%, #511010 100%);
+            color: #FCE9E9;
+            transform: translate3d(-3px, -2px, 0);
+            box-shadow: 0 10px 20px -4px rgba(81, 16, 16, 0.40);
+        }
+
+        .custom-back-button:active {
+            transform: translate3d(0, 1px, 0) scale(0.95);
         }
 
         .custom-form-group {
@@ -190,20 +281,39 @@ $status_bisa_ditawarkan = (
 
         .custom-form-group label {
             display: block;
-            color: #51413b;
-            font-weight: 600;
-            margin-bottom: 9px;
+            color: #511010;
+            font-size: 13px;
+            font-weight: 800;
+            margin-bottom: 8px;
         }
 
         .custom-form-group input,
         .custom-form-group textarea {
             width: 100%;
-            padding: 13px;
-            border: 1px solid #ddd;
-            border-radius: 9px;
+            padding: 12px 15px;
+            border: 1.5px solid rgba(139, 30, 30, 0.24);
+            border-radius: 13px;
+            background: rgba(255, 255, 255, 0.88);
+            color: #511010;
             font-family: inherit;
-            font-size: 14px;
+            font-size: 13.5px;
+            font-weight: 600;
             box-sizing: border-box;
+            transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .custom-form-group input:hover,
+        .custom-form-group textarea:hover {
+            background: #ffffff;
+            border-color: #C74D4D;
+        }
+
+        .custom-form-group input:focus,
+        .custom-form-group textarea:focus {
+            outline: none;
+            background: #ffffff;
+            border-color: #C74D4D;
+            box-shadow: 0 0 0 4px rgba(199, 77, 77, 0.16);
         }
 
         .custom-form-group textarea {
@@ -212,69 +322,96 @@ $status_bisa_ditawarkan = (
         }
 
         .custom-form-note {
-            color: #888;
-            font-size: 13px;
+            color: #8B1E1E;
+            font-size: 12.5px;
+            font-weight: 600;
             line-height: 1.6;
             margin-top: 7px;
         }
 
         .custom-submit-button {
-            background: #bd654d;
-            color: white;
+            background: linear-gradient(135deg, #C74D4D 0%, #8B1E1E 100%);
+            color: #FCE9E9;
             border: none;
-            padding: 14px 22px;
-            border-radius: 9px;
+            padding: 13px 22px;
+            border-radius: 12px;
             cursor: pointer;
-            font-weight: bold;
-            font-size: 14px;
+            font-weight: 800;
+            font-size: 13.5px;
+            box-shadow: 0 8px 20px -4px rgba(139, 30, 30, 0.38);
+            transition: transform 0.28s cubic-bezier(0.34, 1.45, 0.64, 1), background 0.25s ease, box-shadow 0.25s ease;
         }
 
         .custom-submit-button:hover {
-            background: #a9523d;
+            background: linear-gradient(135deg, #8B1E1E 0%, #511010 100%);
+            transform: translate3d(0, -2px, 0);
+            box-shadow: 0 12px 24px -4px rgba(81, 16, 16, 0.45);
+        }
+
+        .custom-submit-button:active {
+            transform: translate3d(0, 1px, 0) scale(0.95);
         }
 
         .custom-notice {
-            padding: 15px;
-            background: #fff7f2;
-            color: #795447;
-            border-radius: 10px;
-            line-height: 1.7;
+            padding: 15px 18px;
+            background: rgba(252, 233, 233, 0.88);
+            border: 1.5px solid rgba(139, 30, 30, 0.22);
+            color: #511010;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 14px;
+            line-height: 1.65;
             margin-bottom: 20px;
         }
 
         .custom-alert {
             padding: 14px 18px;
-            background: #e8f5e9;
-            color: #357344;
-            border-radius: 9px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(252, 233, 233, 0.94));
+            border: 1.5px solid #C74D4D;
+            color: #511010;
+            font-size: 13.5px;
+            font-weight: 700;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px -6px rgba(81, 16, 16, 0.14);
             margin-bottom: 20px;
+            animation: detailFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         /* Tombol WhatsApp pelanggan */
         .custom-whatsapp-button {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
             margin-top: 12px;
-            padding: 11px 16px;
+            padding: 10px 16px;
             background: #25D366;
             color: #fff;
             text-decoration: none;
-            border-radius: 9px;
+            border-radius: 10px;
             font-size: 13px;
-            font-weight: 600;
-            transition: background .2s ease;
+            font-weight: 700;
+            transition: background .2s ease, transform 0.25s cubic-bezier(0.34, 1.45, 0.64, 1);
         }
 
         .custom-whatsapp-button:hover {
             background: #1da851;
+            transform: translate3d(0, -2px, 0);
         }
 
         @media (max-width: 700px) {
             .custom-detail-grid {
                 grid-template-columns: 1fr;
+                gap: 12px;
             }
 
             .custom-detail-container {
-                padding: 15px;
+                padding: 12px 0 18px;
+            }
+
+            .custom-detail-header,
+            .custom-detail-card {
+                padding: 18px 16px;
+                border-radius: 18px;
             }
 
             .custom-detail-full {
@@ -284,7 +421,7 @@ $status_bisa_ditawarkan = (
     </style>
 </head>
 
-<body>
+<body class="admin-body">
 
 <div class="admin-container">
 
