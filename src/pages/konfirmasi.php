@@ -1,9 +1,11 @@
+
 <?php
 require_once __DIR__ . '/../config/koneksi.php';
 
 // Mengambil kode pesanan dari URL
 $kode = trim($_GET['kode'] ?? '');
 $pesanan = null;
+$boleh_bayar = false;
 
 // Mengambil data pesanan dan pelanggan
 if ($kode !== '') {
@@ -15,7 +17,12 @@ if ($kode !== '') {
             pelanggan.nama_pelanggan,
             pesanan.tanggal_pengiriman,
             pesanan.total_harga,
-            pesanan.status_pesanan
+            pesanan.status_pesanan,
+            pesanan.metode_pengiriman,
+            pesanan.nama_zona_pengiriman,
+            pesanan.ongkir,
+            pesanan.status_validasi_ongkir,
+            pesanan.status_persetujuan_ongkir
         FROM pesanan
         JOIN pelanggan
             ON pesanan.id_pelanggan = pelanggan.id_pelanggan
@@ -23,13 +30,37 @@ if ($kode !== '') {
         LIMIT 1"
     );
 
-    mysqli_stmt_bind_param($stmt, "s", $kode);
-    mysqli_stmt_execute($stmt);
+    if ($stmt) {
+        mysqli_stmt_bind_param($stmt, "s", $kode);
+        mysqli_stmt_execute($stmt);
 
-    $result = mysqli_stmt_get_result($stmt);
-    $pesanan = mysqli_fetch_assoc($result);
+        $result = mysqli_stmt_get_result($stmt);
+        $pesanan = mysqli_fetch_assoc($result);
 
-    mysqli_stmt_close($stmt);
+        mysqli_stmt_close($stmt);
+    }
+
+    // Memeriksa apakah pesanan sudah boleh melakukan pembayaran
+    if ($pesanan) {
+
+        // Ambil sendiri tidak memerlukan validasi ongkir
+        if ($pesanan['metode_pengiriman'] === 'ambil_sendiri') {
+            $boleh_bayar = true;
+        }
+
+        // Pengiriman harus divalidasi admin terlebih dahulu
+        elseif (
+            $pesanan['metode_pengiriman'] === 'diantar' &&
+            $pesanan['status_validasi_ongkir'] === 'disetujui' &&
+            in_array(
+                $pesanan['status_persetujuan_ongkir'],
+                ['tidak diperlukan', 'disetujui'],
+                true
+            )
+        ) {
+            $boleh_bayar = true;
+        }
+    }
 }
 
 // Memanggil navbar
@@ -279,7 +310,7 @@ include __DIR__ . '/../components/novbar.php';
     z-index: 9999;
     padding: 12px 18px;
     border-radius: 999px;
-    background: var(--lav-ink);
+    background: #190830;
     color: #ffffff;
     border: 1.5px solid rgba(255, 255, 255, 0.75);
     box-shadow: 0 12px 26px rgba(25, 8, 48, 0.28);
@@ -288,7 +319,7 @@ include __DIR__ . '/../components/novbar.php';
     opacity: 0;
     transform: translate3d(0, 14px, 0);
     pointer-events: none;
-    transition: opacity 0.28s var(--lav-ease), transform 0.28s var(--lav-ease);
+    transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .bc-info-toast.show {
@@ -385,36 +416,113 @@ include __DIR__ . '/../components/novbar.php';
                     </p>
 
                     <p>
+                        <strong>Metode Pengiriman:</strong>
+                        <?= $pesanan['metode_pengiriman'] === 'ambil_sendiri'
+                            ? 'Ambil Sendiri'
+                            : ($pesanan['metode_pengiriman'] === 'diantar'
+                                ? 'Diantar'
+                                : 'Belum ditentukan') ?>
+                    </p>
+
+                    <?php if ($pesanan['metode_pengiriman'] === 'diantar'): ?>
+
+                        <p>
+                            <strong>Zona Pengiriman:</strong>
+                            <?= htmlspecialchars($pesanan['nama_zona_pengiriman'] ?? '-') ?>
+                        </p>
+
+                        <p>
+                            <strong>Biaya Ongkir:</strong>
+                            <?= formatRupiah((int)$pesanan['ongkir']) ?>
+                        </p>
+
+                        <p>
+                            <strong>Status Validasi Ongkir:</strong>
+                            <?= htmlspecialchars($pesanan['status_validasi_ongkir']) ?>
+                        </p>
+
+                        <p>
+                            <strong>Persetujuan Ongkir:</strong>
+                            <?= htmlspecialchars($pesanan['status_persetujuan_ongkir']) ?>
+                        </p>
+
+                    <?php else: ?>
+
+                        <p>
+                            <strong>Biaya Ongkir:</strong>
+                            <?= formatRupiah(0) ?>
+                        </p>
+
+                    <?php endif; ?>
+
+                    <p>
                         <strong>Total Pembayaran:</strong>
                         <?= formatRupiah((int)$pesanan['total_harga']) ?>
                     </p>
 
                     <p>
-                        <strong>Status:</strong>
+                        <strong>Status Pesanan:</strong>
                         <?= htmlspecialchars($pesanan['status_pesanan']) ?>
                     </p>
 
                 </div>
 
-                <div class="confirm-actions">
+                <?php if ($boleh_bayar): ?>
 
-                    <a
-                        href="pembayaran.php?kode=<?= urlencode($pesanan['kode_pesanan']) ?>"
-                        class="btn-primary js-info-toast"
-                        data-msg="Membuka halaman upload bukti pembayaran..."
-                    >
-                        Upload Bukti Pembayaran
-                    </a>
+                    <p>
+                        Pesanan sudah dapat dilanjutkan ke tahap pembayaran.
+                    </p>
 
-                    <a
-                        href="tracking.php?kode=<?= urlencode($pesanan['kode_pesanan']) ?>"
-                        class="btn-outline js-info-toast"
-                        data-msg="Membuka halaman lacak pesanan..."
-                    >
-                        Lacak Pesanan
-                    </a>
+                    <div class="confirm-actions">
 
-                </div>
+                        <a
+                            href="pembayaran.php?kode=<?= urlencode($pesanan['kode_pesanan']) ?>"
+                            class="btn-primary js-info-toast"
+                            data-msg="Membuka halaman upload bukti pembayaran..."
+                        >
+                            Upload Bukti Pembayaran
+                        </a>
+
+                        <a
+                            href="tracking.php?kode=<?= urlencode($pesanan['kode_pesanan']) ?>"
+                            class="btn-outline js-info-toast"
+                            data-msg="Membuka halaman lacak pesanan..."
+                        >
+                            Lacak Pesanan
+                        </a>
+
+                    </div>
+
+                <?php else: ?>
+
+                    <p>
+                        <?php if ($pesanan['metode_pengiriman'] === 'diantar'): ?>
+
+                            Pesanan kamu sedang menunggu validasi ongkir dari admin.
+                            Pembayaran belum dapat dilakukan sampai admin menyelesaikan
+                            validasi alamat dan biaya pengiriman.
+
+                        <?php else: ?>
+
+                            Pesanan belum dapat dilanjutkan ke pembayaran.
+                            Silakan hubungi admin untuk mendapatkan informasi lebih lanjut.
+
+                        <?php endif; ?>
+                    </p>
+
+                    <div class="confirm-actions">
+
+                        <a
+                            href="tracking.php?kode=<?= urlencode($pesanan['kode_pesanan']) ?>"
+                            class="btn-primary js-info-toast"
+                            data-msg="Membuka halaman lacak pesanan..."
+                        >
+                            Lacak Pesanan
+                        </a>
+
+                    </div>
+
+                <?php endif; ?>
 
             <?php else: ?>
 
@@ -457,9 +565,11 @@ include __DIR__ . '/../components/novbar.php';
     if (kodeBox) {
         kodeBox.addEventListener('click', function () {
             const kodeText = this.textContent.trim();
+
             if (navigator.clipboard && kodeText) {
                 navigator.clipboard.writeText(kodeText).catch(() => {});
             }
+
             showToast('Kode ' + kodeText + ' disalin');
         });
     }
