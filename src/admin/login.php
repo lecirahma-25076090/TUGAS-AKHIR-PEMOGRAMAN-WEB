@@ -66,11 +66,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login Admin - BloomCraft</title>
-    <link rel="stylesheet" href="../assets/css/admin.css?v=110">
+    <link rel="stylesheet" href="../assets/css/admin.css?v=111">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 </head>
 <body class="split-login-body">
-    <!-- Gelembung Bokeh Soft Lavender Bergerak -->
+    <!-- Gelembung Bokeh Soft Rose Bergerak -->
     <div class="bg-bokeh-layer">
         <div class="bokeh-circle"></div>
         <div class="bokeh-circle"></div>
@@ -110,11 +111,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <!-- Gelombang Pemisah Organik -->
             <svg class="wave-divider-svg" viewBox="0 0 100 600" preserveAspectRatio="none">
-                <path d="M0,0 L28,0 C75,130 -10,260 45,390 C82,480 42,550 18,600 L0,600 Z" fill="#f6eeff"/>
+                <path d="M0,0 L28,0 C75,130 -10,260 45,390 C82,480 42,550 18,600 L0,600 Z" fill="#FCE9E9"/>
             </svg>
         </div>
 
-        <!-- SISI KANAN: FORM LOGIN SOFT LAVENDER -->
+        <!-- SISI KANAN: FORM LOGIN -->
         <div class="split-right-form">
             <div class="form-content-wrap">
                 <div class="form-heading anim-from-top">
