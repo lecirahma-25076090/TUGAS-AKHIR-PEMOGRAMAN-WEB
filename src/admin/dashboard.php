@@ -54,7 +54,7 @@ $q_terbaru = mysqli_query($conn, "
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Admin - BloomCraft</title>
 
-    <link rel="stylesheet" href="../assets/css/admin.css?v=10">
+    <link rel="stylesheet" href="../assets/css/admin.css?v=11">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -62,29 +62,31 @@ $q_terbaru = mysqli_query($conn, "
 
 <body class="admin-body">
 
+    <div class="page-transition-overlay" id="pageTransitionOverlay" aria-hidden="true"></div>
+
     <?php include __DIR__ . '/components/navbar_admin.php'; ?>
     <?php include __DIR__ . '/components/sidebar.php'; ?>
+    <div class="sidebar-backdrop" id="adminSidebarBackdrop"></div>
 
     <main class="admin-main">
 
         <!-- TOP BAR CERAH + LOTTIE + ILUSTRASI BUKET BUNGA LAVENDER -->
         <header class="floral-topbar">
-            <!-- Ilustrasi Buket Bunga Lavender & Orchid di Pojok Kanan Atas -->
-            <svg class="floral-corner-svg" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
-                <g opacity="0.55">
-                    <path d="M115 30 Q140 60 155 45" stroke="#a78bfa" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-                    <ellipse cx="105" cy="40" rx="14" ry="7" transform="rotate(-30 105 40)" fill="#c4b5fd"/>
-                    <path d="M150 25 C175 10, 200 35, 180 60 C205 80, 185 110, 155 95 C145 120, 110 110, 120 80 C95 70, 105 35, 135 45 C130 20, 155 15, 150 25 Z" fill="#8b5cf6"/>
-                    <circle cx="152" cy="63" r="14" fill="#7c3aed"/>
-                    <path d="M180 110 C196 100, 212 118, 198 134 C212 146, 200 164, 182 154 C176 168, 155 162, 162 144 C148 138, 154 118, 171 124 Z" fill="#db2777"/>
-                    <circle cx="180" cy="135" r="8" fill="#fce7f3"/>
-                    <circle cx="122" cy="122" r="9" fill="#d946ef"/>
-                    <circle cx="122" cy="122" r="4" fill="#fff"/>
+            <svg class="floral-corner-svg parallax-img" data-parallax-speed="0.16" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+                <g opacity="0.65">
+                    <path d="M115 30 Q140 60 155 45" stroke="#C74D4D" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                    <ellipse cx="105" cy="40" rx="14" ry="7" transform="rotate(-30 105 40)" fill="#8B1E1E"/>
+                    <path d="M150 25 C175 10, 200 35, 180 60 C205 80, 185 110, 155 95 C145 120, 110 110, 120 80 C95 70, 105 35, 135 45 C130 20, 155 15, 150 25 Z" fill="#C74D4D"/>
+                    <circle cx="152" cy="63" r="14" fill="#511010"/>
+                    <path d="M180 110 C196 100, 212 118, 198 134 C212 146, 200 164, 182 154 C176 168, 155 162, 162 144 C148 138, 154 118, 171 124 Z" fill="#8B1E1E"/>
+                    <circle cx="180" cy="135" r="8" fill="#511010"/>
+                    <circle cx="122" cy="122" r="9" fill="#C74D4D"/>
+                    <circle cx="122" cy="122" r="4" fill="#FCE9E9"/>
                 </g>
             </svg>
 
             <div class="luxury-title-group">
-                <div class="lottie-emblem">
+                <div class="lottie-emblem parallax-img" data-parallax-speed="0.1">
                     <lottie-player
                         src="https://assets9.lottiefiles.com/packages/lf20_touohxv0.json"
                         background="transparent"
@@ -94,10 +96,16 @@ $q_terbaru = mysqli_query($conn, "
                         autoplay>
                     </lottie-player>
                 </div>
-                <div>
-                    <span class="luxury-eyebrow"><i class="fa-solid fa-spa"></i> BLOOMCRAFT BOUQUET STUDIO</span>
-                    <h1>Dashboard Admin</h1>
-                    <p>Kelola katalog buket, pantau pesanan masuk, dan verifikasi pembayaran dengan mudah.</p>
+                <div class="luxury-title-copy">
+                    <div class="mask-text-box">
+                        <span class="luxury-eyebrow mask-text-item"><i class="fa-solid fa-spa"></i> BLOOMCRAFT BOUQUET STUDIO</span>
+                    </div>
+                    <div class="mask-text-box">
+                        <h1 class="mask-text-item" style="animation-delay: 0.12s;">Dashboard Admin</h1>
+                    </div>
+                    <div class="mask-text-box">
+                        <p class="mask-text-item" style="animation-delay: 0.22s;">Kelola katalog buket, pantau pesanan masuk, dan verifikasi pembayaran dengan mudah.</p>
+                    </div>
                 </div>
             </div>
 
@@ -106,7 +114,7 @@ $q_terbaru = mysqli_query($conn, "
                     <i class="fa-regular fa-calendar"></i>
                     <span><?= date('d M Y') ?></span>
                 </div>
-                <a href="tambah_produk.php" class="btn-lavender-action interactive-btn">
+                <a href="tambah_produk.php" class="btn-lavender-action interactive-btn page-transition-link">
                     <i class="fa-solid fa-plus"></i> Tambah Buket
                 </a>
             </div>
@@ -115,7 +123,10 @@ $q_terbaru = mysqli_query($conn, "
         <!-- BARIS 1: 4 KARTU STATISTIK INTERAKTIF -->
         <section class="luxury-kpi-grid">
             <article class="luxury-kpi-card kpi-tint-lavender tilt-card" onclick="navigateWithBurst(event, 'produk.php')">
-                <div class="kpi-icon-box"><i class="fa-solid fa-seedling"></i></div>
+                <div class="kpi-top-row">
+                    <div class="kpi-icon-box"><i class="fa-solid fa-seedling"></i></div>
+                    <span class="kpi-chip">Katalog</span>
+                </div>
                 <div class="kpi-label">Total Produk Buket</div>
                 <div class="kpi-value counter-num" data-target="<?= $total_produk ?>"><?= $total_produk ?></div>
                 <div class="kpi-trend">
@@ -125,7 +136,10 @@ $q_terbaru = mysqli_query($conn, "
             </article>
 
             <article class="luxury-kpi-card kpi-tint-orchid tilt-card" onclick="navigateWithBurst(event, 'pesanan.php')">
-                <div class="kpi-icon-box"><i class="fa-solid fa-bag-shopping"></i></div>
+                <div class="kpi-top-row">
+                    <div class="kpi-icon-box"><i class="fa-solid fa-bag-shopping"></i></div>
+                    <span class="kpi-chip">Order</span>
+                </div>
                 <div class="kpi-label">Total Pesanan Masuk</div>
                 <div class="kpi-value counter-num" data-target="<?= $total_pesanan ?>"><?= $total_pesanan ?></div>
                 <div class="kpi-trend">
@@ -135,7 +149,10 @@ $q_terbaru = mysqli_query($conn, "
             </article>
 
             <article class="luxury-kpi-card kpi-tint-periwinkle tilt-card" onclick="navigateWithBurst(event, 'verifikasi_pembayaran.php')">
-                <div class="kpi-icon-box"><i class="fa-solid fa-shield-halved"></i></div>
+                <div class="kpi-top-row">
+                    <div class="kpi-icon-box"><i class="fa-solid fa-shield-halved"></i></div>
+                    <span class="kpi-chip">Cek</span>
+                </div>
                 <div class="kpi-label">Menunggu Verifikasi</div>
                 <div class="kpi-value counter-num" data-target="<?= $total_verif ?>"><?= $total_verif ?></div>
                 <div class="kpi-trend">
@@ -145,7 +162,10 @@ $q_terbaru = mysqli_query($conn, "
             </article>
 
             <article class="luxury-kpi-card kpi-tint-fuchsia tilt-card" onclick="spawnFlowerBurst(event)">
-                <div class="kpi-icon-box"><i class="fa-solid fa-wallet"></i></div>
+                <div class="kpi-top-row">
+                    <div class="kpi-icon-box"><i class="fa-solid fa-wallet"></i></div>
+                    <span class="kpi-chip">Omzet</span>
+                </div>
                 <div class="kpi-label">Total Pendapatan</div>
                 <div class="kpi-value is-money">Rp <?= number_format($total_pendapatan, 0, ',', '.') ?></div>
                 <div class="kpi-trend">
@@ -164,8 +184,8 @@ $q_terbaru = mysqli_query($conn, "
                         <span>Tren Penjualan & Target</span>
                     </div>
                     <div class="chart-legend-inline">
-                        <span><i class="legend-dot" style="background:#7c3aed;"></i>Omzet Harian</span>
-                        <span><i class="legend-dot" style="background:#f472b6;"></i>Target Buket</span>
+                        <span><i class="legend-dot" style="background:#8B1E1E;"></i>Omzet Harian</span>
+                        <span><i class="legend-dot" style="background:#C74D4D;"></i>Target Buket</span>
                     </div>
                 </div>
                 <div class="chart-canvas-wrap">
@@ -191,28 +211,28 @@ $q_terbaru = mysqli_query($conn, "
                     <div class="breakdown-list">
                         <div class="breakdown-item">
                             <div class="breakdown-left">
-                                <span class="legend-dot" style="background:#7c3aed;"></span>
+                                <span class="legend-dot" style="background:#8B1E1E;"></span>
                                 <span>Diproses</span>
                             </div>
                             <strong><?= $jml_diproses ?></strong>
                         </div>
                         <div class="breakdown-item">
                             <div class="breakdown-left">
-                                <span class="legend-dot" style="background:#4f46e5;"></span>
+                                <span class="legend-dot" style="background:#511010;"></span>
                                 <span>Selesai</span>
                             </div>
                             <strong><?= $jml_selesai ?></strong>
                         </div>
                         <div class="breakdown-item">
                             <div class="breakdown-left">
-                                <span class="legend-dot" style="background:#db2777;"></span>
+                                <span class="legend-dot" style="background:#C74D4D;"></span>
                                 <span>Verifikasi</span>
                             </div>
                             <strong><?= $total_verif ?></strong>
                         </div>
                         <div class="breakdown-item">
                             <div class="breakdown-left">
-                                <span class="legend-dot" style="background:#c026d3;"></span>
+                                <span class="legend-dot" style="background:#FCE9E9;"></span>
                                 <span>Lainnya</span>
                             </div>
                             <strong><?= $jml_lainnya ?></strong>
@@ -256,7 +276,7 @@ $q_terbaru = mysqli_query($conn, "
 
                 <div class="floral-quote-box">
                     <span>❀</span>
-                    <p>"Handcrafted Bouquets,<br>Blooming In Lavender."</p>
+                    <p>"Handcrafted Bouquets,<br>Blooming In Crimson."</p>
                 </div>
             </div>
 
@@ -267,12 +287,14 @@ $q_terbaru = mysqli_query($conn, "
                         <i class="fa-solid fa-receipt"></i>
                         <span>5 Pesanan Terbaru</span>
                     </div>
-                    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                    <div class="table-toolbar-actions">
                         <div class="glass-search">
                             <i class="fa-solid fa-magnifying-glass"></i>
                             <input type="text" id="liveSearchOrder" placeholder="Cari kode / pelanggan...">
                         </div>
-                        <a href="pesanan.php" class="btn-detail-order interactive-btn">Lihat Semua <i class="fa-solid fa-arrow-right"></i></a>
+                        <a href="pesanan.php" class="btn-detail-order interactive-btn page-transition-link">
+                            Lihat Semua <i class="fa-solid fa-arrow-right"></i>
+                        </a>
                     </div>
                 </div>
 
@@ -296,10 +318,20 @@ $q_terbaru = mysqli_query($conn, "
                                     <?php
                                     $status = strtolower(trim($row['status_pesanan'] ?? ''));
                                     $status_class = preg_replace('/[^a-z0-9-]/', '-', str_replace(' ', '-', $status));
+                                    $kode_pesanan = htmlspecialchars($row['kode_pesanan'] ?? '-');
+                                    $nama_buket_tampil = htmlspecialchars($row['nama_produk'] ?? ($row['kode_pesanan'] ?? 'Buket Signature'));
                                     ?>
                                     <tr>
                                         <td><?= $no++ ?></td>
-                                        <td><span class="order-code"><?= htmlspecialchars($row['kode_pesanan'] ?? '-') ?></span></td>
+                                        <td>
+                                            <button type="button"
+                                                class="order-code bouquet-trigger-btn"
+                                                data-bouquet-name="<?= $nama_buket_tampil ?>"
+                                                data-bouquet-code="<?= $kode_pesanan ?>"
+                                                title="Klik untuk melihat kata-kata & bahan buket">
+                                                <?= $kode_pesanan ?>
+                                            </button>
+                                        </td>
                                         <td><?= htmlspecialchars($row['nama_pelanggan'] ?? '-') ?></td>
                                         <td><?= htmlspecialchars($row['tanggal_pesan'] ?? '-') ?></td>
                                         <td class="order-price">Rp <?= number_format((float)$row['total_harga'], 0, ',', '.') ?></td>
@@ -309,7 +341,7 @@ $q_terbaru = mysqli_query($conn, "
                                             </span>
                                         </td>
                                         <td>
-                                            <a href="detail_pesanan.php?id=<?= (int)$row['id_pesanan'] ?>" class="btn-detail-order interactive-btn">
+                                            <a href="detail_pesanan.php?id=<?= (int)$row['id_pesanan'] ?>" class="btn-detail-order interactive-btn page-transition-link">
                                                 Detail <i class="fa-solid fa-arrow-up-right-from-square"></i>
                                             </a>
                                         </td>
@@ -333,7 +365,30 @@ $q_terbaru = mysqli_query($conn, "
 
     </main>
 
-    <!-- Interaktivitas Lengkap: Skeleton, 3D Tilt, Floral Click Burst, Chart.js & Search -->
+    <!-- POP-UP DETAIL BUKET (KATA-KATA & BAHAN BUKET) -->
+    <div class="bouquet-popup-backdrop" id="bouquetPopupModal" aria-hidden="true">
+        <div class="bouquet-popup-card" role="dialog" aria-modal="true" aria-labelledby="bouquetPopupTitle">
+            <button type="button" class="bouquet-popup-close" id="closeBouquetPopup" aria-label="Tutup">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="bouquet-popup-badge"><i class="fa-solid fa-seedling"></i> Detail Rangkaian Buket</div>
+            <h2 id="bouquetPopupTitle" class="bouquet-popup-title">Nama Buket</h2>
+            <p class="bouquet-popup-code" id="bouquetPopupCode">Kode: -</p>
+
+            <div class="bouquet-popup-section">
+                <h3><i class="fa-solid fa-quote-left"></i> Kata-Kata Buket</h3>
+                <blockquote class="bouquet-popup-quote" id="bouquetPopupQuote">
+                    "Setiap tangkai dirangkai dengan kehangatan untuk menyampaikan rasa yang tak terucap."
+                </blockquote>
+            </div>
+
+            <div class="bouquet-popup-section">
+                <h3><i class="fa-solid fa-leaf"></i> Bahan-Bahan Buket</h3>
+                <ul class="bouquet-popup-materials" id="bouquetPopupMaterials"></ul>
+            </div>
+        </div>
+    </div>
+
     <script>
     function spawnFlowerBurst(e) {
         const flowers = ['✿', '❀', '❁', '✾'];
@@ -345,7 +400,7 @@ $q_terbaru = mysqli_query($conn, "
             const offsetY = (Math.random() - 0.5) * 20;
             petal.style.left = (e.clientX + offsetX) + 'px';
             petal.style.top = (e.clientY + offsetY) + 'px';
-            petal.style.color = i % 2 === 0 ? '#7c3aed' : '#db2777';
+            petal.style.color = i % 2 === 0 ? '#C74D4D' : '#8B1E1E';
             document.body.appendChild(petal);
             setTimeout(() => petal.remove(), 750);
         }
@@ -353,26 +408,58 @@ $q_terbaru = mysqli_query($conn, "
 
     function navigateWithBurst(e, url) {
         spawnFlowerBurst(e);
-        setTimeout(() => { window.location.href = url; }, 220);
+        const overlay = document.getElementById('pageTransitionOverlay');
+        if (overlay) overlay.classList.add('is-leaving');
+        setTimeout(() => { window.location.href = url; }, 260);
     }
 
     document.addEventListener('DOMContentLoaded', function () {
-        const toggle = document.getElementById('adminSidebarToggle');
-        const sidebar = document.getElementById('adminSidebar');
-        if (toggle && sidebar) {
-            toggle.addEventListener('click', () => sidebar.classList.toggle('open'));
+        const overlay = document.getElementById('pageTransitionOverlay');
+        if (overlay) {
+            requestAnimationFrame(() => {
+                overlay.classList.remove('is-active');
+            });
         }
 
-        // Skeleton Screen saat load (450ms)
+        document.querySelectorAll('a.page-transition-link').forEach(link => {
+            link.addEventListener('click', function (e) {
+                const href = this.getAttribute('href');
+                if (!href || href.startsWith('#') || href.startsWith('http') || e.metaKey || e.ctrlKey) return;
+                e.preventDefault();
+                if (overlay) overlay.classList.add('is-leaving');
+                setTimeout(() => { window.location.href = href; }, 240);
+            });
+        });
+
+        const toggle = document.getElementById('adminSidebarToggle');
+        const sidebar = document.getElementById('adminSidebar');
+        const backdrop = document.getElementById('adminSidebarBackdrop');
+
+        function setSidebarOpen(isOpen) {
+            if (!sidebar) return;
+            sidebar.classList.toggle('open', isOpen);
+            if (backdrop) backdrop.classList.toggle('active', isOpen);
+        }
+
+        if (toggle && sidebar) {
+            toggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                setSidebarOpen(!sidebar.classList.contains('open'));
+            });
+        }
+        if (backdrop) {
+            backdrop.addEventListener('click', () => setSidebarOpen(false));
+        }
+
         const skelItems = document.querySelectorAll('.kpi-value, #recentOrdersTable tbody td');
         skelItems.forEach(el => el.classList.add('is-skeleton'));
         setTimeout(() => {
             skelItems.forEach(el => el.classList.remove('is-skeleton'));
         }, 450);
 
-        // Efek 3D Tilt Interaktif
         document.querySelectorAll('.tilt-card').forEach(card => {
             card.addEventListener('mousemove', function (e) {
+                if (window.innerWidth <= 900) return;
                 const rect = this.getBoundingClientRect();
                 const x = (e.clientX - rect.left) / rect.width - 0.5;
                 const y = (e.clientY - rect.top) / rect.height - 0.5;
@@ -383,14 +470,24 @@ $q_terbaru = mysqli_query($conn, "
             });
         });
 
-        // Efek Kelopak Bunga saat tombol diklik
         document.querySelectorAll('.interactive-btn, .admin-view-site, .admin-logout-btn, .sidebar-menu a').forEach(btn => {
             btn.addEventListener('click', function (e) {
                 spawnFlowerBurst(e);
             });
         });
 
-        // Progress Ring SVG
+        const parallaxEls = document.querySelectorAll('.parallax-img');
+        function updateParallax() {
+            const scrollY = window.scrollY || window.pageYOffset || 0;
+            parallaxEls.forEach(el => {
+                const speed = parseFloat(el.getAttribute('data-parallax-speed') || '0.12');
+                const offsetY = Math.min(40, scrollY * speed);
+                el.style.setProperty('--parallax-y', `${offsetY.toFixed(1)}px`);
+            });
+        }
+        window.addEventListener('scroll', updateParallax, { passive: true });
+        updateParallax();
+
         const ring = document.getElementById('perfRing');
         if (ring) {
             const pct = <?= (int)$persen_aktif ?>;
@@ -398,7 +495,6 @@ $q_terbaru = mysqli_query($conn, "
             ring.style.strokeDashoffset = circumference - (pct / 100) * circumference;
         }
 
-        // Bar Chart Lavender & Rose Orchid
         const barCtx = document.getElementById('bloomBarChart');
         if (barCtx) {
             new Chart(barCtx, {
@@ -409,14 +505,14 @@ $q_terbaru = mysqli_query($conn, "
                         {
                             label: 'Omzet Harian',
                             data: [150, 250, 120, 320, 180, 450, <?= round($total_pendapatan / 1000) ?>],
-                            backgroundColor: '#7c3aed',
+                            backgroundColor: '#8B1E1E',
                             borderRadius: 7,
                             barPercentage: 0.65
                         },
                         {
                             label: 'Target Buket',
                             data: [120, 210, 150, 280, 220, 390, 950],
-                            backgroundColor: '#f472b6',
+                            backgroundColor: '#C74D4D',
                             borderRadius: 7,
                             barPercentage: 0.65
                         }
@@ -429,11 +525,11 @@ $q_terbaru = mysqli_query($conn, "
                     scales: {
                         y: {
                             beginAtZero: true,
-                            ticks: { color: '#8b7aa8', callback: v => 'Rp ' + v + 'k' },
-                            grid: { color: '#f3e8ff' }
+                            ticks: { color: '#8B1E1E', callback: v => 'Rp ' + v + 'k' },
+                            grid: { color: 'rgba(139, 30, 30, 0.14)' }
                         },
                         x: {
-                            ticks: { color: '#8b7aa8' },
+                            ticks: { color: '#8B1E1E' },
                             grid: { display: false }
                         }
                     }
@@ -441,7 +537,6 @@ $q_terbaru = mysqli_query($conn, "
             });
         }
 
-        // Doughnut Chart Rincian Pesanan
         const doughnutCtx = document.getElementById('bloomDoughnutChart');
         if (doughnutCtx) {
             new Chart(doughnutCtx, {
@@ -455,9 +550,9 @@ $q_terbaru = mysqli_query($conn, "
                             <?= $total_verif ?>,
                             <?= $jml_lainnya ?>
                         ],
-                        backgroundColor: ['#7c3aed', '#4f46e5', '#db2777', '#c026d3'],
+                        backgroundColor: ['#8B1E1E', '#511010', '#C74D4D', '#FCE9E9'],
                         borderWidth: 2,
-                        borderColor: '#ffffff',
+                        borderColor: '#FCE9E9',
                         hoverOffset: 8
                     }]
                 },
@@ -470,7 +565,6 @@ $q_terbaru = mysqli_query($conn, "
             });
         }
 
-        // Live Search Tabel Pesanan
         const searchInput = document.getElementById('liveSearchOrder');
         if (searchInput) {
             searchInput.addEventListener('keyup', function () {
@@ -480,6 +574,76 @@ $q_terbaru = mysqli_query($conn, "
                 });
             });
         }
+
+        const bouquetPresets = [
+            {
+                quote: '"Mekar hangat penuh cinta—hadiah kecil untuk mengatakan bahwa kamu selalu berarti."',
+                materials: ['Fresh Rose Merah 5 tangkai', 'Baby’s Breath Putih', 'Daun Eucalyptus Silver Dollar', 'Kertas Wrapping Blush', 'Pita Satin Crimson']
+            },
+            {
+                quote: '"Lembut, tulus, dan menawan—dirangkai khusus untuk menemani momen istimewa hari ini."',
+                materials: ['Mawar Rose & Blush', 'Carnation Lembut', 'Dried Ruscus', 'Wrapping Kraft Premium', 'Kartu Ucapan Kaligrafi']
+            },
+            {
+                quote: '"Keindahan yang bertahan lebih lama—simbol apresiasi dan kasih sayang yang tak lekang waktu."',
+                materials: ['Bunga Kering Caspea & Bunny Tail', 'Mawar Kering Nuansa Rose', 'Daun Pakis Kering', 'Wrapping Spunbond Lembut', 'Tali Rami & Pita Beludru']
+            }
+        ];
+
+        const modalEl = document.getElementById('bouquetPopupModal');
+        const closeModalBtn = document.getElementById('closeBouquetPopup');
+        const titleEl = document.getElementById('bouquetPopupTitle');
+        const codeEl = document.getElementById('bouquetPopupCode');
+        const quoteEl = document.getElementById('bouquetPopupQuote');
+        const materialsEl = document.getElementById('bouquetPopupMaterials');
+
+        function openBouquetPopup(trigger) {
+            if (!modalEl) return;
+            const name = trigger.getAttribute('data-bouquet-name') || trigger.textContent.trim() || 'Buket BloomCraft';
+            const code = trigger.getAttribute('data-bouquet-code') || '-';
+            const customQuote = trigger.getAttribute('data-bouquet-quote');
+            const customMaterials = trigger.getAttribute('data-bouquet-materials');
+
+            const idx = Math.abs(name.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0)) % bouquetPresets.length;
+            const preset = bouquetPresets[idx];
+
+            titleEl.textContent = name;
+            codeEl.textContent = code !== '-' ? 'Kode / Referensi: ' + code : 'Koleksi Buket BloomCraft';
+            quoteEl.textContent = customQuote ? `"${customQuote}"` : preset.quote;
+
+            const listItems = customMaterials
+                ? customMaterials.split(',').map(s => s.trim()).filter(Boolean)
+                : preset.materials;
+
+            materialsEl.innerHTML = listItems.map(item => `<li><i class="fa-solid fa-check"></i><span>${item}</span></li>`).join('');
+            modalEl.classList.add('is-open');
+            modalEl.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeBouquetPopup() {
+            if (!modalEl) return;
+            modalEl.classList.remove('is-open');
+            modalEl.setAttribute('aria-hidden', 'true');
+        }
+
+        document.addEventListener('click', function (e) {
+            const trigger = e.target.closest('.bouquet-trigger-btn, [data-bouquet-popup]');
+            if (trigger) {
+                e.preventDefault();
+                e.stopPropagation();
+                openBouquetPopup(trigger);
+            } else if (e.target === modalEl) {
+                closeBouquetPopup();
+            }
+        });
+
+        if (closeModalBtn) {
+            closeModalBtn.addEventListener('click', closeBouquetPopup);
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') closeBouquetPopup();
+        });
     });
     </script>
 
