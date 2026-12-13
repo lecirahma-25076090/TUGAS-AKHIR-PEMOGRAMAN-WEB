@@ -1,36 +1,35 @@
-
 /* =========================================================
    BLOOMCRAFT - ELEGANT BOTANICAL PREMIUM
-   TERRACOTTA • CREAM • BEIGE • SAGE
+   BLUSH • CORAL ROSE • CRIMSON • MAHOGANY
 ========================================================= */
 
 /* 01. COLOR PALETTE */
 
 :root {
-    --terracotta: #783f2b;
-    --terracotta-dark: #603727;
-    --terracotta-light: #9a6249;
-    --terracotta-soft: #b77f68;
-    --terracotta-pale: #d9ad96;
+    --terracotta: #8B1E1E;
+    --terracotta-dark: #511010;
+    --terracotta-light: #C74D4D;
+    --terracotta-soft: #C74D4D;
+    --terracotta-pale: #F8D7D7;
 
-    --cream: #fffaf3;
-    --cream-light: #fffdf9;
-    --cream-dark: #f3e4d6;
+    --cream: #FCE9E9;
+    --cream-light: #FDEFEF;
+    --cream-dark: #F8D7D7;
 
-    --beige: #ead3b5;
-    --beige-light: #f7eee3;
+    --beige: #F8D7D7;
+    --beige-light: #FCE9E9;
 
-    --brown: #49352c;
-    --brown-soft: #765747;
+    --brown: #511010;
+    --brown-soft: #8B1E1E;
 
-    --sage: #78836b;
-    --sage-light: #e7eadf;
+    --sage: #8B1E1E;
+    --sage-light: #FCE9E9;
 
     --white: #ffffff;
 
-    --shadow-soft: 0 8px 25px rgba(91, 57, 39, .07);
-    --shadow-medium: 0 12px 35px rgba(91, 57, 39, .12);
-    --shadow-hover: 0 18px 40px rgba(91, 57, 39, .17);
+    --shadow-soft: 0 8px 25px rgba(81, 16, 16, .08);
+    --shadow-medium: 0 12px 35px rgba(81, 16, 16, .13);
+    --shadow-hover: 0 18px 40px rgba(81, 16, 16, .18);
 }
 
 /* 02. GLOBAL */
@@ -137,9 +136,9 @@ a {
 
 .navbar {
     width: 100%;
-    background: rgba(255, 250, 243, .97);
-    border-bottom: 1px solid #eadccf;
-    box-shadow: 0 4px 20px rgba(91, 57, 39, .07);
+    background: rgba(252, 233, 233, .97);
+    border-bottom: 1px solid #f0d2d2;
+    box-shadow: 0 4px 20px rgba(81, 16, 16, .08);
     position: sticky;
     top: 0;
     z-index: 1000;
@@ -179,7 +178,7 @@ a {
     position: absolute;
     left: 37px;
     top: 30px;
-    color: #a7836d;
+    color: #C74D4D;
     font-family: Arial, sans-serif;
     font-size: 9px;
     letter-spacing: 3px;
@@ -234,7 +233,7 @@ a {
     background: var(--terracotta);
     color: var(--cream);
     padding: 11px 19px;
-    box-shadow: 0 4px 12px rgba(120, 63, 43, .16);
+    box-shadow: 0 4px 12px rgba(139, 30, 30, .18);
 }
 
 .nav-links li a.btn-admin-nav:hover {
@@ -270,20 +269,20 @@ a {
 }
 
 .btn-primary {
-    background: linear-gradient(135deg, #783f2b, #9a6249);
+    background: linear-gradient(135deg, #8B1E1E, #C74D4D);
     color: white;
-    box-shadow: 0 7px 18px rgba(120, 63, 43, .2);
+    box-shadow: 0 7px 18px rgba(139, 30, 30, .22);
 }
 
 .btn-primary:hover {
     transform: translateY(-3px);
-    box-shadow: 0 12px 25px rgba(120, 63, 43, .25);
+    box-shadow: 0 12px 25px rgba(81, 16, 16, .28);
 }
 
 .btn-secondary {
     background: var(--cream-dark);
     color: var(--terracotta);
-    border: 1px solid #e8d2c0;
+    border: 1px solid #ecc6c6;
 }
 
 .btn-secondary:hover {
@@ -295,7 +294,7 @@ a {
 
 .content-card {
     background: white;
-    border: 1px solid #f0e3d8;
+    border: 1px solid #f4d8d8;
     border-radius: 20px;
     padding: 28px;
     box-shadow: var(--shadow-soft);
@@ -332,7 +331,7 @@ a {
 .form-group textarea {
     width: 100%;
     padding: 14px 16px;
-    border: 1px solid #e5d5c7;
+    border: 1px solid #ecc6c6;
     border-radius: 12px;
     background: var(--cream);
     color: var(--brown);
@@ -344,7 +343,7 @@ a {
 .form-group select:focus,
 .form-group textarea:focus {
     border-color: var(--terracotta-light);
-    box-shadow: 0 0 0 4px rgba(154, 98, 73, .10);
+    box-shadow: 0 0 0 4px rgba(199, 77, 77, .14);
     background: white;
 }
 
@@ -372,12 +371,12 @@ th {
 th,
 td {
     padding: 15px;
-    border-bottom: 1px solid #eee2d7;
+    border-bottom: 1px solid #f4d8d8;
     text-align: left;
 }
 
 tr:hover td {
-    background: #fffaf5;
+    background: #FDEFEF;
 }
 
 /* 09. ALERT */
@@ -390,19 +389,19 @@ tr:hover td {
 }
 
 .alert-success {
-    background: #edf2e8;
-    color: #526443;
-    border: 1px solid #d9e3cf;
+    background: #FCE9E9;
+    color: #8B1E1E;
+    border: 1px solid #C74D4D;
 }
 
 .alert-error {
-    background: #f8e9e5;
-    color: #914c3d;
-    border: 1px solid #ebd0c7;
+    background: #F8D7D7;
+    color: #511010;
+    border: 1px solid #8B1E1E;
 }
 
 /* =========================================================
-   10. HOMEPAGE - HERO
+10. HOMEPAGE - HERO
 ========================================================= */
 
 .home-hero {
@@ -413,8 +412,8 @@ tr:hover td {
     align-items: center;
     gap: 55px;
     background:
-        radial-gradient(circle at 8% 15%, rgba(234, 211, 181, .45), transparent 25%),
-        linear-gradient(115deg, #fffaf3 0%, #f8eee3 55%, #ead3b5 100%);
+        radial-gradient(circle at 8% 15%, rgba(199, 77, 77, .20), transparent 25%),
+        linear-gradient(115deg, #FCE9E9 0%, #FDEFEF 55%, #F8D7D7 100%);
     position: relative;
     overflow: hidden;
 }
@@ -425,7 +424,7 @@ tr:hover td {
     left: -45px;
     bottom: -110px;
     font-size: 260px;
-    color: rgba(120, 63, 43, .045);
+    color: rgba(139, 30, 30, .06);
     transform: rotate(-20deg);
 }
 
@@ -492,7 +491,7 @@ tr:hover td {
     background: linear-gradient(135deg, var(--terracotta), var(--terracotta-light));
     font-size: 13px;
     font-weight: 700;
-    box-shadow: 0 10px 22px rgba(120, 63, 43, .19);
+    box-shadow: 0 10px 22px rgba(139, 30, 30, .22);
 }
 
 .home-btn-primary:hover {
@@ -522,7 +521,7 @@ tr:hover td {
     gap: 25px;
     margin-top: 55px;
     padding-top: 20px;
-    border-top: 1px solid rgba(120, 63, 43, .17);
+    border-top: 1px solid rgba(139, 30, 30, .18);
 }
 
 .home-hero-bottom span {
@@ -549,17 +548,17 @@ tr:hover td {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(145deg, #e6c8ae, #f8eee3 65%, #d9b99b);
+    background: linear-gradient(145deg, #F8D7D7, #FDEFEF 65%, #FCE9E9);
     border-radius: 48% 48% 20px 20px;
-    box-shadow: 0 25px 55px rgba(91, 57, 39, .15);
-    border: 9px solid rgba(255, 255, 255, .55);
+    box-shadow: 0 25px 55px rgba(81, 16, 16, .16);
+    border: 9px solid rgba(255, 255, 255, .65);
 }
 
 .hero-image-frame::before {
     content: "";
     position: absolute;
     inset: 13px;
-    border: 1px solid rgba(120, 63, 43, .2);
+    border: 1px solid rgba(139, 30, 30, .22);
     border-radius: 48% 48% 13px 13px;
 }
 
@@ -567,7 +566,7 @@ tr:hover td {
     position: absolute;
     top: 30px;
     right: 35px;
-    color: rgba(120, 63, 43, .3);
+    color: rgba(139, 30, 30, .3);
     font-size: 45px;
 }
 
@@ -583,7 +582,7 @@ tr:hover td {
 .flower {
     position: absolute;
     font-size: 70px;
-    filter: drop-shadow(0 7px 5px rgba(91, 57, 39, .15));
+    filter: drop-shadow(0 7px 5px rgba(81, 16, 16, .16));
     animation: flowerFloat 4s ease-in-out infinite;
 }
 
@@ -630,9 +629,9 @@ tr:hover td {
     justify-content: center;
     align-items: flex-end;
     padding-bottom: 22px;
-    background: linear-gradient(140deg, #b77f68, #783f2b);
+    background: linear-gradient(140deg, #C74D4D, #8B1E1E);
     clip-path: polygon(12% 0, 88% 0, 70% 100%, 30% 100%);
-    box-shadow: 0 10px 20px rgba(91, 57, 39, .15);
+    box-shadow: 0 10px 20px rgba(81, 16, 16, .18);
 }
 
 .bouquet-wrap::before {
@@ -641,11 +640,11 @@ tr:hover td {
     width: 100%;
     height: 22px;
     top: 0;
-    background: rgba(255, 255, 255, .13);
+    background: rgba(255, 255, 255, .15);
 }
 
 .bouquet-wrap span {
-    color: #fffaf3;
+    color: #FCE9E9;
     font-family: Georgia, serif;
     font-size: 15px;
     font-style: italic;
@@ -685,8 +684,8 @@ tr:hover td {
     align-items: center;
     gap: 12px;
     padding: 15px 20px;
-    background: rgba(255, 253, 249, .95);
-    border: 1px solid rgba(120, 63, 43, .12);
+    background: rgba(255, 255, 255, .95);
+    border: 1px solid rgba(139, 30, 30, .16);
     border-radius: 15px;
     box-shadow: var(--shadow-medium);
     z-index: 3;
@@ -721,7 +720,7 @@ tr:hover td {
 .hero-decoration-one,
 .hero-decoration-two {
     position: absolute;
-    color: rgba(120, 63, 43, .25);
+    color: rgba(139, 30, 30, .24);
 }
 
 .hero-decoration-one {
@@ -746,7 +745,7 @@ tr:hover td {
 }
 
 /* =========================================================
-   11. HOMEPAGE - COLLECTION
+11. HOMEPAGE - COLLECTION
 ========================================================= */
 
 .home-collection {
@@ -810,7 +809,7 @@ tr:hover td {
 .home-category-card {
     display: block;
     background: white;
-    border: 1px solid #eee0d3;
+    border: 1px solid #f4d8d8;
     border-radius: 18px;
     overflow: hidden;
     box-shadow: var(--shadow-soft);
@@ -837,7 +836,7 @@ tr:hover td {
     position: absolute;
     width: 190px;
     height: 190px;
-    border: 1px solid rgba(120, 63, 43, .16);
+    border: 1px solid rgba(139, 30, 30, .18);
     border-radius: 50%;
 }
 
@@ -846,27 +845,27 @@ tr:hover td {
     position: absolute;
     bottom: -48px;
     right: -10px;
-    color: rgba(120, 63, 43, .10);
+    color: rgba(139, 30, 30, .11);
     font-size: 150px;
 }
 
 .category-art-one {
-    background: linear-gradient(140deg, #f4dfd0, #ead0bb);
+    background: linear-gradient(140deg, #FCE9E9, #F8D7D7);
 }
 
 .category-art-two {
-    background: linear-gradient(140deg, #f1e6d5, #e8d5bb);
+    background: linear-gradient(140deg, #FDEFEF, #FCE9E9);
 }
 
 .category-art-three {
-    background: linear-gradient(140deg, #e8eadf, #d8dfce);
+    background: linear-gradient(140deg, #F8D7D7, #FCE9E9);
 }
 
 .category-art > span {
     position: relative;
     z-index: 1;
     font-size: 90px;
-    filter: drop-shadow(0 10px 8px rgba(91, 57, 39, .16));
+    filter: drop-shadow(0 10px 8px rgba(81, 16, 16, .16));
     transition: transform .4s ease;
 }
 
@@ -950,13 +949,13 @@ tr:hover td {
 }
 
 /* =========================================================
-   12. HOMEPAGE - HOW TO ORDER
+12. HOMEPAGE - HOW TO ORDER
 ========================================================= */
 
 .home-howto {
     padding: 90px 8%;
     background:
-        radial-gradient(circle at 95% 10%, rgba(234, 211, 181, .28), transparent 25%),
+        radial-gradient(circle at 95% 10%, rgba(199, 77, 77, .16), transparent 25%),
         var(--beige-light);
 }
 
@@ -970,8 +969,8 @@ tr:hover td {
 
 .home-step {
     position: relative;
-    background: rgba(255, 253, 249, .85);
-    border: 1px solid #ecddcf;
+    background: rgba(255, 255, 255, .90);
+    border: 1px solid #f0d2d2;
     border-radius: 17px;
     padding: 32px 23px;
     text-align: center;
@@ -988,7 +987,7 @@ tr:hover td {
     position: absolute;
     top: 15px;
     right: 18px;
-    color: #d9c1ae;
+    color: #e6b8b8;
     font-family: Georgia, serif;
     font-size: 22px;
 }
@@ -1031,7 +1030,7 @@ tr:hover td {
 }
 
 /* =========================================================
-   13. HOMEPAGE - ABOUT
+13. HOMEPAGE - ABOUT
 ========================================================= */
 
 .home-about {
@@ -1058,9 +1057,9 @@ tr:hover td {
     align-items: center;
     justify-content: center;
     position: relative;
-    background: linear-gradient(145deg, #e7d4bf, #f8eee3);
+    background: linear-gradient(145deg, #F8D7D7, #FDEFEF);
     border: 10px solid white;
-    outline: 1px solid #e7d4bf;
+    outline: 1px solid #F8D7D7;
     box-shadow: var(--shadow-medium);
 }
 
@@ -1068,7 +1067,7 @@ tr:hover td {
     content: "";
     position: absolute;
     inset: 15px;
-    border: 1px solid rgba(120, 63, 43, .23);
+    border: 1px solid rgba(139, 30, 30, .24);
 }
 
 .about-center-art {
@@ -1165,7 +1164,7 @@ tr:hover td {
 }
 
 /* =========================================================
-   14. HOMEPAGE - CLOSING BANNER
+14. HOMEPAGE - CLOSING BANNER
 ========================================================= */
 
 .home-closing {
@@ -1173,14 +1172,14 @@ tr:hover td {
     overflow: hidden;
     padding: 75px 20px;
     text-align: center;
-    background: linear-gradient(120deg, #603727, #783f2b 55%, #916047);
+    background: linear-gradient(120deg, #511010, #8B1E1E 55%, #C74D4D);
     color: var(--cream);
 }
 
 .home-closing::before,
 .home-closing::after {
     position: absolute;
-    color: rgba(255, 250, 243, .07);
+    color: rgba(252, 233, 233, .08);
     font-size: 190px;
     pointer-events: none;
 }
@@ -1198,7 +1197,7 @@ tr:hover td {
 }
 
 .home-closing > span {
-    color: #e7c5a6;
+    color: #F8D7D7;
     font-size: 10px;
     font-weight: bold;
     letter-spacing: 3px;
@@ -1215,12 +1214,12 @@ tr:hover td {
 
 .home-closing h2 em {
     display: block;
-    color: #e7c5a6;
+    color: #F8D7D7;
     font-weight: 400;
 }
 
 .home-closing p {
-    color: #f3e4d6;
+    color: #FCE9E9;
     font-size: 14px;
     margin-bottom: 28px;
 }
@@ -1245,13 +1244,13 @@ tr:hover td {
 
 .closing-decoration {
     margin-top: 30px;
-    color: #e7c5a6;
+    color: #F8D7D7;
     letter-spacing: 7px;
     font-size: 17px;
 }
 
 /* =========================================================
-   15. FOOTER
+15. FOOTER
 ========================================================= */
 
 .footer {
@@ -1259,7 +1258,7 @@ tr:hover td {
     overflow: hidden;
     margin-top: 0;
     padding-top: 60px;
-    background: linear-gradient(125deg, #603727, #783f2b, #916047);
+    background: linear-gradient(125deg, #511010, #8B1E1E, #C74D4D);
     color: var(--cream);
 }
 
@@ -1269,7 +1268,7 @@ tr:hover td {
     top: -65px;
     right: 5%;
     font-size: 220px;
-    color: rgba(255, 250, 243, .045);
+    color: rgba(252, 233, 233, .05);
     pointer-events: none;
 }
 
@@ -1279,7 +1278,7 @@ tr:hover td {
     bottom: 5%;
     left: 2%;
     font-size: 130px;
-    color: rgba(255, 250, 243, .04);
+    color: rgba(252, 233, 233, .05);
     pointer-events: none;
 }
 
@@ -1301,18 +1300,18 @@ tr:hover td {
 
 .footer-col h3 i,
 .footer-col p i {
-    color: #e7c5a6;
+    color: #F8D7D7;
 }
 
 .footer-col h4 {
-    color: #f0d2b8;
+    color: #F8D7D7;
     font-size: 16px;
     margin-bottom: 22px;
     font-weight: 600;
 }
 
 .footer-col p {
-    color: #f3e4d6;
+    color: #FCE9E9;
     font-size: 13px;
     line-height: 1.9;
     margin-bottom: 13px;
@@ -1324,7 +1323,7 @@ tr:hover td {
 }
 
 .footer-decoration {
-    color: #e7c5a6;
+    color: #F8D7D7;
     font-size: 34px;
     margin: 8px 0;
 }
@@ -1338,12 +1337,12 @@ tr:hover td {
 }
 
 .footer-col ul li a {
-    color: #f3e4d6;
+    color: #FCE9E9;
     font-size: 13px;
 }
 
 .footer-col ul li a i {
-    color: #e7c5a6;
+    color: #F8D7D7;
     font-size: 11px;
     margin-right: 8px;
 }
@@ -1365,7 +1364,7 @@ tr:hover td {
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid rgba(255, 250, 243, .4);
+    border: 1px solid rgba(252, 233, 233, .45);
     border-radius: 50%;
     color: var(--cream);
     font-size: 17px;
@@ -1378,7 +1377,7 @@ tr:hover td {
 }
 
 .footer-bottom {
-    border-top: 1px solid rgba(255, 250, 243, .2);
+    border-top: 1px solid rgba(252, 233, 233, .22);
     padding: 20px 15px;
     text-align: center;
     position: relative;
@@ -1386,19 +1385,19 @@ tr:hover td {
 }
 
 .footer-bottom p {
-    color: #f3e4d6;
+    color: #FCE9E9;
     font-size: 12px;
     margin-bottom: 5px;
 }
 
 .footer-bottom span {
-    color: #e7c5a6;
+    color: #F8D7D7;
     font-size: 11px;
     letter-spacing: .5px;
 }
 
 /* =========================================================
-   16. RESPONSIVE HOMEPAGE & NAVBAR
+16. RESPONSIVE HOMEPAGE & NAVBAR
 ========================================================= */
 
 @media (max-width: 1000px) {
@@ -1443,8 +1442,8 @@ tr:hover td {
         width: 100%;
         padding: 18px 5%;
         background: var(--cream);
-        border-top: 1px solid #eadccf;
-        box-shadow: 0 8px 15px rgba(91, 57, 39, .08);
+        border-top: 1px solid #f0d2d2;
+        box-shadow: 0 8px 15px rgba(81, 16, 16, .09);
         flex-direction: column;
         align-items: stretch;
         gap: 5px;
@@ -1699,7 +1698,7 @@ tr:hover td {
 }
 
 /* =========================================================
-   17. KATALOG BLOOMCRAFT - ELEGANT BOTANICAL
+17. KATALOG BLOOMCRAFT - ELEGANT BOTANICAL
 ========================================================= */
 
 .catalog-page {
@@ -1720,8 +1719,8 @@ tr:hover td {
     overflow: hidden;
     border-radius: 24px;
     background:
-        radial-gradient(circle at 90% 20%, rgba(255,255,255,.45), transparent 25%),
-        linear-gradient(120deg, #ead3b5, #f8eee3 55%, #e4c5ad);
+        radial-gradient(circle at 90% 20%, rgba(255,255,255,.55), transparent 25%),
+        linear-gradient(120deg, #F8D7D7, #FDEFEF 55%, #FCE9E9);
     box-shadow: var(--shadow-soft);
 }
 
@@ -1730,7 +1729,7 @@ tr:hover td {
     position: absolute;
     right: 35px;
     bottom: -75px;
-    color: rgba(120,63,43,.09);
+    color: rgba(139,30,30,.10);
     font-size: 230px;
 }
 
@@ -1766,7 +1765,7 @@ tr:hover td {
     margin: 35px 0;
     padding: 23px;
     background: white;
-    border: 1px solid #eee0d3;
+    border: 1px solid #f4d8d8;
     border-radius: 18px;
     box-shadow: var(--shadow-soft);
 }
@@ -1780,7 +1779,7 @@ tr:hover td {
 
 .catalog-category {
     padding: 9px 19px;
-    border: 1px solid #e8d8ca;
+    border: 1px solid #ecc6c6;
     border-radius: 30px;
     background: var(--cream);
     color: var(--brown-soft);
@@ -1800,7 +1799,7 @@ tr:hover td {
     align-items: center;
     gap: 12px;
     padding: 5px 16px;
-    border: 1px solid #e8d8ca;
+    border: 1px solid #ecc6c6;
     border-radius: 30px;
     background: var(--cream);
 }
@@ -1844,7 +1843,7 @@ tr:hover td {
 .catalog-product-card {
     overflow: hidden;
     background: white;
-    border: 1px solid #eee0d3;
+    border: 1px solid #f4d8d8;
     border-radius: 19px;
     box-shadow: var(--shadow-soft);
     transition: .35s ease;
@@ -1946,7 +1945,7 @@ tr:hover td {
 }
 
 /* =========================================================
-   18. LACAK PESANAN
+18. LACAK PESANAN
 ========================================================= */
 
 .tracking-page {
@@ -1976,7 +1975,7 @@ tr:hover td {
     padding: 28px;
     margin-bottom: 30px;
     background: white;
-    border: 1px solid #eee0d3;
+    border: 1px solid #f4d8d8;
     border-radius: 20px;
     box-shadow: var(--shadow-soft);
 }
@@ -1991,7 +1990,7 @@ tr:hover td {
     flex: 1;
     min-width: 200px;
     padding: 13px 16px;
-    border: 1px solid #e5d5c7;
+    border: 1px solid #ecc6c6;
     border-radius: 30px;
     background: var(--cream);
     outline: none;
@@ -1999,14 +1998,14 @@ tr:hover td {
 
 .form-input:focus {
     border-color: var(--terracotta-light);
-    box-shadow: 0 0 0 4px rgba(154,98,73,.1);
+    box-shadow: 0 0 0 4px rgba(199,77,77,.14);
 }
 
 .tracking-card {
     padding: 27px;
     margin-bottom: 22px;
     background: white;
-    border: 1px solid #eee0d3;
+    border: 1px solid #f4d8d8;
     border-radius: 20px;
     box-shadow: var(--shadow-soft);
 }
@@ -2018,7 +2017,7 @@ tr:hover td {
     flex-wrap: wrap;
     gap: 15px;
     padding-bottom: 18px;
-    border-bottom: 1px solid #eee2d7;
+    border-bottom: 1px solid #f4d8d8;
 }
 
 .tracking-top h3 {
@@ -2032,7 +2031,7 @@ tr:hover td {
     padding: 7px 15px;
     border-radius: 30px;
     background: var(--sage-light);
-    color: #59694c;
+    color: #8B1E1E;
     font-size: 11px;
     font-weight: bold;
 }
@@ -2051,7 +2050,7 @@ tr:hover td {
 
 .track-total {
     padding-top: 17px;
-    border-top: 1px solid #eee2d7;
+    border-top: 1px solid #f4d8d8;
     color: var(--terracotta);
     font-size: 17px;
     font-weight: bold;
@@ -2062,14 +2061,14 @@ tr:hover td {
     padding: 15px 19px;
     margin-bottom: 20px;
     border-radius: 13px;
-    background: #f8e9e5;
-    border: 1px solid #ebd0c7;
-    color: #914c3d;
+    background: #F8D7D7;
+    border: 1px solid #8B1E1E;
+    color: #511010;
     font-size: 13px;
 }
 
 /* =========================================================
-   19. KERANJANG BELANJA
+19. KERANJANG BELANJA
 ========================================================= */
 
 .cart-page {
@@ -2099,7 +2098,7 @@ tr:hover td {
 .cart-table-wrap {
     overflow-x: auto;
     background: white;
-    border: 1px solid #eee0d3;
+    border: 1px solid #f4d8d8;
     border-radius: 18px;
     box-shadow: var(--shadow-soft);
 }
@@ -2148,7 +2147,7 @@ tr:hover td {
 .cart-qty {
     width: 75px;
     padding: 9px;
-    border: 1px solid #e5d5c7;
+    border: 1px solid #ecc6c6;
     border-radius: 9px;
     background: var(--cream);
     color: var(--brown);
@@ -2179,7 +2178,7 @@ tr:hover td {
 
 .btn-update {
     background: var(--sage-light);
-    color: #59694c;
+    color: #8B1E1E;
 }
 
 .btn-update:hover {
@@ -2188,12 +2187,12 @@ tr:hover td {
 }
 
 .btn-hapus {
-    background: #f8e9e5;
-    color: #914c3d;
+    background: #F8D7D7;
+    color: #511010;
 }
 
 .btn-hapus:hover {
-    background: #914c3d;
+    background: #511010;
     color: white;
 }
 
@@ -2212,7 +2211,7 @@ tr:hover td {
     margin: 30px 0 0 auto;
     padding: 25px;
     background: var(--beige-light);
-    border: 1px solid #ead8c7;
+    border: 1px solid #ecc6c6;
     border-radius: 18px;
 }
 
@@ -2230,7 +2229,7 @@ tr:hover td {
     padding: 10px 0;
     color: var(--brown-soft);
     font-size: 13px;
-    border-bottom: 1px solid #ead8c7;
+    border-bottom: 1px solid #ecc6c6;
 }
 
 .ringkasan .total {
@@ -2244,7 +2243,7 @@ tr:hover td {
     padding: 60px 20px;
     text-align: center;
     background: white;
-    border: 1px solid #eee0d3;
+    border: 1px solid #f4d8d8;
     border-radius: 20px;
     box-shadow: var(--shadow-soft);
 }
@@ -2269,7 +2268,7 @@ tr:hover td {
 }
 
 /* =========================================================
-   20. RESPONSIVE KATALOG, TRACKING, KERANJANG
+20. RESPONSIVE KATALOG, TRACKING, KERANJANG
 ========================================================= */
 
 @media (max-width: 900px) {

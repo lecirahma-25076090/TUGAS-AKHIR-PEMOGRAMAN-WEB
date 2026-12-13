@@ -151,25 +151,25 @@ include __DIR__ . '/../components/novbar.php';
 
 <style>
 /* =====================================================
-   BLOOMCRAFT KERANJANG — SOFT LAVENDER & MULTI-SIDE
+   BLOOMCRAFT KERANJANG — BLUSH & CRIMSON PALETTE
    (Selaras dengan Admin • Tanpa mengubah struktur & logika)
 ===================================================== */
 
 .cart-page {
-    --lav-bg: #d8c3f8;
-    --lav-bg-grad: linear-gradient(135deg, #cbb2f5 0%, #e2d1fc 52%, #f5d9ec 100%);
-    --lav-banner-grad: linear-gradient(145deg, rgba(252, 248, 255, 0.94) 0%, rgba(242, 228, 252, 0.92) 56%, rgba(232, 212, 248, 0.92) 100%);
-    --lav-card: rgba(251, 246, 255, 0.92);
-    --lav-soft-card: rgba(243, 232, 255, 0.88);
-    --lav-border: rgba(139, 92, 246, 0.32);
-    --lav-border-soft: rgba(255, 255, 255, 0.78);
-    --lav-ink: #190830;
-    --lav-body: #361863;
-    --lav-muted: #5b3a8c;
-    --lav-primary: #6d28d9;
-    --lav-accent: #c026d3;
-    --lav-rose: #be185d;
-    --lav-btn: linear-gradient(135deg, #6d28d9 0%, #c026d3 100%);
+    --lav-bg: #FCE9E9;
+    --lav-bg-grad: linear-gradient(135deg, #F8D7D7 0%, #FCE9E9 52%, #FDEFEF 100%);
+    --lav-banner-grad: linear-gradient(145deg, rgba(253, 239, 239, 0.96) 0%, rgba(252, 233, 233, 0.94) 56%, rgba(248, 215, 215, 0.92) 100%);
+    --lav-card: rgba(253, 239, 239, 0.95);
+    --lav-soft-card: rgba(252, 233, 233, 0.90);
+    --lav-border: rgba(199, 77, 77, 0.34);
+    --lav-border-soft: rgba(244, 216, 216, 0.90);
+    --lav-ink: #511010;
+    --lav-body: #8B1E1E;
+    --lav-muted: #8B1E1E;
+    --lav-primary: #8B1E1E;
+    --lav-accent: #C74D4D;
+    --lav-rose: #C74D4D;
+    --lav-btn: linear-gradient(135deg, #8B1E1E 0%, #C74D4D 100%);
     --lav-ease: cubic-bezier(0.22, 1, 0.36, 1);
     --lav-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
 
@@ -181,8 +181,8 @@ include __DIR__ . '/../components/novbar.php';
     box-sizing: border-box;
     background-color: var(--lav-bg);
     background-image:
-        radial-gradient(circle at 82% 85%, rgba(255, 228, 242, 0.85) 0%, transparent 45%),
-        radial-gradient(circle at 18% 15%, rgba(167, 139, 250, 0.55) 0%, transparent 50%),
+        radial-gradient(circle at 82% 85%, rgba(248, 215, 215, 0.85) 0%, transparent 45%),
+        radial-gradient(circle at 18% 15%, rgba(199, 77, 77, 0.22) 0%, transparent 50%),
         var(--lav-bg-grad);
     color: var(--lav-ink);
     font-family: 'Plus Jakarta Sans', 'Poppins', 'Segoe UI', system-ui, sans-serif;
@@ -212,7 +212,7 @@ include __DIR__ . '/../components/novbar.php';
     border: 1.5px solid var(--lav-border-soft);
     border-radius: 26px;
     background: var(--lav-banner-grad);
-    box-shadow: 0 16px 34px rgba(88, 28, 135, 0.14);
+    box-shadow: 0 16px 34px rgba(81, 16, 16, 0.12);
     animation: bcCartFromTop 0.68s var(--lav-ease) both;
 }
 
@@ -223,7 +223,7 @@ include __DIR__ . '/../components/novbar.php';
     left: 0;
     right: 0;
     height: 5px;
-    background: linear-gradient(90deg, #6d28d9, #c026d3, #be185d);
+    background: linear-gradient(90deg, #511010, #8B1E1E, #C74D4D);
 }
 
 .cart-heading-content {
@@ -238,7 +238,7 @@ include __DIR__ . '/../components/novbar.php';
     margin-bottom: 14px;
     border: 1.5px solid var(--lav-border);
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.88);
     color: var(--lav-primary);
     font-size: 10px;
     font-weight: 800;
@@ -292,10 +292,10 @@ include __DIR__ . '/../components/novbar.php';
     margin-right: 4%;
     border: 1.5px solid var(--lav-border);
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.65);
+    background: rgba(255, 255, 255, 0.72);
     box-shadow:
-        0 0 0 12px rgba(255, 255, 255, 0.22),
-        0 0 0 24px rgba(255, 255, 255, 0.12);
+        0 0 0 12px rgba(252, 233, 233, 0.45),
+        0 0 0 24px rgba(253, 239, 239, 0.25);
     pointer-events: none;
     animation: bcCartArtFromRight 0.78s var(--lav-spring) 0.14s both, bcCartFloat 4s ease-in-out 0.9s infinite;
 }
@@ -304,7 +304,7 @@ include __DIR__ . '/../components/novbar.php';
     font-family: Georgia, serif;
     font-size: 118px;
     line-height: 1;
-    color: rgba(109, 40, 217, 0.24);
+    color: rgba(199, 77, 77, 0.24);
     user-select: none;
 }
 
@@ -331,7 +331,7 @@ include __DIR__ . '/../components/novbar.php';
     display: flex;
     align-items: center;
     gap: 8px;
-    box-shadow: 0 10px 24px rgba(88, 28, 135, 0.1);
+    box-shadow: 0 10px 24px rgba(81, 16, 16, 0.10);
     animation: bcCartFromTop 0.52s var(--lav-ease) both;
 }
 
@@ -366,9 +366,9 @@ include __DIR__ . '/../components/novbar.php';
     border-radius: 999px;
     background: linear-gradient(
         90deg,
-        rgba(243, 232, 255, 0.75) 0%,
-        rgba(216, 180, 254, 0.55) 48%,
-        rgba(243, 232, 255, 0.75) 100%
+        rgba(252, 233, 233, 0.75) 0%,
+        rgba(248, 215, 215, 0.85) 48%,
+        rgba(252, 233, 233, 0.75) 100%
     );
     background-size: 220% 100%;
     animation: bcCartShimmer 1.35s ease-in-out infinite;
@@ -403,7 +403,7 @@ include __DIR__ . '/../components/novbar.php';
     border: 1.5px solid var(--lav-border-soft);
     border-radius: 24px;
     background: var(--lav-card);
-    box-shadow: 0 14px 30px rgba(88, 28, 135, 0.12);
+    box-shadow: 0 14px 30px rgba(81, 16, 16, 0.10);
     animation: bcCartFromLeft 0.68s var(--lav-ease) 0.1s both;
 }
 
@@ -480,7 +480,7 @@ include __DIR__ . '/../components/novbar.php';
 }
 
 .tabel-keranjang tbody tr:hover {
-    background: rgba(243, 232, 255, 0.55);
+    background: rgba(252, 233, 233, 0.65);
 }
 
 .tabel-keranjang tbody td {
@@ -547,7 +547,7 @@ include __DIR__ . '/../components/novbar.php';
     padding: 0 8px;
     border: 1.5px solid var(--lav-border);
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.90);
     color: var(--lav-ink);
     font-weight: 700;
     text-align: center;
@@ -558,7 +558,7 @@ include __DIR__ . '/../components/novbar.php';
 .cart-quantity:focus {
     background: #ffffff;
     border-color: var(--lav-primary);
-    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.16);
+    box-shadow: 0 0 0 3px rgba(199, 77, 77, 0.16);
 }
 
 .cart-quantity.is-changed {
@@ -575,10 +575,10 @@ include __DIR__ . '/../components/novbar.php';
 .cart-remove {
     display: inline-block;
     padding: 8px 13px;
-    border: 1.5px solid rgba(190, 24, 93, 0.35);
+    border: 1.5px solid var(--lav-rose);
     border-radius: 999px;
-    background: rgba(252, 231, 243, 0.9);
-    color: var(--lav-rose);
+    background: #F8D7D7;
+    color: var(--lav-ink);
     font-size: 11px;
     font-weight: 700;
     text-decoration: none;
@@ -586,7 +586,7 @@ include __DIR__ . '/../components/novbar.php';
 }
 
 .cart-remove:hover {
-    background: var(--lav-rose);
+    background: var(--lav-primary);
     color: #ffffff;
     transform: translate3d(0, -2px, 0);
 }
@@ -636,7 +636,7 @@ include __DIR__ . '/../components/novbar.php';
     border: 1.5px solid var(--lav-border-soft);
     border-radius: 24px;
     background: var(--lav-card);
-    box-shadow: 0 14px 30px rgba(88, 28, 135, 0.12);
+    box-shadow: 0 14px 30px rgba(81, 16, 16, 0.10);
     animation: bcCartFromRight 0.68s var(--lav-ease) 0.16s both;
 }
 
@@ -702,13 +702,13 @@ include __DIR__ . '/../components/novbar.php';
     color: #ffffff;
     font-size: 12.5px;
     font-weight: 700;
-    box-shadow: 0 10px 22px -5px rgba(109, 40, 217, 0.42);
+    box-shadow: 0 10px 22px -5px rgba(139, 30, 30, 0.35);
 }
 
 .cart-checkout:hover {
     transform: translate3d(0, -2px, 0) scale(1.015);
     color: #ffffff;
-    box-shadow: 0 14px 26px -5px rgba(192, 38, 211, 0.5);
+    box-shadow: 0 14px 26px -5px rgba(81, 16, 16, 0.45);
 }
 
 .cart-checkout:active {
@@ -740,7 +740,7 @@ include __DIR__ . '/../components/novbar.php';
     border-radius: 24px;
     background: var(--lav-card);
     text-align: center;
-    box-shadow: 0 14px 30px rgba(88, 28, 135, 0.12);
+    box-shadow: 0 14px 30px rgba(81, 16, 16, 0.10);
     animation: bcCartFromBottom 0.62s var(--lav-ease) both;
 }
 
@@ -784,13 +784,13 @@ include __DIR__ . '/../components/novbar.php';
     color: #ffffff;
     font-size: 12.5px;
     font-weight: 700;
-    box-shadow: 0 10px 22px -5px rgba(109, 40, 217, 0.42);
+    box-shadow: 0 10px 22px -5px rgba(139, 30, 30, 0.35);
 }
 
 .cart-button-primary:hover {
     transform: translate3d(0, -2px, 0) scale(1.02);
     color: #ffffff;
-    box-shadow: 0 14px 26px -5px rgba(192, 38, 211, 0.5);
+    box-shadow: 0 14px 26px -5px rgba(81, 16, 16, 0.45);
 }
 
 /* Visual Feedback Toast */
@@ -802,9 +802,9 @@ include __DIR__ . '/../components/novbar.php';
     padding: 12px 18px;
     border-radius: 999px;
     background: var(--lav-ink);
-    color: #ffffff;
-    border: 1.5px solid rgba(255, 255, 255, 0.75);
-    box-shadow: 0 12px 26px rgba(25, 8, 48, 0.28);
+    color: #FCE9E9;
+    border: 1.5px solid #F8D7D7;
+    box-shadow: 0 12px 26px rgba(81, 16, 16, 0.28);
     font-size: 12.5px;
     font-weight: 600;
     display: flex;

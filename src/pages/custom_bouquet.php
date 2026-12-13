@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . '/../config/koneksi.php';
 ?>
@@ -10,32 +9,32 @@ require_once __DIR__ . '/../config/koneksi.php';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Create Your Own Bouquet | BloomCraft</title>
 
-    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/style.css?v=302">
 
     <style>
         /* =====================================================
            BLOOMCRAFT CUSTOM BOUQUET
-           Tema Lavender, Purple & Pink
+           Tema Blush, Coral Rose & Crimson (Selaras Admin)
         ===================================================== */
 
         .custom-page {
-            --custom-ink: #190830;
-            --custom-body: #361863;
-            --custom-muted: #715b8d;
-            --custom-primary: #6d28d9;
-            --custom-accent: #c026d3;
-            --custom-rose: #be185d;
-            --custom-border: rgba(139, 92, 246, 0.25);
-            --custom-gradient: linear-gradient(135deg, #6d28d9 0%, #c026d3 100%);
+            --custom-ink: #511010;
+            --custom-body: #8B1E1E;
+            --custom-muted: #8B1E1E;
+            --custom-primary: #8B1E1E;
+            --custom-accent: #C74D4D;
+            --custom-rose: #C74D4D;
+            --custom-border: rgba(199, 77, 77, 0.28);
+            --custom-gradient: linear-gradient(135deg, #8B1E1E 0%, #C74D4D 100%);
 
             width: 100%;
             min-height: 85vh;
             padding: 42px 5.5% 85px;
             box-sizing: border-box;
             background:
-                radial-gradient(circle at 85% 80%, rgba(255, 228, 242, .8), transparent 42%),
-                radial-gradient(circle at 10% 10%, rgba(167, 139, 250, .38), transparent 45%),
-                linear-gradient(135deg, #cbb2f5 0%, #e2d1fc 52%, #f5d9ec 100%);
+                radial-gradient(circle at 85% 80%, rgba(248, 215, 215, .85), transparent 42%),
+                radial-gradient(circle at 10% 10%, rgba(199, 77, 77, .22), transparent 45%),
+                linear-gradient(135deg, #F8D7D7 0%, #FCE9E9 52%, #FDEFEF 100%);
             color: var(--custom-ink);
             font-family: 'Plus Jakarta Sans', 'Poppins', 'Segoe UI', sans-serif;
         }
@@ -66,7 +65,7 @@ require_once __DIR__ . '/../config/koneksi.php';
             margin-bottom: 13px;
             border: 1px solid var(--custom-border);
             border-radius: 999px;
-            background: rgba(255,255,255,.78);
+            background: rgba(253, 239, 239, .92);
             color: var(--custom-primary);
             font-size: 10px;
             font-weight: 800;
@@ -101,10 +100,10 @@ require_once __DIR__ . '/../config/koneksi.php';
             overflow: hidden;
             margin-bottom: 23px;
             padding: 23px 26px;
-            border: 1px solid rgba(255,255,255,.85);
+            border: 1px solid #f4d8d8;
             border-radius: 19px;
-            background: linear-gradient(135deg, rgba(255,255,255,.9), rgba(250,235,255,.9));
-            box-shadow: 0 10px 26px rgba(88,28,135,.09);
+            background: linear-gradient(135deg, rgba(253, 239, 239, .96), rgba(252, 233, 233, .95));
+            box-shadow: 0 10px 26px rgba(81, 16, 16, .09);
             color: var(--custom-body);
             font-size: 13px;
             line-height: 1.8;
@@ -132,10 +131,10 @@ require_once __DIR__ . '/../config/koneksi.php';
 
         .custom-form {
             padding: 34px;
-            border: 1px solid rgba(255,255,255,.9);
+            border: 1px solid #f4d8d8;
             border-radius: 24px;
-            background: rgba(255,255,255,.94);
-            box-shadow: 0 16px 38px rgba(88,28,135,.13);
+            background: rgba(253, 239, 239, .96);
+            box-shadow: 0 16px 38px rgba(81, 16, 16, .12);
             animation: customFadeUp .7s ease .16s both;
         }
 
@@ -153,7 +152,7 @@ require_once __DIR__ . '/../config/koneksi.php';
             gap: 10px;
             margin: 0 0 21px;
             padding-bottom: 13px;
-            border-bottom: 1px solid #eadcf8;
+            border-bottom: 1px solid #ecc6c6;
             color: var(--custom-primary);
             font-family: Georgia, serif;
             font-size: 19px;
@@ -168,7 +167,7 @@ require_once __DIR__ . '/../config/koneksi.php';
             width: 30px;
             height: 30px;
             border-radius: 10px;
-            background: #f3e8ff;
+            background: #FCE9E9;
             color: var(--custom-accent);
             font-family: sans-serif;
             font-size: 16px;
@@ -192,7 +191,7 @@ require_once __DIR__ . '/../config/koneksi.php';
         .form-group label {
             display: block;
             margin-bottom: 8px;
-            color: #382451;
+            color: #511010;
             font-size: 12.5px;
             font-weight: 700;
         }
@@ -204,10 +203,10 @@ require_once __DIR__ . '/../config/koneksi.php';
             width: 100%;
             min-height: 45px;
             padding: 12px 14px;
-            border: 1.5px solid #e5d9f0;
+            border: 1.5px solid #ecc6c6;
             border-radius: 11px;
             outline: none;
-            background: #fdfaff;
+            background: #FCE9E9;
             color: var(--custom-ink);
             font-family: inherit;
             font-size: 13px;
@@ -216,7 +215,8 @@ require_once __DIR__ . '/../config/koneksi.php';
 
         .form-group input::placeholder,
         .form-group textarea::placeholder {
-            color: #a294b2;
+            color: #C74D4D;
+            opacity: 0.75;
         }
 
         .form-group input:focus,
@@ -224,7 +224,7 @@ require_once __DIR__ . '/../config/koneksi.php';
         .form-group textarea:focus {
             border-color: var(--custom-primary);
             background: #fff;
-            box-shadow: 0 0 0 4px rgba(109,40,217,.10);
+            box-shadow: 0 0 0 4px rgba(199, 77, 77, .14);
         }
 
         .form-group textarea {
@@ -236,7 +236,7 @@ require_once __DIR__ . '/../config/koneksi.php';
         .form-group input[type="file"] {
             min-height: auto;
             padding: 12px;
-            background: #faf6ff;
+            background: #FCE9E9;
             cursor: pointer;
         }
 
@@ -245,7 +245,7 @@ require_once __DIR__ . '/../config/koneksi.php';
             padding: 9px 14px;
             border: 0;
             border-radius: 8px;
-            background: #ede3fb;
+            background: #F8D7D7;
             color: var(--custom-primary);
             font-family: inherit;
             font-size: 12px;
@@ -276,13 +276,13 @@ require_once __DIR__ . '/../config/koneksi.php';
             font-weight: 800;
             letter-spacing: .2px;
             cursor: pointer;
-            box-shadow: 0 9px 20px rgba(109,40,217,.25);
+            box-shadow: 0 9px 20px rgba(139, 30, 30, .25);
             transition: transform .25s ease, box-shadow .25s ease;
         }
 
         .custom-submit:hover {
             transform: translateY(-2px);
-            box-shadow: 0 13px 25px rgba(109,40,217,.34);
+            box-shadow: 0 13px 25px rgba(81, 16, 16, .32);
         }
 
         .custom-submit:active {

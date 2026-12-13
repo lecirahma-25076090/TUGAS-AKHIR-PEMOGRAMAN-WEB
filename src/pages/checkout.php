@@ -1,4 +1,3 @@
-
 <?php
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -365,8 +364,8 @@ include __DIR__ . '/../components/novbar.php';
                         padding: 16px;
                         margin-bottom: 20px;
                         border-radius: 10px;
-                        background: #fff7ed;
-                        border: 1px solid #fed7aa;
+                        background: #FCE9E9;
+                        border: 1px solid #ecc6c6;
                     "
                 >
                     <div style="margin-bottom: 8px;">

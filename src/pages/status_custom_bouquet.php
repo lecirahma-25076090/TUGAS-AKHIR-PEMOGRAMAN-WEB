@@ -40,29 +40,35 @@ $harga = $custom['harga_penawaran'];
     max-width: 850px;
     margin: 50px auto;
     padding: 30px;
-    background: #fff;
+    background: #FDEFEF;
+    border: 1.5px solid #f4d8d8;
     border-radius: 16px;
-    box-shadow: 0 5px 25px rgba(0,0,0,0.07);
+    box-shadow: 0 5px 25px rgba(81, 16, 16, 0.08);
     font-family: Arial, sans-serif;
-    color: #493b36;
+    color: #511010;
 }
 
 .status-custom h2 {
-    color: #bd654d;
+    color: #8B1E1E;
     margin-bottom: 8px;
 }
 
 .status-custom .kode {
-    color: #777;
+    color: #8B1E1E;
     margin-bottom: 25px;
 }
 
 .status-custom .info {
-    background: #fff8f5;
-    border: 1px solid #f1ddd5;
+    background: #FCE9E9;
+    border: 1px solid #ecc6c6;
     border-radius: 10px;
     padding: 18px;
     margin-bottom: 20px;
+}
+
+.status-custom .info h3 {
+    margin-top: 0;
+    color: #511010;
 }
 
 .status-custom .info p {
@@ -74,8 +80,9 @@ $harga = $custom['harga_penawaran'];
     display: inline-block;
     padding: 8px 14px;
     border-radius: 20px;
-    background: #fff0d9;
-    color: #9b641d;
+    background: #F8D7D7;
+    color: #8B1E1E;
+    border: 1px solid #ecc6c6;
     font-size: 13px;
     font-weight: bold;
 }
@@ -83,7 +90,7 @@ $harga = $custom['harga_penawaran'];
 .harga {
     font-size: 25px;
     font-weight: bold;
-    color: #bd654d;
+    color: #8B1E1E;
     margin: 12px 0;
 }
 
@@ -100,31 +107,43 @@ $harga = $custom['harga_penawaran'];
 }
 
 .terima {
-    background: #bd654d;
+    background: #8B1E1E;
     color: white;
+}
+
+.terima:hover {
+    background: #511010;
 }
 
 .tolak {
-    background: #eee;
-    color: #493b36;
+    background: #F8D7D7;
+    color: #511010;
+    border: 1px solid #C74D4D;
 }
 
 .checkout {
-    background: #bd654d;
+    background: #8B1E1E;
     color: white;
 }
 
+.checkout:hover {
+    background: #511010;
+}
+
 .kembali {
-    background: #f5e6df;
-    color: #8e4938;
+    background: #FCE9E9;
+    color: #8B1E1E;
+    border: 1px solid #ecc6c6;
 }
 
 .pesan {
-    background: #f8f5f3;
+    background: #FCE9E9;
+    border: 1px solid #ecc6c6;
     padding: 16px;
     border-radius: 10px;
     line-height: 1.6;
     margin-top: 20px;
+    color: #511010;
 }
 </style>
 

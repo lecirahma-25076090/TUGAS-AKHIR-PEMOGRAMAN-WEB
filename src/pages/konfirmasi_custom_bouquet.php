@@ -44,9 +44,9 @@ function e($value) {
     <style>
         body {
             margin: 0;
-            background: #fffaf7;
+            background: #FCE9E9;
             font-family: Arial, sans-serif;
-            color: #51413b;
+            color: #511010;
         }
 
         .confirmation-container {
@@ -56,10 +56,11 @@ function e($value) {
         }
 
         .confirmation-card {
-            background: white;
+            background: #FDEFEF;
+            border: 1px solid #f4d8d8;
             padding: 40px 30px;
             border-radius: 18px;
-            box-shadow: 0 5px 25px rgba(0,0,0,.06);
+            box-shadow: 0 5px 25px rgba(81, 16, 16, 0.08);
             text-align: center;
         }
 
@@ -67,8 +68,9 @@ function e($value) {
             width: 75px;
             height: 75px;
             margin: 0 auto 20px;
-            background: #e8f5e9;
-            color: #438b50;
+            background: #F8D7D7;
+            color: #8B1E1E;
+            border: 1.5px solid #C74D4D;
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -77,30 +79,31 @@ function e($value) {
         }
 
         h1 {
-            color: #bd654d;
+            color: #8B1E1E;
             margin-bottom: 12px;
         }
 
         .description {
-            color: #777;
+            color: #8B1E1E;
             line-height: 1.8;
         }
 
         .request-code {
             margin: 25px 0;
             padding: 20px;
-            background: #fff7f2;
+            background: #FCE9E9;
+            border: 1px solid #ecc6c6;
             border-radius: 12px;
         }
 
         .request-code small {
             display: block;
-            color: #888;
+            color: #8B1E1E;
             margin-bottom: 8px;
         }
 
         .request-code strong {
-            color: #bd654d;
+            color: #511010;
             font-size: 22px;
             letter-spacing: 1px;
         }
@@ -109,8 +112,9 @@ function e($value) {
             display: inline-block;
             padding: 9px 18px;
             border-radius: 30px;
-            background: #fff0d8;
-            color: #94621b;
+            background: #F8D7D7;
+            color: #8B1E1E;
+            border: 1px solid #ecc6c6;
             font-size: 14px;
             font-weight: bold;
             margin: 15px 0;
@@ -119,18 +123,20 @@ function e($value) {
         .notice {
             text-align: left;
             padding: 18px;
-            background: #f8f8f8;
+            background: #FCE9E9;
+            border: 1px solid #ecc6c6;
             border-radius: 12px;
             line-height: 1.8;
             font-size: 14px;
             margin-top: 20px;
+            color: #511010;
         }
 
         .back-button {
             display: inline-block;
             margin-top: 25px;
             padding: 13px 25px;
-            background: #bd654d;
+            background: #8B1E1E;
             color: white;
             text-decoration: none;
             border-radius: 10px;
@@ -138,7 +144,7 @@ function e($value) {
         }
 
         .back-button:hover {
-            background: #a9523d;
+            background: #511010;
         }
 
         @media(max-width: 600px) {

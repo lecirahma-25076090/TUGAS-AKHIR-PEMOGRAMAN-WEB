@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . '/../config/koneksi.php';
 
@@ -69,32 +68,32 @@ include __DIR__ . '/../components/novbar.php';
 
 <style>
 /* =====================================================
-   BLOOMCRAFT KONFIRMASI PESANAN — SOFT LAVENDER & MULTI-SIDE
+   BLOOMCRAFT KONFIRMASI PESANAN — BLUSH & CRIMSON PALETTE
    (Selaras dengan Admin • Tanpa mengubah struktur & logika)
 ===================================================== */
 
 .bc-info-page {
-    --lav-bg: #d8c3f8;
-    --lav-bg-grad: linear-gradient(135deg, #cbb2f5 0%, #e2d1fc 52%, #f5d9ec 100%);
-    --lav-card: rgba(251, 246, 255, 0.92);
-    --lav-soft-card: rgba(243, 232, 255, 0.88);
-    --lav-border: rgba(139, 92, 246, 0.32);
-    --lav-border-soft: rgba(255, 255, 255, 0.78);
-    --lav-ink: #190830;
-    --lav-body: #361863;
-    --lav-muted: #5b3a8c;
-    --lav-primary: #6d28d9;
-    --lav-accent: #c026d3;
-    --lav-rose: #be185d;
-    --lav-btn: linear-gradient(135deg, #6d28d9 0%, #c026d3 100%);
+    --lav-bg: #FCE9E9;
+    --lav-bg-grad: linear-gradient(135deg, #F8D7D7 0%, #FCE9E9 52%, #FDEFEF 100%);
+    --lav-card: rgba(253, 239, 239, 0.95);
+    --lav-soft-card: rgba(252, 233, 233, 0.90);
+    --lav-border: rgba(199, 77, 77, 0.34);
+    --lav-border-soft: rgba(244, 216, 216, 0.90);
+    --lav-ink: #511010;
+    --lav-body: #8B1E1E;
+    --lav-muted: #8B1E1E;
+    --lav-primary: #8B1E1E;
+    --lav-accent: #C74D4D;
+    --lav-rose: #C74D4D;
+    --lav-btn: linear-gradient(135deg, #8B1E1E 0%, #C74D4D 100%);
     --lav-ease: cubic-bezier(0.22, 1, 0.36, 1);
     --lav-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
 
     min-height: 75vh;
     background-color: var(--lav-bg);
     background-image:
-        radial-gradient(circle at 82% 85%, rgba(255, 228, 242, 0.85) 0%, transparent 45%),
-        radial-gradient(circle at 18% 15%, rgba(167, 139, 250, 0.55) 0%, transparent 50%),
+        radial-gradient(circle at 82% 85%, rgba(248, 215, 215, 0.85) 0%, transparent 45%),
+        radial-gradient(circle at 18% 15%, rgba(199, 77, 77, 0.22) 0%, transparent 50%),
         var(--lav-bg-grad);
     padding: 40px 6% 80px;
     font-family: 'Plus Jakarta Sans', 'Poppins', 'Segoe UI', system-ui, sans-serif;
@@ -121,7 +120,7 @@ include __DIR__ . '/../components/novbar.php';
     border-radius: 26px;
     background: var(--lav-card);
     border: 1.5px solid var(--lav-border-soft);
-    box-shadow: 0 16px 36px rgba(88, 28, 135, 0.14);
+    box-shadow: 0 16px 36px rgba(81, 16, 16, 0.12);
     text-align: center;
     animation: bcInfoFromBottom 0.68s var(--lav-ease) both;
 }
@@ -133,7 +132,7 @@ include __DIR__ . '/../components/novbar.php';
     left: 0;
     right: 0;
     height: 5px;
-    background: linear-gradient(90deg, #6d28d9, #c026d3, #be185d);
+    background: linear-gradient(90deg, #511010, #8B1E1E, #C74D4D);
 }
 
 .bc-info-page .confirm-icon {
@@ -148,7 +147,7 @@ include __DIR__ . '/../components/novbar.php';
     border: 1.5px solid var(--lav-border);
     color: var(--lav-primary);
     font-size: 32px;
-    box-shadow: 0 10px 22px rgba(109, 40, 217, 0.18);
+    box-shadow: 0 10px 22px rgba(139, 30, 30, 0.16);
     animation: bcInfoFromTop 0.65s var(--lav-spring) 0.08s both, bcInfoFloat 3.8s ease-in-out 0.8s infinite;
 }
 
@@ -178,7 +177,7 @@ include __DIR__ . '/../components/novbar.php';
     padding: 13px 26px;
     margin: 0 auto 24px;
     border-radius: 999px;
-    background: linear-gradient(135deg, rgba(252, 246, 255, 0.98) 0%, rgba(239, 222, 252, 0.96) 100%);
+    background: linear-gradient(135deg, rgba(253, 239, 239, 0.98) 0%, rgba(248, 215, 215, 0.96) 100%);
     border: 1.5px dashed var(--lav-primary);
     color: var(--lav-primary);
     font-family: 'Plus Jakarta Sans', monospace;
@@ -186,14 +185,14 @@ include __DIR__ . '/../components/novbar.php';
     font-weight: 800;
     letter-spacing: 1.4px;
     cursor: pointer;
-    box-shadow: 0 10px 22px rgba(109, 40, 217, 0.14);
+    box-shadow: 0 10px 22px rgba(139, 30, 30, 0.14);
     animation: bcInfoFromTop 0.68s var(--lav-spring) 0.2s both;
     transition: transform 0.26s var(--lav-spring), box-shadow 0.24s ease, background-color 0.22s ease;
 }
 
 .bc-info-page .kode-box:hover {
     transform: translate3d(0, -3px, 0) scale(1.02);
-    box-shadow: 0 14px 28px rgba(109, 40, 217, 0.22);
+    box-shadow: 0 14px 28px rgba(81, 16, 16, 0.22);
 }
 
 .bc-info-page .kode-box:active {
@@ -261,13 +260,13 @@ include __DIR__ . '/../components/novbar.php';
     font-size: 13px;
     font-weight: 700;
     text-decoration: none;
-    box-shadow: 0 10px 22px -5px rgba(109, 40, 217, 0.42);
+    box-shadow: 0 10px 22px -5px rgba(139, 30, 30, 0.35);
     transition: transform 0.28s var(--lav-spring), box-shadow 0.25s ease, filter 0.22s ease;
 }
 
 .bc-info-page .btn-primary:hover {
     transform: translate3d(0, -2px, 0) scale(1.02);
-    box-shadow: 0 14px 26px -5px rgba(192, 38, 211, 0.5);
+    box-shadow: 0 14px 26px -5px rgba(81, 16, 16, 0.45);
     filter: brightness(1.04);
 }
 
@@ -310,10 +309,10 @@ include __DIR__ . '/../components/novbar.php';
     z-index: 9999;
     padding: 12px 18px;
     border-radius: 999px;
-    background: #190830;
-    color: #ffffff;
-    border: 1.5px solid rgba(255, 255, 255, 0.75);
-    box-shadow: 0 12px 26px rgba(25, 8, 48, 0.28);
+    background: #511010;
+    color: #FCE9E9;
+    border: 1.5px solid #F8D7D7;
+    box-shadow: 0 12px 26px rgba(81, 16, 16, 0.28);
     font-size: 12.5px;
     font-weight: 600;
     opacity: 0;

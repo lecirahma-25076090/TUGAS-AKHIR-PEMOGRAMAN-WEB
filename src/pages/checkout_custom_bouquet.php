@@ -1,4 +1,3 @@
-
 <?php
 date_default_timezone_set('Asia/Jakarta');
 
@@ -66,27 +65,28 @@ $harga_penawaran = (float)$custom['harga_penawaran'];
     max-width: 750px;
     margin: 45px auto;
     padding: 30px;
-    background: #fff;
+    background: #FDEFEF;
+    border: 1px solid #f4d8d8;
     border-radius: 16px;
-    box-shadow: 0 5px 25px rgba(0,0,0,0.07);
+    box-shadow: 0 5px 25px rgba(81, 16, 16, 0.08);
     font-family: Arial, sans-serif;
-    color: #493b36;
+    color: #511010;
 }
 
 .checkout-custom h2 {
-    color: #bd654d;
+    color: #8B1E1E;
     margin-bottom: 10px;
 }
 
 .checkout-custom .deskripsi {
-    color: #777;
+    color: #8B1E1E;
     line-height: 1.6;
     margin-bottom: 25px;
 }
 
 .checkout-custom .ringkasan {
-    background: #fff8f5;
-    border: 1px solid #f1ddd5;
+    background: #FCE9E9;
+    border: 1px solid #ecc6c6;
     padding: 18px;
     border-radius: 10px;
     margin-bottom: 25px;
@@ -100,6 +100,7 @@ $harga_penawaran = (float)$custom['harga_penawaran'];
     display: block;
     font-weight: bold;
     margin: 17px 0 8px;
+    color: #511010;
 }
 
 .checkout-custom input,
@@ -107,12 +108,13 @@ $harga_penawaran = (float)$custom['harga_penawaran'];
 .checkout-custom select {
     width: 100%;
     padding: 12px;
-    border: 1px solid #ddd;
+    border: 1px solid #ecc6c6;
     border-radius: 8px;
     font-size: 14px;
     box-sizing: border-box;
     font-family: Arial, sans-serif;
-    background: #fff;
+    background: #FCE9E9;
+    color: #511010;
 }
 
 .checkout-custom textarea {
@@ -125,7 +127,7 @@ $harga_penawaran = (float)$custom['harga_penawaran'];
     padding: 13px 22px;
     border: none;
     border-radius: 8px;
-    background: #bd654d;
+    background: #8B1E1E;
     color: white;
     font-weight: bold;
     cursor: pointer;
@@ -133,16 +135,17 @@ $harga_penawaran = (float)$custom['harga_penawaran'];
 }
 
 .checkout-custom button:hover {
-    background: #a9543e;
+    background: #511010;
 }
 
 .checkout-custom button:disabled {
-    background: #c9aaa1;
+    background: #F8D7D7;
+    color: #8B1E1E;
     cursor: not-allowed;
 }
 
 .checkout-custom .catatan {
-    color: #777;
+    color: #8B1E1E;
     font-size: 13px;
     line-height: 1.5;
     margin-top: 10px;
@@ -157,8 +160,8 @@ $harga_penawaran = (float)$custom['harga_penawaran'];
 }
 
 .checkout-custom .ringkasan-biaya {
-    background: #fff8f5;
-    border: 1px solid #f1ddd5;
+    background: #FCE9E9;
+    border: 1px solid #ecc6c6;
     border-radius: 10px;
     padding: 18px;
     margin-top: 22px;
@@ -172,16 +175,16 @@ $harga_penawaran = (float)$custom['harga_penawaran'];
 }
 
 .checkout-custom .ringkasan-biaya .total {
-    border-top: 1px solid #e8d3ca;
+    border-top: 1px solid #ecc6c6;
     padding-top: 13px;
     margin-top: 13px;
     font-size: 17px;
     font-weight: bold;
-    color: #bd654d;
+    color: #8B1E1E;
 }
 
 .checkout-custom .pesan-zona {
-    color: #a9543e;
+    color: #511010;
     font-size: 13px;
     margin-top: 8px;
 }
@@ -208,7 +211,7 @@ $harga_penawaran = (float)$custom['harga_penawaran'];
         </p>
 
         <p><strong>Harga Penawaran:</strong>
-            <strong style="color:#bd654d;">
+            <strong style="color:#8B1E1E;">
                 Rp <?= number_format($harga_penawaran, 0, ',', '.'); ?>
             </strong>
         </p>
@@ -300,7 +303,7 @@ $harga_penawaran = (float)$custom['harga_penawaran'];
                     >
                         <?= e($zona['nama_zona']); ?>
                         (<?= e($label_jarak); ?>)
-                        - Rp <?= number_format((float)$zona['biaya_ongkir'], 0, ',', '.'); ?>
+- Rp <?= number_format((float)$zona['biaya_ongkir'], 0, ',', '.'); ?>
                     </option>
 
                 <?php endforeach; ?>

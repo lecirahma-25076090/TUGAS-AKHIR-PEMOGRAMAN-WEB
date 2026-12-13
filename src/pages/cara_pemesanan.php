@@ -21,27 +21,27 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cara Pemesanan | Bloomify</title>
-    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/style.css?v=302">
     <style>
     /* =====================================================
-       BLOOMIFY CARA PEMESANAN — SOFT LAVENDER & MULTI-SIDE
+       BLOOMIFY CARA PEMESANAN — BLUSH & CRIMSON PALETTE
        (Selaras dengan Admin • Tanpa mengubah struktur & logika)
     ===================================================== */
 
     .bl-order-guide {
-        --lav-bg: #d8c3f8;
-        --lav-bg-grad: linear-gradient(135deg, #cbb2f5 0%, #e2d1fc 52%, #f5d9ec 100%);
-        --lav-card: rgba(251, 246, 255, 0.92);
-        --lav-soft-card: rgba(243, 232, 255, 0.88);
-        --lav-border: rgba(139, 92, 246, 0.32);
-        --lav-border-soft: rgba(255, 255, 255, 0.78);
-        --lav-ink: #190830;
-        --lav-body: #361863;
-        --lav-muted: #5b3a8c;
-        --lav-primary: #6d28d9;
-        --lav-accent: #c026d3;
-        --lav-rose: #be185d;
-        --lav-btn: linear-gradient(135deg, #6d28d9 0%, #c026d3 100%);
+        --lav-bg: #FCE9E9;
+        --lav-bg-grad: linear-gradient(135deg, #F8D7D7 0%, #FCE9E9 52%, #FDEFEF 100%);
+        --lav-card: rgba(253, 239, 239, 0.94);
+        --lav-soft-card: rgba(252, 233, 233, 0.90);
+        --lav-border: rgba(199, 77, 77, 0.34);
+        --lav-border-soft: rgba(244, 216, 216, 0.90);
+        --lav-ink: #511010;
+        --lav-body: #8B1E1E;
+        --lav-muted: #8B1E1E;
+        --lav-primary: #8B1E1E;
+        --lav-accent: #C74D4D;
+        --lav-rose: #C74D4D;
+        --lav-btn: linear-gradient(135deg, #8B1E1E 0%, #C74D4D 100%);
         --tulip-ease: cubic-bezier(0.22, 1, 0.36, 1);
         --tulip-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
 
@@ -51,8 +51,8 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
         flex-direction: column;
         background-color: var(--lav-bg);
         background-image:
-            radial-gradient(circle at 82% 85%, rgba(255, 228, 242, 0.85) 0%, transparent 45%),
-            radial-gradient(circle at 18% 15%, rgba(167, 139, 250, 0.55) 0%, transparent 50%),
+            radial-gradient(circle at 82% 85%, rgba(248, 215, 215, 0.85) 0%, transparent 45%),
+            radial-gradient(circle at 18% 15%, rgba(199, 77, 77, 0.22) 0%, transparent 50%),
             var(--lav-bg-grad);
         font-family: 'Plus Jakarta Sans', 'Poppins', 'Segoe UI', system-ui, sans-serif;
         color: var(--lav-ink);
@@ -76,7 +76,7 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
 
     .bl-flower-svg {
         position: absolute;
-        color: #6d28d9;
+        color: #8B1E1E;
         opacity: 0.14;
         animation: blFlowerSway 7.5s ease-in-out infinite;
     }
@@ -119,10 +119,10 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
         margin: 18px auto 0;
         padding: 12px 22px;
         border-radius: 16px;
-        background: rgba(251, 246, 255, 0.92);
+        background: rgba(252, 233, 233, 0.95);
         backdrop-filter: blur(12px);
         border: 1.5px solid var(--lav-border-soft);
-        box-shadow: 0 12px 28px rgba(88, 28, 135, 0.14);
+        box-shadow: 0 12px 28px rgba(81, 16, 16, 0.12);
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -161,8 +161,8 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
     }
 
     .bl-order-guide .navbar nav a:hover {
-        background: rgba(252, 231, 243, 0.95);
-        color: var(--lav-rose);
+        background: rgba(248, 215, 215, 0.95);
+        color: var(--lav-ink);
         transform: translate3d(0, -2px, 0);
     }
 
@@ -183,13 +183,13 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
         font-weight: 700;
         color: #ffffff;
         background: var(--lav-btn);
-        box-shadow: 0 8px 20px -4px rgba(109, 40, 217, 0.42);
+        box-shadow: 0 8px 20px -4px rgba(139, 30, 30, 0.35);
         transition: transform 0.28s var(--tulip-spring), box-shadow 0.25s ease;
     }
 
     .bl-order-guide .btn-cart:hover {
         transform: translate3d(0, -2px, 0) scale(1.02);
-        box-shadow: 0 12px 24px -4px rgba(192, 38, 211, 0.5);
+        box-shadow: 0 12px 24px -4px rgba(81, 16, 16, 0.45);
     }
 
     .bl-order-guide .btn-cart:active {
@@ -206,15 +206,15 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
         flex: 1;
     }
 
-    /* Banner Soft Lavender */
+    /* Banner */
     .bl-order-guide .bl-guide-hero {
         position: relative;
         overflow: hidden;
         padding: 24px 30px !important;
         border-radius: 24px !important;
-        background: linear-gradient(145deg, rgba(252, 248, 255, 0.94) 0%, rgba(242, 228, 252, 0.92) 56%, rgba(232, 212, 248, 0.92) 100%) !important;
+        background: linear-gradient(145deg, rgba(253, 239, 239, 0.96) 0%, rgba(252, 233, 233, 0.94) 56%, rgba(248, 215, 215, 0.92) 100%) !important;
         border: 1.5px solid var(--lav-border-soft) !important;
-        box-shadow: 0 16px 34px rgba(88, 28, 135, 0.14) !important;
+        box-shadow: 0 16px 34px rgba(81, 16, 16, 0.12) !important;
         margin-bottom: 26px !important;
         color: var(--lav-ink) !important;
         animation: blFromTop 0.68s var(--tulip-ease) both;
@@ -227,7 +227,7 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
         left: 0;
         right: 0;
         height: 5px;
-        background: linear-gradient(90deg, #6d28d9, #c026d3, #be185d);
+        background: linear-gradient(90deg, #511010, #8B1E1E, #C74D4D);
     }
 
     .bl-guide-toprow {
@@ -291,7 +291,7 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
         min-height: 152px;
         padding: 24px 26px;
         border-radius: 24px;
-        background: rgba(251, 246, 255, 0.72);
+        background: rgba(252, 233, 233, 0.78);
         border: 1.5px solid var(--lav-border-soft);
         display: flex;
         align-items: center;
@@ -303,7 +303,7 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
         height: 48px;
         border-radius: 16px;
         flex-shrink: 0;
-        background: linear-gradient(90deg, rgba(243, 232, 255, 0.75) 0%, rgba(216, 180, 254, 0.55) 48%, rgba(243, 232, 255, 0.75) 100%);
+        background: linear-gradient(90deg, rgba(252, 233, 233, 0.75) 0%, rgba(248, 215, 215, 0.85) 48%, rgba(252, 233, 233, 0.75) 100%);
         background-size: 220% 100%;
         animation: blShimmer 1.35s ease-in-out infinite;
     }
@@ -318,7 +318,7 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
     .bl-shimmer {
         height: 14px;
         border-radius: 999px;
-        background: linear-gradient(90deg, rgba(243, 232, 255, 0.75) 0%, rgba(216, 180, 254, 0.55) 48%, rgba(243, 232, 255, 0.75) 100%);
+        background: linear-gradient(90deg, rgba(252, 233, 233, 0.75) 0%, rgba(248, 215, 215, 0.85) 48%, rgba(252, 233, 233, 0.75) 100%);
         background-size: 220% 100%;
         animation: blShimmer 1.35s ease-in-out infinite;
     }
@@ -342,7 +342,7 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
         border-radius: 24px;
         background: var(--lav-card);
         border: 1.5px solid var(--lav-border-soft);
-        box-shadow: 0 14px 30px rgba(88, 28, 135, 0.12);
+        box-shadow: 0 14px 30px rgba(81, 16, 16, 0.10);
         display: flex;
         align-items: center;
         gap: 18px;
@@ -428,7 +428,7 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
     .bl-order-guide .step:hover {
         transform: translate3d(0, -5px, 0);
         border-color: var(--lav-primary);
-        box-shadow: 0 20px 38px rgba(109, 40, 217, 0.2);
+        box-shadow: 0 20px 38px rgba(81, 16, 16, 0.18);
     }
 
     .bl-order-guide .step:active {
@@ -437,8 +437,8 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
 
     .bl-order-guide .step.is-active {
         border-color: var(--lav-primary);
-        background: linear-gradient(145deg, rgba(252, 245, 255, 0.98) 0%, rgba(239, 222, 252, 0.96) 100%);
-        box-shadow: 0 20px 38px rgba(109, 40, 217, 0.22);
+        background: linear-gradient(145deg, rgba(253, 239, 239, 0.98) 0%, rgba(248, 215, 215, 0.96) 100%);
+        box-shadow: 0 20px 38px rgba(81, 16, 16, 0.20);
     }
 
     .bl-rect-num {
@@ -450,7 +450,7 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
         flex-shrink: 0;
         background: var(--lav-soft-card);
         border: 1.5px solid var(--lav-border);
-        box-shadow: 0 8px 16px rgba(88, 28, 135, 0.12);
+        box-shadow: 0 8px 16px rgba(81, 16, 16, 0.10);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -522,8 +522,8 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
         text-align: center;
         font-size: 12.5px;
         font-weight: 600;
-        color: #ffffff;
-        background: rgba(54, 24, 99, 0.72);
+        color: #FCE9E9;
+        background: linear-gradient(125deg, #511010, #8B1E1E, #C74D4D);
         border-top: 1px solid var(--lav-border-soft);
         animation: blFromBottom 0.62s var(--tulip-ease) both;
     }
@@ -541,9 +541,9 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
         padding: 12px 18px;
         border-radius: 999px;
         background: var(--lav-ink);
-        color: #ffffff;
-        border: 1.5px solid rgba(255, 255, 255, 0.75);
-        box-shadow: 0 12px 26px rgba(25, 8, 48, 0.28);
+        color: #FCE9E9;
+        border: 1.5px solid #F8D7D7;
+        box-shadow: 0 12px 26px rgba(81, 16, 16, 0.28);
         font-size: 12.5px;
         font-weight: 600;
         opacity: 0;
@@ -629,13 +629,13 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
             <ellipse cx="60" cy="90" rx="16" ry="24" fill="currentColor"/>
             <ellipse cx="30" cy="60" rx="24" ry="16" fill="currentColor"/>
             <ellipse cx="90" cy="60" rx="24" ry="16" fill="currentColor"/>
-            <circle cx="60" cy="60" r="11" fill="#190830"/>
+            <circle cx="60" cy="60" r="11" fill="#511010"/>
         </svg>
         <svg class="bl-flower-svg f2" viewBox="0 0 120 120" fill="none">
             <path d="M60 18C72 34 76 54 60 72C44 54 48 34 60 18Z" fill="currentColor"/>
             <path d="M36 32C52 40 62 56 56 76C38 70 30 50 36 32Z" fill="currentColor"/>
             <path d="M84 32C68 40 58 56 64 76C82 70 90 50 84 32Z" fill="currentColor"/>
-            <path d="M60 72V106" stroke="#190830" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M60 72V106" stroke="#511010" stroke-width="3.5" stroke-linecap="round"/>
         </svg>
         <svg class="bl-flower-svg f3" viewBox="0 0 120 120" fill="none">
             <circle cx="60" cy="34" r="16" fill="currentColor"/>
@@ -643,13 +643,13 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
             <circle cx="75" cy="82" r="16" fill="currentColor"/>
             <circle cx="45" cy="82" r="16" fill="currentColor"/>
             <circle cx="35" cy="52" r="16" fill="currentColor"/>
-            <circle cx="60" cy="60" r="10" fill="#190830"/>
+            <circle cx="60" cy="60" r="10" fill="#511010"/>
         </svg>
         <svg class="bl-flower-svg f4" viewBox="0 0 120 120" fill="none">
             <path d="M60 20C71 36 74 55 60 72C46 55 49 36 60 20Z" fill="currentColor"/>
             <path d="M38 35C53 42 61 57 56 75C39 69 32 51 38 35Z" fill="currentColor"/>
             <path d="M82 35C67 42 59 57 64 75C81 69 88 51 82 35Z" fill="currentColor"/>
-            <path d="M60 72V105" stroke="#190830" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M60 72V105" stroke="#511010" stroke-width="3.5" stroke-linecap="round"/>
         </svg>
     </div>
 
