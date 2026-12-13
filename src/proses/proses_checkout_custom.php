@@ -19,21 +19,34 @@ $tanggal_pengiriman = isset($_POST['tanggal_pengiriman'])
     ? trim($_POST['tanggal_pengiriman'])
     : '';
 
+$metode_pengiriman = isset($_POST['metode_pengiriman'])
+    ? trim($_POST['metode_pengiriman'])
+    : '';
+
 $alamat_pengiriman = isset($_POST['alamat_pengiriman'])
     ? trim($_POST['alamat_pengiriman'])
     : '';
+
+$id_zona = isset($_POST['id_zona'])
+    ? (int)$_POST['id_zona']
+    : 0;
 
 $catatan_kartu = isset($_POST['catatan_kartu'])
     ? trim($_POST['catatan_kartu'])
     : null;
 
-// Validasi input
+// Validasi data wajib
 if (
     $kode_custom === '' ||
     $tanggal_pengiriman === '' ||
-    $alamat_pengiriman === ''
+    $metode_pengiriman === ''
 ) {
-    die("Semua data pengiriman wajib diisi.");
+    die("Data checkout belum lengkap.");
+}
+
+// Validasi metode pengiriman
+if (!in_array($metode_pengiriman, ['ambil_sendiri', 'diantar'], true)) {
+    die("Metode pengiriman tidak valid.");
 }
 
 // Validasi format tanggal
@@ -52,8 +65,31 @@ if (strlen($alamat_pengiriman) > 2000) {
     die("Alamat pengiriman terlalu panjang.");
 }
 
-if (strlen($catatan_kartu) > 1000) {
+if ($catatan_kartu !== null && strlen($catatan_kartu) > 1000) {
     die("Catatan kartu terlalu panjang.");
+}
+
+// Siapkan data ongkir berdasarkan metode pengiriman
+$nama_zona_pengiriman = null;
+$ongkir = 0;
+$status_validasi_ongkir = 'tidak diperlukan';
+$status_persetujuan_ongkir = 'tidak diperlukan';
+
+// Jika pelanggan memilih ambil sendiri
+if ($metode_pengiriman === 'ambil_sendiri') {
+
+    $alamat_pengiriman = '';
+    $id_zona = 0;
+
+} else {
+
+    // Jika pelanggan memilih diantar
+    if ($alamat_pengiriman === '' || $id_zona <= 0) {
+        die("Alamat dan zona pengiriman wajib dipilih.");
+    }
+
+    $status_validasi_ongkir = 'menunggu validasi';
+    $status_persetujuan_ongkir = 'belum diperlukan';
 }
 
 try {
@@ -102,6 +138,45 @@ try {
         throw new Exception("Harga penawaran tidak valid.");
     }
 
+    // Ambil biaya dan nama zona langsung dari database
+    if ($metode_pengiriman === 'diantar') {
+
+        $stmt = mysqli_prepare(
+            $conn,
+            "SELECT id_zona, nama_zona, biaya_ongkir
+             FROM zona_ongkir
+             WHERE id_zona = ?
+               AND status_zona = 'aktif'
+             LIMIT 1
+             FOR UPDATE"
+        );
+
+        mysqli_stmt_bind_param($stmt, "i", $id_zona);
+        mysqli_stmt_execute($stmt);
+
+        $result_zona = mysqli_stmt_get_result($stmt);
+        $zona = mysqli_fetch_assoc($result_zona);
+
+        mysqli_stmt_close($stmt);
+
+        if (!$zona) {
+            throw new Exception(
+                "Zona pengiriman tidak ditemukan atau sudah tidak aktif. Silakan pilih zona lain."
+            );
+        }
+
+        $id_zona = (int)$zona['id_zona'];
+        $nama_zona_pengiriman = $zona['nama_zona'];
+        $ongkir = (float)$zona['biaya_ongkir'];
+
+        if ($ongkir < 0) {
+            throw new Exception("Biaya ongkir tidak valid.");
+        }
+    }
+
+    // Hitung total harga termasuk ongkir
+    $total_harga = $harga + $ongkir;
+
     // 1. Simpan data pelanggan
     $nama_pelanggan = $custom['nama_pelanggan'];
     $no_whatsapp = $custom['no_whatsapp'];
@@ -146,21 +221,38 @@ try {
             alamat_pengiriman,
             catatan_kartu,
             total_harga,
-            status_pesanan
+            status_pesanan,
+            metode_pengiriman,
+            id_zona,
+            nama_zona_pengiriman,
+            ongkir,
+            status_validasi_ongkir,
+            status_persetujuan_ongkir
          )
-         VALUES (?, ?, ?, ?, ?, ?, ?)"
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
     );
+
+    // Untuk ambil sendiri, id_zona dan nama_zona_pengiriman disimpan NULL
+    $id_zona_simpan = $metode_pengiriman === 'diantar'
+        ? $id_zona
+        : null;
 
     mysqli_stmt_bind_param(
         $stmt,
-        "issssds",
+        "issssdssisdss",
         $id_pelanggan,
         $kode_pesanan,
         $tanggal_pengiriman,
         $alamat_pengiriman,
         $catatan_kartu,
-        $harga,
-        $status_pesanan
+        $total_harga,
+        $status_pesanan,
+        $metode_pengiriman,
+        $id_zona_simpan,
+        $nama_zona_pengiriman,
+        $ongkir,
+        $status_validasi_ongkir,
+        $status_persetujuan_ongkir
     );
 
     if (!mysqli_stmt_execute($stmt)) {
@@ -237,9 +329,9 @@ try {
     // Semua proses berhasil
     mysqli_commit($conn);
 
-    // Arahkan pelanggan ke halaman pembayaran yang sudah tersedia
+    // Arahkan pelanggan ke halaman konfirmasi pesanan
     header(
-        "Location: ../pages/pembayaran.php?kode=" .
+        "Location: ../pages/konfirmasi.php?kode=" .
         urlencode($kode_pesanan)
     );
     exit;
