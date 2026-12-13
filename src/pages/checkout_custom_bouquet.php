@@ -1,5 +1,7 @@
 
 <?php
+date_default_timezone_set('Asia/Jakarta');
+
 require_once __DIR__ . '/../config/koneksi.php';
 
 $kode = isset($_GET['kode']) ? trim($_GET['kode']) : '';
@@ -33,9 +35,28 @@ if (
     die("Pengajuan ini belum dapat dilanjutkan ke checkout.");
 }
 
+// Mengambil daftar zona ongkir yang masih aktif
+$zona_ongkir = [];
+
+$query_zona = mysqli_query(
+    $conn,
+    "SELECT id_zona, nama_zona, jarak_min, jarak_max, biaya_ongkir
+     FROM zona_ongkir
+     WHERE status_zona = 'aktif'
+     ORDER BY jarak_min ASC"
+);
+
+if ($query_zona) {
+    while ($row = mysqli_fetch_assoc($query_zona)) {
+        $zona_ongkir[] = $row;
+    }
+}
+
 function e($value) {
     return htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
 }
+
+$harga_penawaran = (float)$custom['harga_penawaran'];
 ?>
 
 <?php include __DIR__ . '/../components/novbar.php'; ?>
@@ -82,7 +103,8 @@ function e($value) {
 }
 
 .checkout-custom input,
-.checkout-custom textarea {
+.checkout-custom textarea,
+.checkout-custom select {
     width: 100%;
     padding: 12px;
     border: 1px solid #ddd;
@@ -90,6 +112,7 @@ function e($value) {
     font-size: 14px;
     box-sizing: border-box;
     font-family: Arial, sans-serif;
+    background: #fff;
 }
 
 .checkout-custom textarea {
@@ -113,11 +136,54 @@ function e($value) {
     background: #a9543e;
 }
 
+.checkout-custom button:disabled {
+    background: #c9aaa1;
+    cursor: not-allowed;
+}
+
 .checkout-custom .catatan {
     color: #777;
     font-size: 13px;
     line-height: 1.5;
     margin-top: 10px;
+}
+
+.checkout-custom .bagian-pengiriman {
+    display: none;
+}
+
+.checkout-custom .bagian-pengiriman.aktif {
+    display: block;
+}
+
+.checkout-custom .ringkasan-biaya {
+    background: #fff8f5;
+    border: 1px solid #f1ddd5;
+    border-radius: 10px;
+    padding: 18px;
+    margin-top: 22px;
+}
+
+.checkout-custom .ringkasan-biaya p {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin: 10px 0;
+}
+
+.checkout-custom .ringkasan-biaya .total {
+    border-top: 1px solid #e8d3ca;
+    padding-top: 13px;
+    margin-top: 13px;
+    font-size: 17px;
+    font-weight: bold;
+    color: #bd654d;
+}
+
+.checkout-custom .pesan-zona {
+    color: #a9543e;
+    font-size: 13px;
+    margin-top: 8px;
 }
 </style>
 
@@ -132,21 +198,32 @@ function e($value) {
 
     <div class="ringkasan">
         <p><strong>Kode Custom:</strong> <?= e($custom['kode_custom']); ?></p>
-        <p><strong>Nama Pelanggan:</strong> <?= e($custom['nama_pelanggan']); ?></p>
-        <p><strong>Nomor WhatsApp:</strong> <?= e($custom['no_whatsapp']); ?></p>
+
+        <p><strong>Nama Pelanggan:</strong>
+            <?= e($custom['nama_pelanggan']); ?>
+        </p>
+
+        <p><strong>Nomor WhatsApp:</strong>
+            <?= e($custom['no_whatsapp']); ?>
+        </p>
+
         <p><strong>Harga Penawaran:</strong>
             <strong style="color:#bd654d;">
-                Rp <?= number_format((float)$custom['harga_penawaran'], 0, ',', '.'); ?>
+                Rp <?= number_format($harga_penawaran, 0, ',', '.'); ?>
             </strong>
         </p>
     </div>
 
     <form action="../proses/proses_checkout_custom.php" method="POST">
 
-        <input type="hidden" name="kode_custom"
-               value="<?= e($custom['kode_custom']); ?>">
+        <input
+            type="hidden"
+            name="kode_custom"
+            value="<?= e($custom['kode_custom']); ?>"
+        >
 
         <label for="tanggal_pengiriman">Tanggal Pengiriman</label>
+
         <input
             type="date"
             id="tanggal_pengiriman"
@@ -155,16 +232,91 @@ function e($value) {
             required
         >
 
-        <label for="alamat_pengiriman">Alamat Pengiriman</label>
-        <textarea
-            id="alamat_pengiriman"
-            name="alamat_pengiriman"
-            placeholder="Masukkan alamat lengkap tujuan pengiriman..."
-            maxlength="2000"
+        <label for="metode_pengiriman">Metode Pengiriman</label>
+
+        <select
+            id="metode_pengiriman"
+            name="metode_pengiriman"
             required
-        ></textarea>
+        >
+            <option value="">-- Pilih Metode Pengiriman --</option>
+
+            <option value="ambil_sendiri">
+                Ambil Sendiri (Tanpa Ongkir)
+            </option>
+
+            <option
+                value="diantar"
+                <?= empty($zona_ongkir) ? 'disabled' : ''; ?>
+            >
+                Diantar ke Alamat Tujuan
+            </option>
+        </select>
+
+        <?php if (empty($zona_ongkir)): ?>
+            <p class="pesan-zona">
+                Saat ini zona pengiriman belum tersedia.
+                Kamu masih bisa memilih metode ambil sendiri.
+            </p>
+        <?php endif; ?>
+
+        <div id="bagianAlamat" class="bagian-pengiriman">
+
+            <label for="alamat_pengiriman">Alamat Pengiriman</label>
+
+            <textarea
+                id="alamat_pengiriman"
+                name="alamat_pengiriman"
+                placeholder="Masukkan alamat lengkap tujuan pengiriman..."
+                maxlength="2000"
+            ></textarea>
+
+        </div>
+
+        <div id="bagianZona" class="bagian-pengiriman">
+
+            <label for="id_zona">Pilih Zona Pengiriman</label>
+
+            <select id="id_zona" name="id_zona">
+
+                <option value="">-- Pilih Zona Ongkir --</option>
+
+                <?php foreach ($zona_ongkir as $zona): ?>
+
+                    <?php
+                    $jarak_min = (float)$zona['jarak_min'];
+                    $jarak_max = (float)$zona['jarak_max'];
+
+                    if ($jarak_min == 0) {
+                        $label_jarak = '0–' . $jarak_max . ' km';
+                    } else {
+                        $label_jarak = '>' . $jarak_min . '–' . $jarak_max . ' km';
+                    }
+                    ?>
+
+                    <option
+                        value="<?= (int)$zona['id_zona']; ?>"
+                        data-ongkir="<?= (float)$zona['biaya_ongkir']; ?>"
+                    >
+                        <?= e($zona['nama_zona']); ?>
+                        (<?= e($label_jarak); ?>)
+                        - Rp <?= number_format((float)$zona['biaya_ongkir'], 0, ',', '.'); ?>
+                    </option>
+
+                <?php endforeach; ?>
+
+            </select>
+
+            <p class="catatan">
+                Pilih zona berdasarkan perkiraan jarak lokasi tujuan
+                dari toko. Admin akan memeriksa kembali alamat dan zona
+                yang kamu pilih sebelum pembayaran dapat dilakukan.
+            </p>
+
+        </div>
 
         <label for="catatan_kartu">Pesan pada Kartu (Opsional)</label>
+
         <textarea
             id="catatan_kartu"
             name="catatan_kartu"
@@ -172,14 +324,146 @@ function e($value) {
             maxlength="1000"
         ></textarea>
 
+        <div class="ringkasan-biaya">
+
+            <p>
+                <span>Harga Penawaran</span>
+                <strong>
+                    Rp <?= number_format($harga_penawaran, 0, ',', '.'); ?>
+                </strong>
+            </p>
+
+            <p>
+                <span>Ongkos Kirim</span>
+                <strong id="tampilanOngkir">Rp 0</strong>
+            </p>
+
+            <p class="total">
+                <span>Total Pembayaran</span>
+                <strong id="tampilanTotal">
+                    Rp <?= number_format($harga_penawaran, 0, ',', '.'); ?>
+                </strong>
+            </p>
+
+        </div>
+
         <p class="catatan">
-            Pastikan tanggal dan alamat pengiriman sudah benar sebelum melanjutkan.
+            Pastikan tanggal, metode pengiriman, dan alamat tujuan
+            sudah benar sebelum melanjutkan. Jika memilih pengiriman,
+            admin akan memeriksa kesesuaian alamat dan ongkir terlebih dahulu.
         </p>
 
-        <button type="submit">
+        <button type="submit" id="tombolLanjut">
             Lanjutkan Pesanan
         </button>
 
     </form>
 
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const metodePengiriman = document.getElementById('metode_pengiriman');
+    const bagianAlamat = document.getElementById('bagianAlamat');
+    const bagianZona = document.getElementById('bagianZona');
+
+    const alamatPengiriman = document.getElementById('alamat_pengiriman');
+    const idZona = document.getElementById('id_zona');
+
+    const tampilanOngkir = document.getElementById('tampilanOngkir');
+    const tampilanTotal = document.getElementById('tampilanTotal');
+
+    const tombolLanjut = document.getElementById('tombolLanjut');
+
+    const hargaPenawaran = <?= json_encode($harga_penawaran); ?>;
+
+    function formatRupiah(angka) {
+        return 'Rp ' + Number(angka).toLocaleString('id-ID', {
+            maximumFractionDigits: 0
+        });
+    }
+
+    function perbaruiPengiriman() {
+
+        const metode = metodePengiriman.value;
+
+        let ongkir = 0;
+
+        // Sembunyikan bagian pengiriman terlebih dahulu
+        bagianAlamat.classList.remove('aktif');
+        bagianZona.classList.remove('aktif');
+
+        alamatPengiriman.required = false;
+        alamatPengiriman.disabled = true;
+
+        idZona.required = false;
+        idZona.disabled = true;
+
+        if (metode === 'diantar') {
+
+            bagianAlamat.classList.add('aktif');
+            bagianZona.classList.add('aktif');
+
+            alamatPengiriman.disabled = false;
+            alamatPengiriman.required = true;
+
+            idZona.disabled = false;
+            idZona.required = true;
+
+            const pilihanZona = idZona.options[idZona.selectedIndex];
+
+            if (pilihanZona && pilihanZona.dataset.ongkir) {
+                ongkir = Number(pilihanZona.dataset.ongkir);
+            }
+
+        }
+
+        if (metode === 'ambil_sendiri') {
+            ongkir = 0;
+        }
+
+        const total = hargaPenawaran + ongkir;
+
+        tampilanOngkir.textContent = formatRupiah(ongkir);
+        tampilanTotal.textContent = formatRupiah(total);
+
+    }
+
+    metodePengiriman.addEventListener('change', perbaruiPengiriman);
+
+    idZona.addEventListener('change', perbaruiPengiriman);
+
+    perbaruiPengiriman();
+
+    document.querySelector('form').addEventListener('submit', function (event) {
+
+        if (metodePengiriman.value === '') {
+            event.preventDefault();
+            alert('Silakan pilih metode pengiriman terlebih dahulu.');
+            metodePengiriman.focus();
+            return;
+        }
+
+        if (metodePengiriman.value === 'diantar') {
+
+            if (alamatPengiriman.value.trim() === '') {
+                event.preventDefault();
+                alert('Silakan masukkan alamat pengiriman.');
+                alamatPengiriman.focus();
+                return;
+            }
+
+            if (idZona.value === '') {
+                event.preventDefault();
+                alert('Silakan pilih zona pengiriman terlebih dahulu.');
+                idZona.focus();
+                return;
+            }
+
+        }
+
+    });
+
+});
+</script>
