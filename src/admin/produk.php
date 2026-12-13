@@ -30,23 +30,26 @@ if (isset($_GET['hapus'])) {
     }
 }
 
+$kategori_tersembunyi = 'Custom Bouquet';
 $filter_kategori = isset($_GET['kategori']) ? trim($_GET['kategori']) : 'All';
+if ($filter_kategori === $kategori_tersembunyi) {
+    $filter_kategori = 'All';
+}
 
 $daftar_kategori_admin = [
     'All',
     'Fresh Flowers',
     'Money Bouquet',
     'Snack Bouquet',
-    'Artificial Flowers',
-    'Custom Bouquet'
+    'Artificial Flowers'
 ];
 
 $rekap_kategori = [];
-$q_rekap = mysqli_query($conn, "SELECT kategori, COUNT(*) AS jml FROM produk GROUP BY kategori ORDER BY kategori ASC");
+$q_rekap = mysqli_query($conn, "SELECT kategori, COUNT(*) AS jml FROM produk WHERE kategori != 'Custom Bouquet' GROUP BY kategori ORDER BY kategori ASC");
 if ($q_rekap) {
     while ($r_kat = mysqli_fetch_assoc($q_rekap)) {
         $nama_k = trim((string)($r_kat['kategori'] ?? ''));
-        if ($nama_k !== '') {
+        if ($nama_k !== '' && $nama_k !== $kategori_tersembunyi) {
             $rekap_kategori[$nama_k] = (int)$r_kat['jml'];
             if (!in_array($nama_k, $daftar_kategori_admin, true)) {
                 $daftar_kategori_admin[] = $nama_k;
@@ -56,13 +59,13 @@ if ($q_rekap) {
 }
 
 if ($filter_kategori !== '' && $filter_kategori !== 'All') {
-    $stmt_kat = mysqli_prepare($conn, "SELECT * FROM produk WHERE kategori = ? ORDER BY kategori ASC, id_produk DESC");
+    $stmt_kat = mysqli_prepare($conn, "SELECT * FROM produk WHERE kategori = ? AND kategori != 'Custom Bouquet' ORDER BY kategori ASC, id_produk DESC");
     mysqli_stmt_bind_param($stmt_kat, "s", $filter_kategori);
     mysqli_stmt_execute($stmt_kat);
     $q_produk = mysqli_stmt_get_result($stmt_kat);
 } else {
     $filter_kategori = 'All';
-    $q_produk = mysqli_query($conn, "SELECT * FROM produk ORDER BY kategori ASC, id_produk DESC");
+    $q_produk = mysqli_query($conn, "SELECT * FROM produk WHERE kategori != 'Custom Bouquet' ORDER BY kategori ASC, id_produk DESC");
 }
 
 $nama_file_aktif = htmlspecialchars(basename($_SERVER['PHP_SELF']));
@@ -73,8 +76,134 @@ $nama_file_aktif = htmlspecialchars(basename($_SERVER['PHP_SELF']));
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kelola Produk - Admin BloomCraft</title>
-    <link rel="stylesheet" href="../assets/css/admin.css?v=99">
+    <link rel="stylesheet" href="../assets/css/admin.css?v=100">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+
+    <style>
+        body.admin-body {
+            font-family: 'Plus Jakarta Sans', sans-serif !important;
+            background-color: #FCE9E9 !important;
+            background-image:
+                radial-gradient(circle at 82% 85%, rgba(199, 77, 77, 0.24) 0%, transparent 45%),
+                radial-gradient(circle at 18% 15%, rgba(139, 30, 30, 0.14) 0%, transparent 50%),
+                linear-gradient(135deg, #FCE9E9 0%, #FDEFEF 55%, #F8D7D7 100%) !important;
+            color: #511010 !important;
+        }
+
+        .admin-navbar {
+            background: rgba(252, 233, 233, 0.92) !important;
+            border-bottom-color: rgba(139, 30, 30, 0.24) !important;
+        }
+
+        .admin-sidebar {
+            background:
+                radial-gradient(circle at 0% 20%, rgba(199, 77, 77, 0.22) 0%, transparent 56%),
+                radial-gradient(circle at 12% 78%, rgba(139, 30, 30, 0.16) 0%, transparent 62%),
+                linear-gradient(180deg, rgba(252, 233, 233, 0.97) 0%, rgba(255, 255, 255, 0.94) 100%) !important;
+            border-right-color: rgba(139, 30, 30, 0.24) !important;
+        }
+
+        .sidebar-menu li a {
+            color: #8B1E1E !important;
+        }
+
+        .sidebar-menu li a i {
+            color: #C74D4D !important;
+            background: rgba(252, 233, 233, 0.90) !important;
+        }
+
+        .sidebar-menu li a:hover {
+            background: rgba(252, 233, 233, 0.92) !important;
+            border-color: rgba(139, 30, 30, 0.24) !important;
+            color: #511010 !important;
+        }
+
+        .sidebar-menu li a.active {
+            background: linear-gradient(135deg, #8B1E1E 0%, #511010 100%) !important;
+            color: #FCE9E9 !important;
+            box-shadow: 0 10px 22px -5px rgba(81, 16, 16, 0.35) !important;
+        }
+
+        .sidebar-menu li a.active i {
+            color: #511010 !important;
+            background: #FCE9E9 !important;
+        }
+
+        .admin-page-header,
+        .admin-card {
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.95) 0%, rgba(252, 233, 233, 0.90) 100%) !important;
+            border-color: rgba(199, 77, 77, 0.28) !important;
+            color: #511010 !important;
+        }
+
+        .admin-page-header::before {
+            background: linear-gradient(90deg, #C74D4D, #8B1E1E, #511010) !important;
+        }
+
+        .admin-page-header h1,
+        .admin-card h2 {
+            color: #511010 !important;
+        }
+
+        .admin-page-header p {
+            color: #8B1E1E !important;
+        }
+
+        .btn-primary-admin {
+            background: linear-gradient(135deg, #C74D4D, #8B1E1E) !important;
+            color: #FCE9E9 !important;
+            box-shadow: 0 8px 20px -4px rgba(139, 30, 30, 0.35) !important;
+        }
+
+        .btn-primary-admin:hover {
+            background: linear-gradient(135deg, #8B1E1E, #511010) !important;
+            color: #FCE9E9 !important;
+        }
+
+        .btn-sm-admin {
+            background: rgba(252, 233, 233, 0.92) !important;
+            border-color: rgba(139, 30, 30, 0.25) !important;
+            color: #511010 !important;
+        }
+
+        .btn-sm-admin:hover {
+            background: #C74D4D !important;
+            border-color: #C74D4D !important;
+            color: #FCE9E9 !important;
+        }
+
+        .btn-sm-danger {
+            background: rgba(139, 30, 30, 0.14) !important;
+            border-color: rgba(139, 30, 30, 0.35) !important;
+            color: #8B1E1E !important;
+        }
+
+        .btn-sm-danger:hover {
+            background: #8B1E1E !important;
+            border-color: #8B1E1E !important;
+            color: #FCE9E9 !important;
+        }
+
+        .admin-table thead th {
+            background: rgba(252, 233, 233, 0.94) !important;
+            color: #511010 !important;
+            border-bottom-color: rgba(139, 30, 30, 0.24) !important;
+        }
+
+        .admin-table tbody td {
+            color: #8B1E1E !important;
+            border-bottom-color: rgba(139, 30, 30, 0.14) !important;
+        }
+
+        .admin-table tbody tr:hover {
+            background: rgba(252, 233, 233, 0.85) !important;
+        }
+
+        .thumb-sm {
+            border-color: rgba(139, 30, 30, 0.25) !important;
+        }
+    </style>
 </head>
 <body class="admin-body">
     <?php include __DIR__ . '/components/navbar_admin.php'; ?>
