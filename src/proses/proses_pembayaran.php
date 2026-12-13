@@ -1,4 +1,4 @@
-
+```php
 <?php
 require_once __DIR__ . '/../config/koneksi.php';
 
@@ -102,10 +102,18 @@ mysqli_begin_transaction($conn);
 
 try {
 
-    // Memeriksa pesanan dan mengunci data selama transaksi
+    // Memeriksa pesanan dan mengunci data selama transaksi.
+    // Data Zona Ongkir ikut diambil untuk memastikan pembayaran
+    // hanya dapat dilakukan setelah persyaratan pengiriman terpenuhi.
+
     $stmt = mysqli_prepare(
         $conn,
-        "SELECT id_pesanan, status_pesanan
+        "SELECT
+            id_pesanan,
+            status_pesanan,
+            metode_pengiriman,
+            status_validasi_ongkir,
+            status_persetujuan_ongkir
          FROM pesanan
          WHERE kode_pesanan = ?
          LIMIT 1
@@ -124,7 +132,7 @@ try {
         throw new Exception("Kode pesanan tidak ditemukan.");
     }
 
-    $id_pesanan = (int)$pesanan['id_pesanan'];
+    $id_pesanan = (int) $pesanan['id_pesanan'];
     $status_pesanan = strtolower(trim($pesanan['status_pesanan']));
 
     // Memastikan pesanan masih menunggu pembayaran
@@ -134,10 +142,85 @@ try {
         );
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Validasi Zona Ongkir Sebelum Pembayaran
+    |--------------------------------------------------------------------------
+    |
+    | Ambil sendiri:
+    | Tidak memerlukan validasi alamat maupun persetujuan ongkir.
+    |
+    | Diantar:
+    | Harus sudah divalidasi admin dan biaya ongkir harus sudah
+    | disetujui pelanggan jika sebelumnya terjadi perubahan biaya.
+    |
+    */
+
+    $metode_pengiriman = trim(
+        $pesanan['metode_pengiriman'] ?? ''
+    );
+
+    $status_validasi_ongkir = trim(
+        $pesanan['status_validasi_ongkir'] ?? ''
+    );
+
+    $status_persetujuan_ongkir = trim(
+        $pesanan['status_persetujuan_ongkir'] ?? ''
+    );
+
+    if ($metode_pengiriman === 'ambil_sendiri') {
+
+        // Pengambilan sendiri tidak membutuhkan validasi ongkir.
+        $boleh_bayar = true;
+
+    } elseif ($metode_pengiriman === 'diantar') {
+
+        $boleh_bayar = (
+            $status_validasi_ongkir === 'disetujui' &&
+            in_array(
+                $status_persetujuan_ongkir,
+                ['tidak diperlukan', 'disetujui'],
+                true
+            )
+        );
+
+    } else {
+
+        $boleh_bayar = false;
+    }
+
+    if (!$boleh_bayar) {
+
+        if ($metode_pengiriman === 'diantar') {
+
+            if ($status_validasi_ongkir !== 'disetujui') {
+
+                throw new Exception(
+                    "Pembayaran belum dapat dilakukan karena alamat dan zona pengiriman masih menunggu validasi admin."
+                );
+
+            } else {
+
+                throw new Exception(
+                    "Pembayaran belum dapat dilakukan karena biaya pengiriman masih menunggu persetujuan pelanggan."
+                );
+            }
+
+        } else {
+
+            throw new Exception(
+                "Metode pengiriman belum ditentukan atau tidak valid. Silakan hubungi admin."
+            );
+        }
+    }
+
     // Memeriksa apakah pembayaran sudah pernah dicatat
     $stmt = mysqli_prepare(
         $conn,
-        "SELECT id_pembayaran, status_pembayaran, bukti_pembayaran
+        "SELECT
+            id_pembayaran,
+            status_pembayaran,
+            bukti_pembayaran
          FROM pembayaran
          WHERE id_pesanan = ?
          LIMIT 1
@@ -178,7 +261,7 @@ try {
     if ($pembayaran_lama) {
 
         // Memperbarui data pembayaran yang sebelumnya ditolak
-        $id_pembayaran = (int)$pembayaran_lama['id_pembayaran'];
+        $id_pembayaran = (int) $pembayaran_lama['id_pembayaran'];
 
         $stmt = mysqli_prepare(
             $conn,
@@ -255,6 +338,7 @@ try {
 
     // Menghapus bukti lama setelah transaksi berhasil
     if ($bukti_lama) {
+
         $path_bukti_lama = $dir_bukti . basename($bukti_lama);
 
         if (is_file($path_bukti_lama)) {
