@@ -1,4 +1,3 @@
-
 <?php
 $nama_admin = $_SESSION['admin_nama'] ?? 'Administrator';
 ?>
@@ -10,6 +9,7 @@ $nama_admin = $_SESSION['admin_nama'] ?? 'Administrator';
             class="admin-toggle-btn"
             id="adminSidebarToggle"
             aria-label="Toggle Menu"
+            aria-expanded="true"
         >
             <i class="fa-solid fa-bars"></i>
         </button>
@@ -23,7 +23,7 @@ $nama_admin = $_SESSION['admin_nama'] ?? 'Administrator';
     <div class="admin-nav-right">
         <a href="../index.php" target="_blank" class="admin-view-site">
             <i class="fa-solid fa-arrow-up-right-from-square"></i>
-            Lihat Website
+            <span>Lihat Website</span>
         </a>
 
         <div class="admin-profile">
@@ -37,7 +37,72 @@ $nama_admin = $_SESSION['admin_nama'] ?? 'Administrator';
             onclick="return confirm('Yakin ingin keluar dari panel admin?')"
         >
             <i class="fa-solid fa-right-from-bracket"></i>
-            Keluar
+            <span>Keluar</span>
         </a>
     </div>
 </header>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const toggleBtn = document.getElementById('adminSidebarToggle');
+    const sidebar = document.getElementById('adminSidebar');
+    const backdrop = document.getElementById('adminSidebarBackdrop') || document.querySelector('.sidebar-backdrop');
+
+    if (!toggleBtn || !sidebar) return;
+
+    function isMobileView() {
+        return window.innerWidth <= 768;
+    }
+
+    function openMobileSidebar() {
+        sidebar.classList.add('open', 'active', 'show');
+        if (backdrop) backdrop.classList.add('active');
+        toggleBtn.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeMobileSidebar() {
+        sidebar.classList.remove('open', 'active', 'show');
+        if (backdrop) backdrop.classList.remove('active');
+        toggleBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    toggleBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (isMobileView()) {
+            const isOpen = sidebar.classList.contains('open') || sidebar.classList.contains('active');
+            if (isOpen) {
+                closeMobileSidebar();
+            } else {
+                openMobileSidebar();
+            }
+        } else {
+            const isCollapsed = document.body.classList.toggle('sidebar-collapsed');
+            toggleBtn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+        }
+    });
+
+    if (backdrop) {
+        backdrop.addEventListener('click', closeMobileSidebar);
+    }
+
+    sidebar.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+            if (isMobileView()) closeMobileSidebar();
+        });
+    });
+
+    document.addEventListener('click', function (e) {
+        if (!isMobileView()) return;
+        const isOpen = sidebar.classList.contains('open') || sidebar.classList.contains('active');
+        if (isOpen && !sidebar.contains(e.target) && !toggleBtn.contains(e.target)) {
+            closeMobileSidebar();
+        }
+    });
+
+    window.addEventListener('resize', function () {
+        if (!isMobileView()) {
+            closeMobileSidebar();
+        }
+    });
+});
+</script>
