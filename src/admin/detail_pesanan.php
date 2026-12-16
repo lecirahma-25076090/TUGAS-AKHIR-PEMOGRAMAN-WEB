@@ -306,7 +306,7 @@ $pembayaran = mysqli_fetch_assoc($q_pembayaran);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Detail Pesanan <?= htmlspecialchars($pesanan['kode_pesanan']) ?> - Admin</title>
 
-    <link rel="stylesheet" href="../assets/css/admin.css?v=100">
+    <link rel="stylesheet" href="../assets/css/admin.css?v=19">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>

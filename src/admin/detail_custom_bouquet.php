@@ -99,7 +99,7 @@ $status_bisa_ditawarkan = (
 
     <title>Detail Custom Bouquet | BloomCraft Admin</title>
 
-    <link rel="stylesheet" href="../assets/css/admin.css?v=12">
+    <link rel="stylesheet" href="../assets/css/admin.css?v=19">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <style>

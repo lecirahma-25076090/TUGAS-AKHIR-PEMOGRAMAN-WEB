@@ -54,10 +54,55 @@ $q_terbaru = mysqli_query($conn, "
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Admin - BloomCraft</title>
 
-    <link rel="stylesheet" href="../assets/css/admin.css?v=11">
+    <link rel="stylesheet" href="../assets/css/admin.css?v=19">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .tren-header-controls {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tren-period-switcher {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px;
+            border-radius: 999px;
+            background: rgba(252, 233, 233, 0.96);
+            border: 1px solid rgba(139, 30, 30, 0.24);
+            position: relative;
+            z-index: 6;
+        }
+
+        .tren-period-btn {
+            border: none;
+            background: transparent;
+            color: #511010;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .tren-period-btn:hover {
+            background: rgba(255, 255, 255, 0.9);
+            color: #8B1E1E;
+        }
+
+        .tren-period-btn.is-active {
+            background: linear-gradient(135deg, #C74D4D 0%, #8B1E1E 100%);
+            color: #FCE9E9;
+            box-shadow: 0 4px 12px -3px rgba(139, 30, 30, 0.35);
+        }
+    </style>
 </head>
 
 <body class="admin-body">
@@ -183,9 +228,16 @@ $q_terbaru = mysqli_query($conn, "
                         <i class="fa-solid fa-chart-column"></i>
                         <span>Tren Penjualan & Target</span>
                     </div>
-                    <div class="chart-legend-inline">
-                        <span><i class="legend-dot" style="background:#8B1E1E;"></i>Omzet Harian</span>
-                        <span><i class="legend-dot" style="background:#C74D4D;"></i>Target Buket</span>
+                    <div class="tren-header-controls">
+                        <div class="tren-period-switcher" role="group" aria-label="Filter periode tren penjualan">
+                            <button type="button" class="tren-period-btn is-active" data-period="mingguan" aria-pressed="true">Perminggu</button>
+                            <button type="button" class="tren-period-btn" data-period="bulanan" aria-pressed="false">Perbulan</button>
+                            <button type="button" class="tren-period-btn" data-period="tahunan" aria-pressed="false">Pertahun</button>
+                        </div>
+                        <div class="chart-legend-inline">
+                            <span><i class="legend-dot" style="background:#8B1E1E;"></i><span id="trenLegendPrimary">Omzet Mingguan</span></span>
+                            <span><i class="legend-dot" style="background:#C74D4D;"></i><span id="trenLegendTarget">Target Mingguan</span></span>
+                        </div>
                     </div>
                 </div>
                 <div class="chart-canvas-wrap">
@@ -431,26 +483,6 @@ $q_terbaru = mysqli_query($conn, "
             });
         });
 
-        const toggle = document.getElementById('adminSidebarToggle');
-        const sidebar = document.getElementById('adminSidebar');
-        const backdrop = document.getElementById('adminSidebarBackdrop');
-
-        function setSidebarOpen(isOpen) {
-            if (!sidebar) return;
-            sidebar.classList.toggle('open', isOpen);
-            if (backdrop) backdrop.classList.toggle('active', isOpen);
-        }
-
-        if (toggle && sidebar) {
-            toggle.addEventListener('click', (e) => {
-                e.stopPropagation();
-                setSidebarOpen(!sidebar.classList.contains('open'));
-            });
-        }
-        if (backdrop) {
-            backdrop.addEventListener('click', () => setSidebarOpen(false));
-        }
-
         const skelItems = document.querySelectorAll('.kpi-value, #recentOrdersTable tbody td');
         skelItems.forEach(el => el.classList.add('is-skeleton'));
         setTimeout(() => {
@@ -495,23 +527,48 @@ $q_terbaru = mysqli_query($conn, "
             ring.style.strokeDashoffset = circumference - (pct / 100) * circumference;
         }
 
+        const trenPeriodData = {
+            mingguan: {
+                legendPrimary: 'Omzet Mingguan',
+                legendTarget: 'Target Mingguan',
+                labels: ['Mgg 1', 'Mgg 2', 'Mgg 3', 'Mgg 4'],
+                sales: [1450, 1820, 1640, <?= max(255, (int)round($total_pendapatan / 1000)) ?>],
+                targets: [1500, 1750, 1750, 2000]
+            },
+            bulanan: {
+                legendPrimary: 'Omzet Bulanan',
+                legendTarget: 'Target Bulanan',
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+                sales: [3200, 3500, 3900, 4100, 4600, 4400, 4200, 5100, 4850, 6300, 5900, <?= max(255, (int)round($total_pendapatan / 1000)) ?>],
+                targets: [3500, 3500, 4000, 4000, 4500, 4500, 4500, 5000, 5000, 6000, 6000, 7000]
+            },
+            tahunan: {
+                legendPrimary: 'Omzet Tahunan',
+                legendTarget: 'Target Tahunan',
+                labels: ['2022', '2023', '2024', '2025', '2026'],
+                sales: [28500, 39200, 48600, 56400, <?= max(255, (int)round($total_pendapatan / 1000)) ?>],
+                targets: [30000, 40000, 48000, 55000, 62000]
+            }
+        };
+
         const barCtx = document.getElementById('bloomBarChart');
+        let bloomBarChartInstance = null;
         if (barCtx) {
-            new Chart(barCtx, {
+            bloomBarChartInstance = new Chart(barCtx, {
                 type: 'bar',
                 data: {
-                    labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
+                    labels: trenPeriodData.mingguan.labels.slice(),
                     datasets: [
                         {
-                            label: 'Omzet Harian',
-                            data: [150, 250, 120, 320, 180, 450, <?= round($total_pendapatan / 1000) ?>],
+                            label: trenPeriodData.mingguan.legendPrimary,
+                            data: trenPeriodData.mingguan.sales.slice(),
                             backgroundColor: '#8B1E1E',
                             borderRadius: 7,
                             barPercentage: 0.65
                         },
                         {
-                            label: 'Target Buket',
-                            data: [120, 210, 150, 280, 220, 390, 950],
+                            label: trenPeriodData.mingguan.legendTarget,
+                            data: trenPeriodData.mingguan.targets.slice(),
                             backgroundColor: '#C74D4D',
                             borderRadius: 7,
                             barPercentage: 0.65
@@ -536,6 +593,39 @@ $q_terbaru = mysqli_query($conn, "
                 }
             });
         }
+
+        const legendPrimaryEl = document.getElementById('trenLegendPrimary');
+        const legendTargetEl = document.getElementById('trenLegendTarget');
+        document.querySelectorAll('.tren-period-btn').forEach(btn => {
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+
+                const periodKey = this.dataset.period;
+                const cfg = trenPeriodData[periodKey];
+                if (!cfg) return;
+
+                document.querySelectorAll('.tren-period-btn').forEach(b => {
+                    const active = b === this;
+                    b.classList.toggle('is-active', active);
+                    b.setAttribute('aria-pressed', String(active));
+                });
+
+                if (legendPrimaryEl) legendPrimaryEl.textContent = cfg.legendPrimary;
+                if (legendTargetEl) legendTargetEl.textContent = cfg.legendTarget;
+
+                const chartObj = bloomBarChartInstance || (window.Chart && Chart.getChart && Chart.getChart('bloomBarChart'));
+                if (chartObj) {
+                    chartObj.data.labels = cfg.labels.slice();
+                    chartObj.data.datasets[0].label = cfg.legendPrimary;
+                    chartObj.data.datasets[0].data = cfg.sales.slice();
+                    chartObj.data.datasets[1].label = cfg.legendTarget;
+                    chartObj.data.datasets[1].data = cfg.targets.slice();
+                    chartObj.update();
+                }
+            }, true);
+        });
 
         const doughnutCtx = document.getElementById('bloomDoughnutChart');
         if (doughnutCtx) {
