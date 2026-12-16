@@ -5,20 +5,12 @@ require_once __DIR__ . '/../config/koneksi.php';
 $nomor_admin = '6281234567890';
 $pesan_wa = 'Halo Admin BloomCraft, saya ingin bertanya mengenai pemesanan buket.';
 $link_wa = 'https://wa.me/' . $nomor_admin . '?text=' . urlencode($pesan_wa);
+
+// Memanggil navigasi utama dan radial menu BloomCraft
+include __DIR__ . '/../components/novbar.php';
 ?>
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#FCE9E9">
-    <title>Tentang Kami | BloomCraft</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
-
-    <style>
+<style>
     /* =====================================================
        BLOOMCRAFT - TENTANG KAMI
        Palet asli dipertahankan: pink, crimson rose, marun
@@ -127,83 +119,7 @@ $link_wa = 'https://wa.me/' . $nomor_admin . '?text=' . urlencode($pesan_wa);
         background: rgba(139,30,30,.10);
     }
 
-    /* NAVBAR */
-    .about-navbar {
-        position: sticky;
-        top: 12px;
-        z-index: 100;
-        width: 92%;
-        max-width: 1250px;
-        min-height: 68px;
-        margin: 14px auto 0;
-        padding: 12px 24px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 20px;
-        background: rgba(255,253,252,.92);
-        backdrop-filter: blur(18px);
-        -webkit-backdrop-filter: blur(18px);
-        border: 1px solid rgba(139,30,30,.13);
-        border-radius: 18px;
-        box-shadow: 0 8px 30px rgba(81,16,16,.08);
-        animation: navbarEnter .8s var(--ease) both;
-    }
-
-    .about-logo {
-        text-decoration: none;
-        font-family: 'Playfair Display', serif;
-        font-style: italic;
-        font-weight: 700;
-        font-size: 25px;
-        color: var(--rose-dark);
-        white-space: nowrap;
-    }
-
-    .about-logo span { color: var(--rose-primary); }
-
-    .about-nav-links {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 5px;
-    }
-
-    .about-nav-links a {
-        padding: 10px 13px;
-        text-decoration: none;
-        font-size: 13px;
-        font-weight: 700;
-        color: var(--rose-body);
-        border-radius: 30px;
-        transition: .3s var(--ease);
-    }
-
-    .about-nav-links a:hover,
-    .about-nav-links a.active {
-        color: var(--rose-deep);
-        background: #FCE9E9;
-    }
-
-    .about-cart {
-        padding: 12px 19px;
-        background: var(--rose-gradient);
-        color: white;
-        border-radius: 30px;
-        text-decoration: none;
-        font-size: 13px;
-        font-weight: 800;
-        box-shadow: 0 6px 15px rgba(139,30,30,.20);
-        transition: .3s var(--ease);
-        white-space: nowrap;
-    }
-
-    .about-cart:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 10px 22px rgba(139,30,30,.30);
-    }
-
+  
     /* MASKING TEXT */
     .mask-text {
         display: block;
@@ -791,32 +707,6 @@ $link_wa = 'https://wa.me/' . $nomor_admin . '?text=' . urlencode($pesan_wa);
     @media (max-width: 650px) {
         html { scroll-padding-top: 145px; }
 
-        .about-navbar {
-            width: 94%;
-            padding: 12px 14px;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .about-logo { font-size: 22px; }
-
-        .about-nav-links {
-            order: 3;
-            width: 100%;
-            justify-content: flex-start;
-            overflow-x: auto;
-            flex-wrap: nowrap;
-            padding-bottom: 3px;
-        }
-
-        .about-nav-links a {
-            white-space: nowrap;
-            font-size: 12px;
-            padding: 9px 11px;
-        }
-
-        .about-cart { font-size: 12px; padding: 10px 14px; }
-
         .about-hero {
             width: 90%;
             margin: 35px auto 65px;
@@ -887,28 +777,12 @@ $link_wa = 'https://wa.me/' . $nomor_admin . '?text=' . urlencode($pesan_wa);
             transform: none;
         }
     }
-    </style>
-</head>
+   </style>
 
-<body>
 <div class="scroll-progress" id="scrollProgress"></div>
 <div class="page-transition" id="pageTransition" aria-hidden="true"></div>
 
 <div class="about-page">
-
-    <!-- NAVBAR -->
-    <header class="about-navbar">
-        <a href="../index.php" class="about-logo page-link">BloomCraft<span>.</span></a>
-
-        <nav class="about-nav-links" aria-label="Navigasi utama">
-            <a href="../index.php" class="page-link">Beranda</a>
-            <a href="katalog.php" class="page-link">Katalog</a>
-            <a href="cara_pemesanan.php" class="page-link">Cara Pemesanan</a>
-            <a href="tentang_kami.php" class="active" aria-current="page">Tentang Kami</a>
-        </nav>
-
-        <a href="keranjang.php" class="about-cart page-link">Keranjang ↗</a>
-    </header>
 
     <!-- HERO -->
     <section class="about-hero" id="top" data-scroll-section>
@@ -1307,5 +1181,7 @@ $link_wa = 'https://wa.me/' . $nomor_admin . '?text=' . urlencode($pesan_wa);
 
 })();
 </script>
+
+</main>
 </body>
 </html>

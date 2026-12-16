@@ -1,32 +1,19 @@
+
 <?php
 require_once __DIR__ . '/../config/koneksi.php';
 
-$total_item_keranjang = 0;
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
-    foreach ($_SESSION['keranjang'] as $item) {
-        if (is_array($item)) {
-            $total_item_keranjang += (int) ($item['jumlah'] ?? 1);
-        } else {
-            $total_item_keranjang += (int) $item;
-        }
-    }
-}
+// Memanggil navbar customer BloomCraft.
+// File ini sudah menyediakan struktur HTML, head, body, dan main.
+include __DIR__ . '/../components/novbar.php';
 ?>
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cara Pemesanan | Bloomify</title>
-    <link rel="stylesheet" href="../assets/css/style.css?v=302">
-    <style>
+
+<style>
     /* =====================================================
        BLOOMIFY CARA PEMESANAN — BLUSH & CRIMSON PALETTE
-       (Selaras dengan Admin • Tanpa mengubah struktur & logika)
+       Desain asli dipertahankan.
     ===================================================== */
+
+    @import url("../assets/css/style.css?v=302");
 
     .bl-order-guide {
         --lav-bg: #FCE9E9;
@@ -107,93 +94,6 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
         bottom: 66px;
         right: 7%;
         animation-delay: -1.5s;
-    }
-
-    /* Navbar */
-    .bl-order-guide .navbar {
-        position: sticky;
-        top: 0;
-        z-index: 20;
-        max-width: 1180px;
-        width: 92%;
-        margin: 18px auto 0;
-        padding: 12px 22px;
-        border-radius: 16px;
-        background: rgba(252, 233, 233, 0.95);
-        backdrop-filter: blur(12px);
-        border: 1.5px solid var(--lav-border-soft);
-        box-shadow: 0 12px 28px rgba(81, 16, 16, 0.12);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        animation: blFromTop 0.58s var(--tulip-ease) both;
-    }
-
-    .bl-order-guide .logo {
-        font-family: Georgia, serif;
-        font-style: italic;
-        font-size: 23px;
-        font-weight: 700;
-        color: var(--lav-ink);
-        letter-spacing: -0.3px;
-    }
-
-    .bl-order-guide .logo span {
-        color: var(--lav-primary);
-    }
-
-    .bl-order-guide .navbar nav {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 6px;
-    }
-
-    .bl-order-guide .navbar nav a {
-        padding: 8px 13px;
-        border-radius: 999px;
-        text-decoration: none;
-        font-size: 12.5px;
-        font-weight: 600;
-        color: var(--lav-body);
-        transition: transform 0.24s var(--tulip-spring), background-color 0.2s ease, color 0.2s ease;
-    }
-
-    .bl-order-guide .navbar nav a:hover {
-        background: rgba(248, 215, 215, 0.95);
-        color: var(--lav-ink);
-        transform: translate3d(0, -2px, 0);
-    }
-
-    .bl-order-guide .navbar nav a.active {
-        background: var(--lav-soft-card);
-        color: var(--lav-primary);
-        border: 1px solid var(--lav-border);
-        font-weight: 700;
-    }
-
-    .bl-order-guide .btn-cart {
-        position: relative;
-        overflow: hidden;
-        padding: 9px 16px;
-        border-radius: 999px;
-        text-decoration: none;
-        font-size: 12.5px;
-        font-weight: 700;
-        color: #ffffff;
-        background: var(--lav-btn);
-        box-shadow: 0 8px 20px -4px rgba(139, 30, 30, 0.35);
-        transition: transform 0.28s var(--tulip-spring), box-shadow 0.25s ease;
-    }
-
-    .bl-order-guide .btn-cart:hover {
-        transform: translate3d(0, -2px, 0) scale(1.02);
-        box-shadow: 0 12px 24px -4px rgba(81, 16, 16, 0.45);
-    }
-
-    .bl-order-guide .btn-cart:active {
-        transform: translate3d(0, 1px, 0) scale(0.95);
     }
 
     /* Section Cara Pemesanan */
@@ -323,8 +223,14 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
         animation: blShimmer 1.35s ease-in-out infinite;
     }
 
-    .bl-shimmer.t { width: 46%; height: 20px; }
-    .bl-shimmer.b { width: 86%; }
+    .bl-shimmer.t {
+        width: 46%;
+        height: 20px;
+    }
+
+    .bl-shimmer.b {
+        width: 86%;
+    }
 
     /* Grid Langkah Multi-Side Motion 1 - 4 */
     .bl-order-guide .steps {
@@ -366,7 +272,7 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
         animation: blFromRight 0.68s var(--tulip-ease) 0.28s both;
     }
 
-    /* Kilau pantulan diagonal (glossy sheen) */
+    /* Kilau pantulan diagonal */
     .bl-order-guide .step::before {
         content: "";
         position: absolute;
@@ -612,15 +518,11 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
             padding: 18px 20px;
             gap: 14px;
         }
-
-        .bl-order-guide .navbar {
-            flex-direction: column;
-            align-items: flex-start;
-        }
     }
-    </style>
-</head>
-<body class="bl-order-guide">
+</style>
+
+<!-- Pembungkus konten khusus halaman Cara Pemesanan -->
+<div class="bl-order-guide">
 
     <!-- ORNAMEN BUNGA HALUS DI BACKGROUND -->
     <div class="bl-floral-bg" aria-hidden="true">
@@ -631,12 +533,14 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
             <ellipse cx="90" cy="60" rx="24" ry="16" fill="currentColor"/>
             <circle cx="60" cy="60" r="11" fill="#511010"/>
         </svg>
+
         <svg class="bl-flower-svg f2" viewBox="0 0 120 120" fill="none">
             <path d="M60 18C72 34 76 54 60 72C44 54 48 34 60 18Z" fill="currentColor"/>
             <path d="M36 32C52 40 62 56 56 76C38 70 30 50 36 32Z" fill="currentColor"/>
             <path d="M84 32C68 40 58 56 64 76C82 70 90 50 84 32Z" fill="currentColor"/>
             <path d="M60 72V106" stroke="#511010" stroke-width="3.5" stroke-linecap="round"/>
         </svg>
+
         <svg class="bl-flower-svg f3" viewBox="0 0 120 120" fill="none">
             <circle cx="60" cy="34" r="16" fill="currentColor"/>
             <circle cx="85" cy="52" r="16" fill="currentColor"/>
@@ -645,6 +549,7 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
             <circle cx="35" cy="52" r="16" fill="currentColor"/>
             <circle cx="60" cy="60" r="10" fill="#511010"/>
         </svg>
+
         <svg class="bl-flower-svg f4" viewBox="0 0 120 120" fill="none">
             <path d="M60 20C71 36 74 55 60 72C46 55 49 36 60 20Z" fill="currentColor"/>
             <path d="M38 35C53 42 61 57 56 75C39 69 32 51 38 35Z" fill="currentColor"/>
@@ -653,27 +558,13 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
         </svg>
     </div>
 
-    <header class="navbar">
-        <div class="logo">Bloomify<span>.</span></div>
-
-        <nav>
-            <a href="../index.php" class="js-nav-tip" data-msg="Membuka Beranda...">Beranda</a>
-            <a href="katalog.php" class="js-nav-tip" data-msg="Membuka Katalog...">Katalog</a>
-            <a href="cara_pemesanan.php" class="active">Cara Pemesanan</a>
-            <a href="tentang_kami.php" class="js-nav-tip" data-msg="Membuka Tentang Kami...">Tentang Kami</a>
-        </nav>
-
-        <a href="keranjang.php" class="btn-cart js-nav-tip" data-msg="Membuka Keranjang...">
-            Keranjang<?= $total_item_keranjang > 0 ? ' (' . $total_item_keranjang . ')' : '' ?>
-        </a>
-    </header>
-
     <section class="cara-pemesanan" id="cara-pemesanan">
         <div class="bl-guide-hero">
             <div class="bl-guide-toprow">
                 <p class="subtitle">HOW TO ORDER</p>
                 <span class="bl-guide-flourish">✿ ❀</span>
             </div>
+
             <h2>Cara Pemesanan</h2>
             <p>Ikuti langkah mudah berikut untuk memesan buket favoritmu di Bloomify.</p>
         </div>
@@ -687,6 +578,7 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
                     <div class="bl-shimmer b"></div>
                 </div>
             </div>
+
             <div class="bl-skel-rect">
                 <div class="bl-skel-badge"></div>
                 <div class="bl-skel-lines">
@@ -694,6 +586,7 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
                     <div class="bl-shimmer b"></div>
                 </div>
             </div>
+
             <div class="bl-skel-rect">
                 <div class="bl-skel-badge"></div>
                 <div class="bl-skel-lines">
@@ -701,6 +594,7 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
                     <div class="bl-shimmer b"></div>
                 </div>
             </div>
+
             <div class="bl-skel-rect">
                 <div class="bl-skel-badge"></div>
                 <div class="bl-skel-lines">
@@ -712,6 +606,7 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
 
         <div class="bl-steps-main is-loading" id="blStepsMain">
             <div class="steps">
+
                 <div class="step" data-step="Pilih Buket">
                     <span class="bl-rect-num">1</span>
                     <div class="bl-rect-body">
@@ -755,6 +650,7 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
                         <p>Lakukan pembayaran sesuai petunjuk dan tunggu pesanan diproses.</p>
                     </div>
                 </div>
+
             </div>
         </div>
     </section>
@@ -765,45 +661,57 @@ if (!empty($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
 
     <div class="bl-toast" id="blToast" role="status" aria-live="polite"></div>
 
-    <script>
-    (function () {
-        const skel = document.getElementById('blStepsSkel');
-        const main = document.getElementById('blStepsMain');
-        const toast = document.getElementById('blToast');
-        const stepCards = Array.from(document.querySelectorAll('.step'));
+</div>
 
-        function showToast(msg) {
-            if (!toast) return;
-            toast.textContent = msg + ' ♡';
-            toast.classList.add('show');
-            clearTimeout(showToast._t);
-            showToast._t = setTimeout(() => toast.classList.remove('show'), 2000);
-        }
+<script>
+(function () {
+    const skel = document.getElementById('blStepsSkel');
+    const main = document.getElementById('blStepsMain');
+    const toast = document.getElementById('blToast');
+    const stepCards = Array.from(document.querySelectorAll('.step'));
 
-        requestAnimationFrame(() => {
-            setTimeout(() => {
-                if (skel && main) {
-                    skel.classList.remove('is-active');
-                    main.classList.remove('is-loading');
-                }
-            }, 170);
+    function showToast(msg) {
+        if (!toast) return;
+
+        toast.textContent = msg + ' ♡';
+        toast.classList.add('show');
+
+        clearTimeout(showToast._t);
+
+        showToast._t = setTimeout(
+            () => toast.classList.remove('show'),
+            2000
+        );
+    }
+
+    requestAnimationFrame(() => {
+        setTimeout(() => {
+            if (skel && main) {
+                skel.classList.remove('is-active');
+                main.classList.remove('is-loading');
+            }
+        }, 170);
+    });
+
+    stepCards.forEach((card) => {
+        card.addEventListener('click', function () {
+            const isSelected = this.classList.toggle('is-active');
+            const label = this.getAttribute('data-step') || 'Langkah';
+
+            showToast(isSelected ? label : label + ' nonaktif');
         });
+    });
 
-        stepCards.forEach((card) => {
-            card.addEventListener('click', function () {
-                const isSelected = this.classList.toggle('is-active');
-                const label = this.getAttribute('data-step') || 'Langkah';
-                showToast(isSelected ? label : label + ' nonaktif');
-            });
+    document.querySelectorAll('.js-nav-tip').forEach((link) => {
+        link.addEventListener('click', function () {
+            showToast(
+                this.getAttribute('data-msg') || 'Membuka halaman...'
+            );
         });
+    });
+})();
+</script>
 
-        document.querySelectorAll('.js-nav-tip').forEach((link) => {
-            link.addEventListener('click', function () {
-                showToast(this.getAttribute('data-msg') || 'Membuka halaman...');
-            });
-        });
-    })();
-    </script>
-
+</main>
 </body>
 </html>

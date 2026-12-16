@@ -8,39 +8,33 @@ $pesan = isset($_GET['pesan']) ? $_GET['pesan'] : '';
 include __DIR__ . '/../components/novbar.php';
 ?>
 
+
+
 <style>
 /* =====================================================
-   BLOOMCRAFT KONFIRMASI PEMBAYARAN — SOFT LAVENDER & MULTI-SIDE
-   (Selaras dengan Admin • Tanpa mengubah struktur & logika)
+   BLOOMCRAFT — KONFIRMASI PEMBAYARAN
+   ELEGANT BLUSH & CREAM
+   Palet konsisten dengan halaman checkout
 ===================================================== */
 
 .bc-pay-page {
-    --lav-bg: #d8c3f8;
-    --lav-bg-grad: linear-gradient(135deg, #cbb2f5 0%, #e2d1fc 52%, #f5d9ec 100%);
-    --lav-banner-grad: linear-gradient(145deg, rgba(252, 248, 255, 0.94) 0%, rgba(242, 228, 252, 0.92) 56%, rgba(232, 212, 248, 0.92) 100%);
-    --lav-card: rgba(251, 246, 255, 0.92);
-    --lav-soft-card: rgba(243, 232, 255, 0.88);
-    --lav-border: rgba(139, 92, 246, 0.32);
-    --lav-border-soft: rgba(255, 255, 255, 0.78);
-    --lav-ink: #190830;
-    --lav-body: #361863;
-    --lav-muted: #5b3a8c;
-    --lav-primary: #6d28d9;
-    --lav-accent: #c026d3;
-    --lav-rose: #be185d;
-    --lav-btn: linear-gradient(135deg, #6d28d9 0%, #c026d3 100%);
-    --lav-ease: cubic-bezier(0.22, 1, 0.36, 1);
-    --lav-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+    --pay-blush: #FCE9E9;
+    --pay-coral: #C74D4D;
+    --pay-crimson: #8B1E1E;
+    --pay-mahogany: #511010;
+    --pay-cream: #FFF9F6;
+    --pay-white: #FFFFFF;
+    --pay-border: #F0D1D1;
+    --pay-muted: #8B5555;
+    --pay-shadow: rgba(81, 16, 16, .08);
+    --pay-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --pay-spring: cubic-bezier(0.34, 1.2, 0.64, 1);
 
     min-height: 75vh;
-    background-color: var(--lav-bg);
-    background-image:
-        radial-gradient(circle at 82% 85%, rgba(255, 228, 242, 0.85) 0%, transparent 45%),
-        radial-gradient(circle at 18% 15%, rgba(167, 139, 250, 0.55) 0%, transparent 50%),
-        var(--lav-bg-grad);
     padding: 36px 6% 78px;
-    font-family: 'Plus Jakarta Sans', 'Poppins', 'Segoe UI', system-ui, sans-serif;
-    color: var(--lav-ink);
+    background: var(--pay-cream);
+    font-family: 'DM Sans', 'Segoe UI', sans-serif;
+    color: var(--pay-mahogany);
     overflow-x: clip;
 }
 
@@ -56,16 +50,17 @@ include __DIR__ . '/../components/novbar.php';
     padding: 0;
 }
 
+/* HEADER */
 .bc-pay-page .page-head {
     position: relative;
     overflow: hidden;
     padding: 28px 32px;
     margin-bottom: 22px;
     border-radius: 24px;
-    background: var(--lav-banner-grad);
-    border: 1.5px solid var(--lav-border-soft);
-    box-shadow: 0 16px 34px rgba(88, 28, 135, 0.14);
-    animation: bcPayFromTop 0.68s var(--lav-ease) both;
+    background: var(--pay-blush);
+    border: 1px solid var(--pay-border);
+    box-shadow: 0 12px 30px var(--pay-shadow);
+    animation: bcPayFromTop .68s var(--pay-ease) both;
 }
 
 .bc-pay-page .page-head::before {
@@ -75,110 +70,136 @@ include __DIR__ . '/../components/novbar.php';
     left: 0;
     right: 0;
     height: 5px;
-    background: linear-gradient(90deg, #6d28d9, #c026d3, #be185d);
+    background: var(--pay-crimson);
+}
+
+.bc-pay-page .page-head::after {
+    content: "✿";
+    position: absolute;
+    right: 22px;
+    bottom: -30px;
+    font-size: 100px;
+    color: rgba(199, 77, 77, .09);
+    pointer-events: none;
 }
 
 .bc-pay-page .page-head h1 {
+    position: relative;
+    z-index: 1;
     margin: 0 0 8px;
-    font-family: Georgia, serif;
+    font-family: 'Playfair Display', Georgia, serif;
     font-size: clamp(28px, 3.8vw, 38px);
     font-weight: 700;
     line-height: 1.2;
-    color: var(--lav-ink);
-    animation: bcPayFromLeft 0.65s var(--lav-ease) 0.1s both;
+    color: var(--pay-mahogany);
+    animation: bcPayFromLeft .65s var(--pay-ease) .1s both;
 }
 
 .bc-pay-page .page-head p {
+    position: relative;
+    z-index: 1;
     margin: 0;
     font-size: 13.5px;
     line-height: 1.65;
-    color: var(--lav-body);
+    color: var(--pay-muted);
     font-weight: 500;
-    animation: bcPayFromRight 0.65s var(--lav-ease) 0.14s both;
+    animation: bcPayFromRight .65s var(--pay-ease) .14s both;
 }
 
+/* PESAN BERHASIL */
 .bc-pay-page .alert-ok {
     padding: 14px 18px;
     margin-bottom: 18px;
-    border-radius: 16px;
-    background: var(--lav-soft-card);
-    border: 1.5px solid var(--lav-primary);
-    color: var(--lav-primary);
+    border-radius: 14px;
+    background: var(--pay-blush);
+    border: 1px solid var(--pay-coral);
+    color: var(--pay-crimson);
     font-size: 13px;
     font-weight: 700;
-    animation: bcPayFromTop 0.55s var(--lav-ease) both;
+    animation: bcPayFromTop .55s var(--pay-ease) both;
 }
 
+/* PESAN ERROR */
 .bc-pay-page .alert-err {
     padding: 14px 18px;
     margin-bottom: 18px;
-    border-radius: 16px;
-    background: rgba(252, 231, 243, 0.94);
-    border: 1.5px solid var(--lav-rose);
-    color: #831843;
+    border-radius: 14px;
+    background: #FFF0EE;
+    border: 1px solid var(--pay-crimson);
+    color: var(--pay-crimson);
     font-size: 13px;
     font-weight: 700;
-    animation: bcPayFromTop 0.55s var(--lav-ease) both;
+    animation: bcPayFromTop .55s var(--pay-ease) both;
 }
 
+/* KARTU FORM PEMBAYARAN */
 .bc-pay-page .form-card.narrow-card {
     position: relative;
     overflow: hidden;
     padding: 30px 32px;
     border-radius: 24px;
-    background: var(--lav-card);
-    border: 1.5px solid var(--lav-border-soft);
-    box-shadow: 0 16px 34px rgba(88, 28, 135, 0.12);
-    animation: bcPayFromBottom 0.68s var(--lav-ease) 0.12s both;
+    background: var(--pay-blush);
+    border: 1px solid var(--pay-border);
+    box-shadow: 0 14px 32px var(--pay-shadow);
+    animation: bcPayFromBottom .68s var(--pay-ease) .12s both;
 }
 
+/* FORM GROUP */
 .bc-pay-page .form-group {
     margin-bottom: 18px;
-    transition: transform 0.22s var(--lav-ease);
+    transition: transform .22s var(--pay-ease);
 }
 
 .bc-pay-page .form-group:nth-of-type(odd) {
-    animation: bcPayFromLeft 0.65s var(--lav-ease) 0.16s both;
+    animation: bcPayFromLeft .65s var(--pay-ease) .16s both;
 }
 
 .bc-pay-page .form-group:nth-of-type(even) {
-    animation: bcPayFromRight 0.65s var(--lav-ease) 0.2s both;
+    animation: bcPayFromRight .65s var(--pay-ease) .2s both;
 }
 
 .bc-pay-page .form-group:focus-within {
-    transform: translate3d(4px, 0, 0);
+    transform: translate3d(3px, 0, 0);
 }
 
+/* LABEL */
 .bc-pay-page .form-group label {
     display: block;
     margin-bottom: 7px;
     font-size: 12.5px;
     font-weight: 700;
-    color: var(--lav-body);
+    color: var(--pay-mahogany);
 }
 
+/* INPUT DAN SELECT */
 .bc-pay-page .form-input {
     width: 100%;
     padding: 11px 15px;
-    border-radius: 14px;
-    border: 1.5px solid var(--lav-border);
-    background: rgba(255, 255, 255, 0.9);
-    color: var(--lav-ink);
+    border-radius: 13px;
+    border: 1px solid var(--pay-border);
+    background: var(--pay-cream);
+    color: var(--pay-mahogany);
     font-family: inherit;
     font-size: 13px;
     font-weight: 600;
     outline: none;
-    transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+    transition: border-color .22s ease,
+                box-shadow .22s ease,
+                background-color .22s ease;
 }
 
 .bc-pay-page .form-input:hover {
-    border-color: var(--lav-primary);
+    border-color: var(--pay-coral);
 }
 
 .bc-pay-page .form-input:focus {
-    background: #ffffff;
-    border-color: var(--lav-primary);
-    box-shadow: 0 0 0 4px rgba(109, 40, 217, 0.16);
+    background: var(--pay-white);
+    border-color: var(--pay-coral);
+    box-shadow: 0 0 0 4px rgba(199, 77, 77, .12);
+}
+
+.bc-pay-page .form-input::placeholder {
+    color: #AD8585;
 }
 
 .bc-pay-page select.form-input {
@@ -191,16 +212,34 @@ include __DIR__ . '/../components/novbar.php';
     cursor: pointer;
 }
 
+/* TOMBOL PILIH FILE */
+.bc-pay-page input[type="file"]::file-selector-button {
+    padding: 8px 13px;
+    margin-right: 10px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--pay-blush);
+    color: var(--pay-crimson);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.bc-pay-page input[type="file"]::file-selector-button:hover {
+    background: var(--pay-coral);
+    color: var(--pay-white);
+}
+
+/* PREVIEW BUKTI TRANSFER */
 .bc-pay-preview {
     display: none;
     margin-top: 10px;
     padding: 12px 14px;
-    border-radius: 16px;
-    background: var(--lav-soft-card);
-    border: 1px dashed var(--lav-primary);
+    border-radius: 14px;
+    background: var(--pay-cream);
+    border: 1px dashed var(--pay-coral);
     align-items: center;
     gap: 12px;
-    animation: bcPayFromBottom 0.45s var(--lav-ease) both;
+    animation: bcPayFromBottom .45s var(--pay-ease) both;
 }
 
 .bc-pay-preview.is-visible {
@@ -212,7 +251,7 @@ include __DIR__ . '/../components/novbar.php';
     height: 64px;
     object-fit: cover;
     border-radius: 12px;
-    border: 1.5px solid var(--lav-border);
+    border: 1px solid var(--pay-border);
     flex-shrink: 0;
 }
 
@@ -220,17 +259,18 @@ include __DIR__ . '/../components/novbar.php';
     min-width: 0;
     font-size: 12px;
     font-weight: 600;
-    color: var(--lav-body);
+    color: var(--pay-muted);
 }
 
 .bc-pay-preview-meta strong {
     display: block;
-    color: var(--lav-ink);
+    color: var(--pay-mahogany);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
+/* TOMBOL KIRIM */
 .bc-pay-page .btn-primary {
     position: relative;
     overflow: hidden;
@@ -240,103 +280,43 @@ include __DIR__ . '/../components/novbar.php';
     padding: 0 24px;
     border: none;
     border-radius: 999px;
-    background: var(--lav-btn);
-    color: #ffffff;
+    background: var(--pay-crimson);
+    color: var(--pay-white);
     font-family: inherit;
     font-size: 13.5px;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 10px 22px -5px rgba(109, 40, 217, 0.42);
-    animation: bcPayFromBottom 0.68s var(--lav-ease) 0.24s both;
-    transition: transform 0.28s var(--lav-spring), box-shadow 0.25s ease, filter 0.22s ease;
+    box-shadow: 0 8px 18px rgba(139, 30, 30, .17);
+    animation: bcPayFromBottom .68s var(--pay-ease) .24s both;
+    transition: transform .28s var(--pay-spring),
+                box-shadow .25s ease,
+                background .22s ease;
 }
 
 .bc-pay-page .btn-primary:hover {
-    transform: translate3d(0, -2px, 0) scale(1.015);
-    box-shadow: 0 14px 26px -5px rgba(192, 38, 211, 0.5);
-    filter: brightness(1.04);
+    transform: translate3d(0, -2px, 0);
+    background: var(--pay-coral);
+    box-shadow: 0 12px 22px rgba(139, 30, 30, .2);
 }
 
 .bc-pay-page .btn-primary:active {
-    transform: translate3d(0, 1px, 0) scale(0.96);
+    transform: translate3d(0, 1px, 0) scale(.98);
 }
 
-/* Visual Feedback Toast */
-.bc-pay-toast {
-    position: fixed;
-    right: 24px;
-    bottom: 24px;
-    z-index: 9999;
-    padding: 12px 18px;
-    border-radius: 999px;
-    background: var(--lav-ink);
-    color: #ffffff;
-    border: 1.5px solid rgba(255, 255, 255, 0.75);
-    box-shadow: 0 12px 26px rgba(25, 8, 48, 0.28);
-    font-size: 12.5px;
-    font-weight: 600;
-    opacity: 0;
-    transform: translate3d(0, 14px, 0);
-    pointer-events: none;
-    transition: opacity 0.28s var(--lav-ease), transform 0.28s var(--lav-ease);
+.bc-pay-page .btn-primary:disabled {
+    opacity: .7;
+    cursor: wait;
 }
 
-.bc-pay-toast.show {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-}
-
-@keyframes bcPayFromTop {
-    from { opacity: 0; transform: translate3d(0, -24px, 0); }
-    to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-@keyframes bcPayFromBottom {
-    from { opacity: 0; transform: translate3d(0, 24px, 0); }
-    to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-@keyframes bcPayFromLeft {
-    from { opacity: 0; transform: translate3d(-32px, 0, 0); }
-    to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-@keyframes bcPayFromRight {
-    from { opacity: 0; transform: translate3d(32px, 0, 0); }
-    to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .bc-pay-page,
-    .bc-pay-page *,
-    .bc-pay-page *::before,
-    .bc-pay-page *::after {
-        animation: none !important;
-        transition: none !important;
-    }
-}
-
-@media (max-width: 600px) {
-    .bc-pay-page {
-        padding: 22px 4.5% 60px;
-    }
-
-    .bc-pay-page .page-head,
-    .bc-pay-page .form-card.narrow-card {
-        padding: 22px 18px;
-        border-radius: 20px;
-    }
-}
-
-/* INFORMASI REKENING PEMBAYARAN - TAMBAHAN */
+/* INFORMASI REKENING */
 .bc-rekening-box {
     display: none;
     margin: 0 0 20px;
     padding: 20px;
-    border-radius: 18px;
-    background: linear-gradient(135deg, #f3e8ff, #fce7f3);
-    border: 1.5px solid var(--lav-border);
-    animation: bcPayFromBottom 0.4s var(--lav-ease) both;
+    border-radius: 16px;
+    background: var(--pay-cream);
+    border: 1px solid var(--pay-border);
+    animation: bcPayFromBottom .4s var(--pay-ease) both;
 }
 
 .bc-rekening-box.is-visible {
@@ -345,13 +325,13 @@ include __DIR__ . '/../components/novbar.php';
 
 .bc-rekening-box h3 {
     margin: 0 0 12px;
-    color: var(--lav-ink);
+    color: var(--pay-mahogany);
     font-size: 16px;
 }
 
 .bc-rekening-box p {
     margin: 5px 0;
-    color: var(--lav-body);
+    color: var(--pay-muted);
     font-size: 12px;
 }
 
@@ -363,13 +343,13 @@ include __DIR__ . '/../components/novbar.php';
     margin: 14px 0;
     padding: 13px;
     border-radius: 12px;
-    background: #ffffff;
-    border: 1px solid var(--lav-border);
+    background: var(--pay-blush);
+    border: 1px solid var(--pay-border);
 }
 
 .bc-rekening-number strong {
     font-size: 19px;
-    color: var(--lav-primary);
+    color: var(--pay-crimson);
     letter-spacing: 1px;
     overflow-wrap: anywhere;
 }
@@ -378,21 +358,136 @@ include __DIR__ . '/../components/novbar.php';
     border: none;
     border-radius: 9px;
     padding: 9px 13px;
-    background: var(--lav-btn);
-    color: #ffffff;
+    background: var(--pay-crimson);
+    color: var(--pay-white);
     font-weight: 700;
     cursor: pointer;
     flex-shrink: 0;
+    transition: background .2s ease;
+}
+
+.bc-copy-btn:hover {
+    background: var(--pay-coral);
 }
 
 .bc-rekening-warning {
     margin-top: 12px !important;
     padding: 10px;
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.7);
+    background: var(--pay-blush);
+    color: var(--pay-crimson) !important;
     font-weight: 700;
 }
 
+/* TOAST NOTIFIKASI */
+.bc-pay-toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 9999;
+    padding: 12px 18px;
+    border-radius: 999px;
+    background: var(--pay-mahogany);
+    color: var(--pay-white);
+    border: 1px solid var(--pay-blush);
+    box-shadow: 0 12px 26px rgba(81, 16, 16, .2);
+    font-size: 12.5px;
+    font-weight: 600;
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    pointer-events: none;
+    transition: opacity .28s var(--pay-ease),
+                transform .28s var(--pay-ease);
+}
+
+.bc-pay-toast.show {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+
+/* ANIMASI */
+@keyframes bcPayFromTop {
+    from {
+        opacity: 0;
+        transform: translate3d(0, -24px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes bcPayFromBottom {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 24px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes bcPayFromLeft {
+    from {
+        opacity: 0;
+        transform: translate3d(-24px, 0, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes bcPayFromRight {
+    from {
+        opacity: 0;
+        transform: translate3d(24px, 0, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+    .bc-pay-page {
+        padding: 22px 4.5% 60px;
+    }
+
+    .bc-pay-page .page-head,
+    .bc-pay-page .form-card.narrow-card {
+        padding: 22px 18px;
+        border-radius: 20px;
+    }
+
+    .bc-pay-page .page-head h1 {
+        font-size: 27px;
+    }
+
+    .bc-rekening-number {
+        flex-wrap: wrap;
+    }
+
+    .bc-pay-toast {
+        right: 14px;
+        bottom: 14px;
+        left: 14px;
+        text-align: center;
+    }
+}
+
+/* AKSESIBILITAS */
+@media (prefers-reduced-motion: reduce) {
+    .bc-pay-page *,
+    .bc-pay-page *::before,
+    .bc-pay-page *::after,
+    .bc-pay-toast {
+        animation: none !important;
+        transition: none !important;
+    }
+}
 </style>
 
 <div class="bc-pay-page">
@@ -626,5 +721,31 @@ include __DIR__ . '/../components/novbar.php';
     }
 })();
 </script>
+
+<script>
+/* =====================================================
+   PERBAIKAN TOMBOL SCROLL TURUN HALAMAN PEMBAYARAN
+===================================================== */
+
+document.addEventListener('click', function (event) {
+    const tombol = event.target.closest('#bcGlobalScrollDown');
+
+    if (!tombol) return;
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    const footer = document.querySelector('.bc-footer')
+        || document.querySelector('footer');
+
+    if (footer) {
+        footer.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+        });
+    }
+}, true);
+</script>
+
 
 <?php include __DIR__ . '/../components/footer.php'; ?>

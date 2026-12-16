@@ -1,0 +1,4455 @@
+/* =====================================================
+   BLOOMCRAFT — CUSTOMER REDESIGN
+   Desain baru seluruh halaman pelanggan
+   CSS lama tetap disimpan sebagai cadangan.
+===================================================== */
+
+/* 01. DESIGN TOKENS */
+
+:root {
+    --bc-blush: #FCE9E9;
+    --bc-coral: #C74D4D;
+    --bc-crimson: #8B1E1E;
+    --bc-mahogany: #511010;
+    --bc-cream: #FFF9F6;
+    --bc-white: #FFFFFF;
+
+    --bc-text: #351919;
+    --bc-muted: #806666;
+
+    --bc-font-heading: "Playfair Display", Georgia, serif;
+    --bc-font-body: "Plus Jakarta Sans", Arial, sans-serif;
+
+    --bc-radius-sm: 12px;
+    --bc-radius-md: 20px;
+    --bc-radius-lg: 30px;
+
+    --bc-shadow-soft: 0 12px 35px rgba(81, 16, 16, 0.08);
+    --bc-shadow-hover: 0 20px 45px rgba(81, 16, 16, 0.14);
+
+    --bc-transition: 0.3s ease;
+}
+
+/* 02. CUSTOMER DESIGN FOUNDATION */
+
+body {
+    font-family: var(--bc-font-body);
+    color: var(--bc-text);
+}
+
+/* 03. SHARED CUSTOMER ELEMENTS */
+
+.bc-home-wrap,
+.bc-home-wrap *,
+.bc-home-wrap *::before,
+.bc-home-wrap *::after {
+    box-sizing: border-box;
+}
+
+.bc-home-wrap {
+    width: 100%;
+    min-height: 100vh;
+    color: var(--bc-text);
+    background: var(--bc-cream);
+    font-family: var(--bc-font-body);
+    overflow-x: clip;
+}
+
+.bc-home-wrap a {
+    transition:
+        color var(--bc-transition),
+        background var(--bc-transition),
+        transform var(--bc-transition),
+        box-shadow var(--bc-transition);
+}
+
+.bc-home-wrap img {
+    max-width: 100%;
+}
+
+/* 04. REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+    .bc-home-wrap *,
+    .bc-home-wrap *::before,
+    .bc-home-wrap *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* =========================================================
+   BLOOMCRAFT — BERANDA TYPOGRAPHY & LAYOUT REFINEMENT
+   Font: Playfair Display + DM Sans
+   Tidak mengubah struktur HTML dan fungsi JavaScript
+========================================================= */
+
+/* 01. FONT DAN DASAR HALAMAN */
+
+:root {
+    --bc-font-heading: 'Playfair Display', Georgia, serif;
+    --bc-font-body: 'DM Sans', Arial, sans-serif;
+}
+
+body {
+    font-family: var(--bc-font-body);
+    color: #351919;
+}
+
+.bc-home-wrap {
+    font-family: var(--bc-font-body);
+    color: #351919;
+    line-height: 1.7;
+    background:
+        radial-gradient(
+            circle at 85% 12%,
+            rgba(248, 215, 215, 0.48),
+            transparent 32%
+        ),
+        #FFF9F6;
+}
+
+.bc-home-wrap h1,
+.bc-home-wrap h2,
+.bc-home-wrap h3 {
+    font-family: var(--bc-font-heading);
+    letter-spacing: -0.6px;
+}
+
+.bc-home-wrap p {
+    font-family: var(--bc-font-body);
+    font-weight: 400;
+    line-height: 1.8;
+}
+
+/* 02. HERO */
+
+.bc-home-wrap .home-hero {
+    max-width: 1320px;
+    padding: 76px 6% 90px;
+    gap: clamp(35px, 5vw, 75px);
+}
+
+.bc-home-wrap .home-hero-content {
+    padding: clamp(30px, 4vw, 55px);
+    border-radius: 30px;
+    background: linear-gradient(
+        145deg,
+        #FFF9F6 0%,
+        #FCE9E9 100%
+    );
+    border: 1px solid rgba(199, 77, 77, 0.15);
+    box-shadow: 0 20px 55px rgba(81, 16, 16, 0.07);
+}
+
+.bc-home-wrap .home-eyebrow {
+    font-family: var(--bc-font-body);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2.4px;
+    color: #8B1E1E;
+}
+
+.bc-home-wrap .home-hero-content h1 {
+    max-width: 650px;
+    margin: 22px 0;
+    font-size: clamp(38px, 5vw, 64px);
+    font-weight: 500;
+    line-height: 1.13;
+    letter-spacing: -1.8px;
+    color: #511010;
+}
+
+.bc-home-wrap .home-hero-content h1 span {
+    display: block;
+    color: #A83232;
+    font-style: italic;
+}
+
+.bc-home-wrap .home-hero-content > p {
+    max-width: 490px;
+    margin: 0 0 26px;
+    color: #745B5B;
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+.bc-home-wrap .home-hero-note {
+    font-size: 12px;
+    letter-spacing: 0.3px;
+    color: #806666;
+}
+
+.bc-home-wrap .home-hero-bottom {
+    margin-top: 32px;
+    padding-top: 22px;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: #8B1E1E;
+}
+
+.bc-home-wrap .hero-image-frame {
+    padding: 15px 15px 22px;
+    border-radius: 28px;
+    background: #FFFDFB;
+    box-shadow: 0 24px 55px rgba(81, 16, 16, 0.12);
+}
+
+.bc-home-wrap .hero-bouquet-photo {
+    width: 100%;
+    height: 440px;
+    object-fit: cover;
+    display: block;
+    border-radius: 20px;
+}
+
+.bc-home-wrap .hero-image-caption {
+    padding: 20px 10px 4px;
+}
+
+.bc-home-wrap .hero-image-caption span {
+    font-family: var(--bc-font-body);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #A83232;
+}
+
+.bc-home-wrap .hero-image-caption strong {
+    display: block;
+    margin-top: 5px;
+    font-family: var(--bc-font-heading);
+    font-size: 21px;
+    font-weight: 500;
+    color: #511010;
+}
+
+/* 03. JARAK DAN JUDUL SECTION */
+
+.bc-home-wrap .home-collection,
+.bc-home-wrap .home-howto,
+.bc-home-wrap .home-about {
+    max-width: 1320px;
+    padding: 85px 6%;
+}
+
+.bc-home-wrap .home-section-heading {
+    max-width: 680px;
+    margin-bottom: 48px;
+}
+
+.bc-home-wrap .home-section-label {
+    font-family: var(--bc-font-body);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    color: #A83232;
+    background: rgba(252, 233, 233, 0.75);
+    border-color: rgba(199, 77, 77, 0.18);
+    padding: 8px 16px;
+}
+
+.bc-home-wrap .home-section-heading h2,
+.bc-home-wrap .about-content h2 {
+    margin: 17px 0 13px;
+    font-family: var(--bc-font-heading);
+    font-size: clamp(32px, 4vw, 46px);
+    line-height: 1.2;
+    font-weight: 500;
+    letter-spacing: -0.9px;
+    color: #511010;
+}
+
+.bc-home-wrap .home-section-heading h2 span,
+.bc-home-wrap .about-content h2 span {
+    color: #A83232;
+    font-style: italic;
+}
+
+.bc-home-wrap .home-section-heading p {
+    max-width: 550px;
+    margin: 0 auto 20px;
+    font-size: 14px;
+    line-height: 1.9;
+    color: #806666;
+}
+
+.bc-home-wrap .home-heading-flower {
+    margin-top: 18px;
+    color: #C74D4D;
+    font-size: 13px;
+}
+
+/* 04. KARTU KOLEKSI */
+
+.bc-home-wrap .home-category-grid {
+    gap: 26px;
+}
+
+.bc-home-wrap .home-category-card {
+    border: 1px solid rgba(199, 77, 77, 0.13);
+    border-radius: 25px;
+    background: #FFFFFF;
+    box-shadow: 0 12px 32px rgba(81, 16, 16, 0.055);
+}
+
+.bc-home-wrap .category-art {
+    min-height: 175px;
+    padding: 28px;
+}
+
+.bc-home-wrap .category-art span {
+    font-size: 48px;
+}
+
+.bc-home-wrap .category-card-content {
+    padding: 26px;
+}
+
+.bc-home-wrap .category-small-label {
+    font-family: var(--bc-font-body);
+    font-size: 9px;
+    letter-spacing: 2px;
+    font-weight: 800;
+    color: #A83232;
+}
+
+.bc-home-wrap .category-card-content h3 {
+    margin: 5px 0 10px;
+    font-family: var(--bc-font-heading);
+    font-size: 25px;
+    font-weight: 500;
+    color: #511010;
+}
+
+.bc-home-wrap .category-card-content p {
+    font-size: 13px;
+    line-height: 1.8;
+    color: #806666;
+}
+
+.bc-home-wrap .category-explore {
+    margin-top: 12px;
+    font-family: var(--bc-font-body);
+    font-size: 12px;
+    font-weight: 700;
+    color: #8B1E1E;
+}
+
+.bc-home-wrap .home-text-link,
+.bc-home-wrap .home-about-link {
+    padding: 13px 23px;
+    font-family: var(--bc-font-body);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* 05. HOW TO ORDER */
+
+.bc-home-wrap .home-steps {
+    gap: 20px;
+}
+
+.bc-home-wrap .home-step {
+    padding: 27px 23px;
+    border: 1px solid rgba(199, 77, 77, 0.14);
+    border-radius: 23px;
+    background: #FFFFFF;
+    box-shadow: 0 12px 30px rgba(81, 16, 16, 0.055);
+}
+
+.bc-home-wrap .step-number {
+    font-family: var(--bc-font-heading);
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.bc-home-wrap .step-icon {
+    margin: 20px 0 16px;
+}
+
+.bc-home-wrap .home-step h3 {
+    margin: 0 0 9px;
+    font-family: var(--bc-font-heading);
+    font-size: 21px;
+    font-weight: 500;
+    color: #511010;
+}
+
+.bc-home-wrap .home-step p {
+    font-family: var(--bc-font-body);
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: #806666;
+}
+
+/* 06. ABOUT BLOOMCRAFT */
+
+.bc-home-wrap .home-about {
+    display: grid;
+    align-items: center;
+    gap: clamp(35px, 6vw, 80px);
+}
+
+.bc-home-wrap .about-content h2 {
+    max-width: 550px;
+}
+
+.bc-home-wrap .about-content p {
+    margin: 17px 0;
+    font-size: 14px;
+    line-height: 1.95;
+    color: #745B5B;
+}
+
+.bc-home-wrap .about-divider {
+    margin: 17px 0;
+    color: #C74D4D;
+}
+
+/* 07. CLOSING BANNER */
+
+.bc-home-wrap .home-closing {
+    max-width: 1200px;
+    margin: 35px auto 85px;
+    padding: clamp(45px, 7vw, 85px) 25px;
+    border-radius: 30px;
+    background: linear-gradient(
+        135deg,
+        #511010 0%,
+        #8B1E1E 58%,
+        #A83232 100%
+    );
+    color: #FFFFFF;
+    text-align: center;
+    box-shadow: 0 22px 50px rgba(81, 16, 16, 0.16);
+}
+
+.bc-home-wrap .home-closing > span {
+    font-family: var(--bc-font-body);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    color: #FCE9E9;
+}
+
+.bc-home-wrap .home-closing h2 {
+    margin: 22px 0 15px;
+    font-family: var(--bc-font-heading);
+    font-size: clamp(34px, 5vw, 52px);
+    line-height: 1.2;
+    font-weight: 500;
+    color: #FFFFFF;
+}
+
+.bc-home-wrap .home-closing h2 em {
+    display: block;
+    color: #F8D7D7;
+    font-weight: 400;
+}
+
+.bc-home-wrap .home-closing p {
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 14px;
+}
+
+.bc-home-wrap .home-closing-button {
+    margin-top: 18px;
+    padding: 14px 25px;
+    border-radius: 999px;
+    background: #FFF9F6;
+    color: #511010;
+    font-family: var(--bc-font-body);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.bc-home-wrap .closing-decoration {
+    margin-top: 30px;
+    color: #F8D7D7;
+    letter-spacing: 8px;
+}
+
+/* 08. RESPONSIVE */
+
+@media (max-width: 960px) {
+    .bc-home-wrap .home-hero {
+        padding: 55px 5% 65px;
+    }
+
+    .bc-home-wrap .home-collection,
+    .bc-home-wrap .home-howto,
+    .bc-home-wrap .home-about {
+        padding: 65px 5%;
+    }
+
+    .bc-home-wrap .home-category-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bc-home-wrap .home-steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bc-home-wrap .hero-bouquet-photo {
+        height: 380px;
+    }
+}
+
+@media (max-width: 600px) {
+    .bc-home-wrap .home-hero {
+        padding: 32px 18px 45px;
+        gap: 35px;
+    }
+
+    .bc-home-wrap .home-hero-content {
+        padding: 28px 23px;
+        border-radius: 23px;
+    }
+
+    .bc-home-wrap .home-hero-content h1 {
+        font-size: clamp(36px, 10vw, 45px);
+        letter-spacing: -1px;
+    }
+
+    .bc-home-wrap .home-hero-content > p {
+        font-size: 13px;
+    }
+
+    .bc-home-wrap .hero-bouquet-photo {
+        height: 320px;
+    }
+
+    .bc-home-wrap .home-collection,
+    .bc-home-wrap .home-howto,
+    .bc-home-wrap .home-about {
+        padding: 55px 20px;
+    }
+
+    .bc-home-wrap .home-section-heading {
+        margin-bottom: 32px;
+    }
+
+    .bc-home-wrap .home-section-heading h2,
+    .bc-home-wrap .about-content h2 {
+        font-size: 34px;
+    }
+
+    .bc-home-wrap .home-category-grid,
+    .bc-home-wrap .home-steps {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .bc-home-wrap .category-art {
+        min-height: 145px;
+    }
+
+    .bc-home-wrap .home-step {
+        padding: 24px;
+    }
+
+    .bc-home-wrap .home-closing {
+        margin: 20px 16px 55px;
+        padding: 48px 22px;
+        border-radius: 24px;
+    }
+
+    .bc-home-wrap .home-closing h2 {
+        font-size: 35px;
+    }
+}
+
+/* =========================================================
+   BLOOMCRAFT — RESPONSIVE EDITORIAL LAYOUT
+   Memperbaiki susunan elemen Beranda
+========================================================= */
+
+/* HERO: TEKS KIRI, FOTO KANAN */
+
+.bc-home-wrap .home-hero {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: center;
+    gap: clamp(32px, 5vw, 76px);
+    padding: clamp(55px, 7vw, 100px) clamp(24px, 6vw, 90px);
+}
+
+.bc-home-wrap .home-hero-content {
+    width: 100%;
+    min-width: 0;
+    position: relative;
+    z-index: 2;
+}
+
+.bc-home-wrap .hero-image-frame {
+    width: 100%;
+    min-width: 0;
+    transform: translateY(0);
+}
+
+.bc-home-wrap .hero-bouquet-photo {
+    width: 100%;
+    height: clamp(380px, 43vw, 570px);
+    object-fit: cover;
+}
+
+/* KOLEKSI: TIGA KARTU SEJAJAR */
+
+.bc-home-wrap .home-category-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 24px;
+}
+
+.bc-home-wrap .home-category-card {
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.bc-home-wrap .category-card-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.bc-home-wrap .category-explore {
+    margin-top: auto;
+    padding-top: 18px;
+}
+
+/* CARA PEMESANAN: EMPAT LANGKAH SEJAJAR */
+
+.bc-home-wrap .home-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 18px;
+}
+
+.bc-home-wrap .home-step {
+    min-width: 0;
+    height: 100%;
+}
+
+/* ABOUT: TEKS DAN VISUAL BERDAMPINGAN */
+
+.bc-home-wrap .home-about {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: clamp(35px, 6vw, 85px);
+}
+
+.bc-home-wrap .about-content {
+    min-width: 0;
+}
+
+/* TABLET */
+
+@media (max-width: 960px) {
+    .bc-home-wrap .home-hero {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+        gap: 28px;
+    }
+
+    .bc-home-wrap .home-category-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bc-home-wrap .home-steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bc-home-wrap .home-about {
+        grid-template-columns: 1fr 0.85fr;
+    }
+}
+
+/* HP */
+
+@media (max-width: 640px) {
+    .bc-home-wrap .home-hero {
+        grid-template-columns: 1fr;
+        gap: 30px;
+        padding: 35px 20px 50px;
+    }
+
+    .bc-home-wrap .home-hero-content {
+        order: 1;
+    }
+
+    .bc-home-wrap .hero-image-frame {
+        order: 2;
+    }
+
+    .bc-home-wrap .hero-bouquet-photo {
+        height: 340px;
+    }
+
+    .bc-home-wrap .home-category-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .bc-home-wrap .home-steps {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .bc-home-wrap .home-about {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+}
+
+/* =========================================================
+   BLOOMCRAFT — RESPONSIVE EDITORIAL LAYOUT
+   Memperbaiki susunan hero, koleksi, langkah pemesanan,
+   dan tentang kami tanpa mengubah HTML atau fungsi PHP.
+========================================================= */
+
+/* 1. HERO: TEKS DAN FOTO BERDAMPINGAN */
+.bc-home-wrap .home-hero {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: center;
+    gap: clamp(32px, 5vw, 76px);
+    padding: clamp(55px, 7vw, 100px) clamp(24px, 6vw, 90px);
+}
+
+.bc-home-wrap .home-hero-content {
+    width: 100%;
+    min-width: 0;
+    position: relative;
+    z-index: 2;
+}
+
+.bc-home-wrap .home-hero-visual {
+    width: 100%;
+    min-width: 0;
+    position: relative;
+}
+
+.bc-home-wrap .hero-image-frame {
+    width: 100%;
+    min-width: 0;
+}
+
+.bc-home-wrap .hero-bouquet-photo {
+    display: block;
+    width: 100%;
+    height: clamp(380px, 43vw, 570px);
+    object-fit: cover;
+}
+
+/* 2. KOLEKSI: TIGA KARTU DALAM SATU BARIS */
+.bc-home-wrap .home-category-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 24px;
+}
+
+.bc-home-wrap .home-category-card {
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.bc-home-wrap .category-card-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.bc-home-wrap .category-explore {
+    margin-top: auto;
+    padding-top: 18px;
+}
+
+/* 3. CARA PEMESANAN: EMPAT LANGKAH */
+.bc-home-wrap .home-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 18px;
+}
+
+.bc-home-wrap .home-step {
+    min-width: 0;
+    height: 100%;
+}
+
+/* 4. TENTANG KAMI: ILUSTRASI DAN TEKS */
+.bc-home-wrap .home-about {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: clamp(35px, 6vw, 85px);
+}
+
+.bc-home-wrap .about-visual,
+.bc-home-wrap .about-content {
+    min-width: 0;
+}
+
+/* 5. TABLET DAN LAPTOP KECIL */
+@media (max-width: 960px) {
+    .bc-home-wrap .home-hero {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+        gap: 30px;
+    }
+
+    .bc-home-wrap .home-category-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bc-home-wrap .home-steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bc-home-wrap .home-about {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+    }
+}
+
+/* 6. HANDPHONE */
+@media (max-width: 640px) {
+    .bc-home-wrap .home-hero {
+        grid-template-columns: 1fr;
+        gap: 32px;
+        padding: 45px 20px 55px;
+    }
+
+    .bc-home-wrap .home-hero-content {
+        order: 1;
+    }
+
+    .bc-home-wrap .home-hero-visual {
+        order: 2;
+    }
+
+    .bc-home-wrap .hero-bouquet-photo {
+        height: 340px;
+    }
+
+    .bc-home-wrap .home-category-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .bc-home-wrap .home-steps {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .bc-home-wrap .home-about {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+}
+
+
+/* =========================================================
+   BLOOMCRAFT — PREMIUM RADIAL NAVIGATION
+   Beranda: tombol di bawah teks ajakan
+   Halaman lain: tombol di kanan atas
+   Panel menu: selalu utuh dan responsif di tengah layar
+========================================================= */
+
+/* NAVBAR PREMIUM */
+.bc-navbar-premium {
+    position: relative;
+    z-index: 1000;
+    width: 100%;
+    min-height: 86px;
+    padding: 0;
+    background: rgba(255, 249, 246, 0.94);
+    border-bottom: 1px solid rgba(139, 30, 30, 0.09);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+.bc-navbar-inner {
+    width: min(100% - 64px, 1440px);
+    min-height: 86px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.bc-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: #511010;
+    text-decoration: none;
+}
+
+.bc-brand-icon {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #8B1E1E;
+    color: #FFF9F6;
+    font-size: 19px;
+    box-shadow: 0 7px 20px rgba(81, 16, 16, .16);
+    transition: transform .35s ease, background .35s ease;
+}
+
+.bc-brand:hover .bc-brand-icon {
+    transform: rotate(-12deg) scale(1.06);
+    background: #C74D4D;
+}
+
+.bc-brand-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.bc-brand-text strong {
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 25px;
+    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: -.5px;
+}
+
+.bc-brand-text small {
+    font-family: "DM Sans", Arial, sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: #C74D4D;
+}
+
+.bc-navbar-caption {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #8B1E1E;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.bc-navbar-caption i {
+    color: #C74D4D;
+    font-size: 13px;
+}
+
+/* SKELETON NAVBAR */
+.bc-navbar-premium .bc-nav-skeleton {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    background: #FFF9F6;
+}
+
+.bc-navbar-premium .bc-nav-skeleton.is-active {
+    display: flex;
+}
+
+.bc-navbar-premium .bc-nav-skel-logo {
+    width: 150px;
+    height: 35px;
+    border-radius: 20px;
+}
+
+.bc-navbar-premium .bc-nav-skel-links {
+    display: flex;
+    gap: 12px;
+}
+
+.bc-navbar-premium .bc-nav-skel-pill {
+    width: 75px;
+    height: 28px;
+    border-radius: 20px;
+}
+
+/* =====================================================
+   RADIAL NAVIGATION CONTAINER
+===================================================== */
+
+.bc-radial-navigation {
+    position: fixed;
+    top: 50%;
+    right: 30px;
+    width: 66px;
+    height: 66px;
+    z-index: 2000;
+    transform: translateY(-50%);
+}
+
+/* TOMBOL MENU */
+.bc-radial-toggle {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: 2003;
+    width: 66px;
+    height: 66px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, .38);
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: #FFF9F6;
+    background: linear-gradient(145deg, #C74D4D, #8B1E1E 70%, #511010);
+    box-shadow:
+        0 10px 30px rgba(81, 16, 16, .28),
+        inset 0 1px 2px rgba(255, 255, 255, .3);
+    cursor: pointer;
+    transition: transform .35s ease, box-shadow .35s ease;
+}
+
+.bc-radial-toggle:hover {
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 15px 35px rgba(81, 16, 16, .34);
+}
+
+.bc-radial-toggle-icon {
+    font-size: 22px;
+    line-height: 1;
+    transition: transform .4s ease;
+}
+
+.bc-radial-toggle-label {
+    font-family: "DM Sans", sans-serif;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+}
+
+.bc-radial-navigation.is-open .bc-radial-toggle-icon {
+    transform: rotate(135deg);
+}
+
+/* =====================================================
+   PANEL RADIAL
+   Panel berada di tengah viewport agar tidak terpotong
+===================================================== */
+
+.bc-radial-menu {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    z-index: 2002;
+
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+
+    pointer-events: none;
+    opacity: 0;
+
+    transform: translate(-50%, -50%) scale(.55) rotate(-18deg);
+    transform-origin: center;
+
+    transition:
+        opacity .35s ease,
+        transform .45s cubic-bezier(.2, .8, .2, 1);
+}
+
+.bc-radial-navigation.is-open .bc-radial-menu {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, -50%) scale(1) rotate(0);
+}
+
+/* =====================================================
+   ITEM MENU
+===================================================== */
+
+.bc-radial-item {
+    position: absolute;
+    left: 150px;
+    top: 150px;
+
+    width: 48px;
+    height: 48px;
+
+    display: grid;
+    place-items: center;
+
+    border: 1px solid rgba(139, 30, 30, .12);
+    border-radius: 50%;
+
+    color: #8B1E1E;
+    background: #FFF9F6;
+
+    box-shadow: 0 7px 22px rgba(81, 16, 16, .13);
+    text-decoration: none;
+    font-size: 17px;
+
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(.2);
+
+    transition:
+        left .45s cubic-bezier(.2, .8, .2, 1),
+        top .45s cubic-bezier(.2, .8, .2, 1),
+        opacity .25s ease,
+        transform .4s cubic-bezier(.2, .8, .2, 1),
+        color .25s ease,
+        background .25s ease,
+        box-shadow .25s ease;
+
+    transition-delay: calc(var(--radial-index) * 25ms);
+}
+
+.bc-radial-navigation.is-open .bc-radial-item {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.bc-radial-item:hover {
+    color: #FFF9F6;
+    background: #8B1E1E;
+    box-shadow: 0 10px 25px rgba(81, 16, 16, .24);
+    z-index: 5;
+}
+
+/* DELAPAN POSISI ITEM MEMBENTUK LINGKARAN */
+
+.bc-radial-item:nth-child(1) {
+    left: 150px;
+    top: 45px;
+}
+
+.bc-radial-item:nth-child(2) {
+    left: 224px;
+    top: 76px;
+}
+
+.bc-radial-item:nth-child(3) {
+    left: 255px;
+    top: 150px;
+}
+
+.bc-radial-item:nth-child(4) {
+    left: 224px;
+    top: 224px;
+}
+
+.bc-radial-item:nth-child(5) {
+    left: 150px;
+    top: 255px;
+}
+
+.bc-radial-item:nth-child(6) {
+    left: 76px;
+    top: 224px;
+}
+
+.bc-radial-item:nth-child(7) {
+    left: 45px;
+    top: 150px;
+}
+
+.bc-radial-item:nth-child(8) {
+    left: 76px;
+    top: 76px;
+}
+
+/* TOOLTIP */
+.bc-radial-tooltip {
+    position: absolute;
+    right: 58px;
+    top: 50%;
+    padding: 7px 11px;
+    border-radius: 7px;
+    color: #FFF9F6;
+    background: #511010;
+    font-family: "DM Sans", sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(5px, -50%);
+    transition: opacity .2s ease, transform .2s ease;
+}
+
+.bc-radial-item:hover .bc-radial-tooltip,
+.bc-radial-item:focus-visible .bc-radial-tooltip {
+    opacity: 1;
+    transform: translate(0, -50%);
+}
+
+/* BADGE KERANJANG */
+.bc-radial-cart-count {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 4px;
+    display: grid;
+    place-items: center;
+    border: 2px solid #FFF9F6;
+    border-radius: 20px;
+    color: #FFF;
+    background: #C74D4D;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+/* OVERLAY */
+.bc-radial-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1999;
+    background: rgba(42, 13, 13, .18);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .3s ease, visibility .3s ease;
+}
+
+.bc-radial-navigation.is-open ~ .bc-radial-overlay {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* TOAST */
+.bc-nav-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    z-index: 3000;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 19px;
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 30px;
+    color: #FFF9F6;
+    background: #511010;
+    box-shadow: 0 10px 30px rgba(81, 16, 16, .2);
+    font-family: "DM Sans", sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 15px);
+    transition: .3s ease;
+    pointer-events: none;
+}
+
+.bc-nav-toast.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
+
+.bc-nav-toast > span:first-child {
+    color: #F3B8B8;
+    font-size: 17px;
+}
+
+/* FOKUS KEYBOARD */
+.bc-radial-toggle:focus-visible,
+.bc-radial-item:focus-visible,
+.bc-brand:focus-visible {
+    outline: 3px solid #C74D4D;
+    outline-offset: 4px;
+}
+
+/* =====================================================
+   AJAKAN NAVIGASI BERANDA
+===================================================== */
+
+.bc-hero-navigation-prompt {
+    margin-top: 30px;
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.bc-hero-navigation-label {
+    font-family: "DM Sans", sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    color: #8B1E1E;
+}
+
+.bc-hero-navigation-prompt h2 {
+    margin: 3px 0;
+    font-family: "Cormorant Garamond", serif;
+    font-size: clamp(25px, 2.5vw, 34px);
+    font-weight: 700;
+    line-height: 1.15;
+    color: #511010;
+}
+
+.bc-hero-navigation-prompt h2 span {
+    display: block;
+    color: #A63838;
+    font-style: italic;
+}
+
+.bc-hero-navigation-prompt > p {
+    margin: 0;
+    max-width: 410px;
+    font-family: "DM Sans", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.85;
+    color: #684747;
+}
+
+.bc-hero-navigation-slot {
+    position: relative;
+    width: 100%;
+    min-height: 90px;
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    overflow: visible;
+}
+
+/* BERANDA: TOMBOL MENU DI BAWAH TEKS */
+.bc-radial-navigation.is-home-placement {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    width: 66px;
+    height: 66px;
+    margin: 0;
+    transform: none;
+    z-index: 2000;
+}
+
+/* HALAMAN LAIN: TOMBOL MENU KANAN ATAS */
+.bc-radial-navigation.is-other-placement {
+    position: fixed;
+    top: 105px;
+    right: 30px;
+    bottom: auto;
+    left: auto;
+    width: 66px;
+    height: 66px;
+    transform: none;
+    z-index: 2000;
+}
+
+/* =====================================================
+   RESPONSIVE TABLET
+===================================================== */
+
+@media (max-width: 768px) {
+    .bc-navbar-inner {
+        width: calc(100% - 36px);
+    }
+
+    .bc-navbar-caption {
+        font-size: 8px;
+        letter-spacing: 1px;
+    }
+
+    .bc-radial-navigation.is-other-placement {
+        top: 92px;
+        right: 16px;
+    }
+
+    .bc-radial-menu {
+        width: 280px;
+        height: 280px;
+    }
+
+    .bc-radial-item:nth-child(1) {
+        left: 140px;
+        top: 42px;
+    }
+
+    .bc-radial-item:nth-child(2) {
+        left: 209px;
+        top: 71px;
+    }
+
+    .bc-radial-item:nth-child(3) {
+        left: 238px;
+        top: 140px;
+    }
+
+    .bc-radial-item:nth-child(4) {
+        left: 209px;
+        top: 209px;
+    }
+
+    .bc-radial-item:nth-child(5) {
+        left: 140px;
+        top: 238px;
+    }
+
+    .bc-radial-item:nth-child(6) {
+        left: 71px;
+        top: 209px;
+    }
+
+    .bc-radial-item:nth-child(7) {
+        left: 42px;
+        top: 140px;
+    }
+
+    .bc-radial-item:nth-child(8) {
+        left: 71px;
+        top: 71px;
+    }
+}
+
+/* =====================================================
+   RESPONSIVE HANDPHONE
+===================================================== */
+
+@media (max-width: 480px) {
+    .bc-navbar-premium,
+    .bc-navbar-inner {
+        min-height: 74px;
+    }
+
+    .bc-brand-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 17px;
+    }
+
+    .bc-brand-text strong {
+        font-size: 22px;
+    }
+
+    .bc-navbar-caption {
+        display: none;
+    }
+
+    .bc-radial-navigation.is-other-placement {
+        top: 88px;
+        right: 12px;
+    }
+
+    .bc-radial-menu {
+        width: 250px;
+        height: 250px;
+    }
+
+    .bc-radial-item {
+        width: 42px;
+        height: 42px;
+        font-size: 15px;
+    }
+
+    .bc-radial-item:nth-child(1) {
+        left: 125px;
+        top: 38px;
+    }
+
+    .bc-radial-item:nth-child(2) {
+        left: 187px;
+        top: 63px;
+    }
+
+    .bc-radial-item:nth-child(3) {
+        left: 212px;
+        top: 125px;
+    }
+
+    .bc-radial-item:nth-child(4) {
+        left: 187px;
+        top: 187px;
+    }
+
+    .bc-radial-item:nth-child(5) {
+        left: 125px;
+        top: 212px;
+    }
+
+    .bc-radial-item:nth-child(6) {
+        left: 63px;
+        top: 187px;
+    }
+
+    .bc-radial-item:nth-child(7) {
+        left: 38px;
+        top: 125px;
+    }
+
+    .bc-radial-item:nth-child(8) {
+        left: 63px;
+        top: 63px;
+    }
+
+    .bc-hero-navigation-prompt {
+        margin-top: 24px;
+        gap: 9px;
+    }
+
+    .bc-hero-navigation-label {
+        font-size: 9px;
+        letter-spacing: 2px;
+    }
+
+    .bc-hero-navigation-prompt h2 {
+        font-size: 27px;
+    }
+
+    .bc-hero-navigation-prompt > p {
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    .bc-hero-navigation-slot {
+        min-height: 80px;
+    }
+
+    .bc-nav-toast {
+        bottom: 18px;
+        max-width: calc(100% - 110px);
+        white-space: nowrap;
+        font-size: 11px;
+    }
+}
+
+/* HP SANGAT KECIL */
+@media (max-width: 360px) {
+    .bc-radial-menu {
+        width: 230px;
+        height: 230px;
+    }
+
+    .bc-radial-item {
+        width: 38px;
+        height: 38px;
+        font-size: 14px;
+    }
+
+    .bc-radial-item:nth-child(1) {
+        left: 115px;
+        top: 35px;
+    }
+
+    .bc-radial-item:nth-child(2) {
+        left: 172px;
+        top: 58px;
+    }
+
+    .bc-radial-item:nth-child(3) {
+        left: 195px;
+        top: 115px;
+    }
+
+    .bc-radial-item:nth-child(4) {
+        left: 172px;
+        top: 172px;
+    }
+
+    .bc-radial-item:nth-child(5) {
+        left: 115px;
+        top: 195px;
+    }
+
+    .bc-radial-item:nth-child(6) {
+        left: 58px;
+        top: 172px;
+    }
+
+    .bc-radial-item:nth-child(7) {
+        left: 35px;
+        top: 115px;
+    }
+
+    .bc-radial-item:nth-child(8) {
+        left: 58px;
+        top: 58px;
+    }
+}
+
+/* REDUCED MOTION */
+@media (prefers-reduced-motion: reduce) {
+    .bc-radial-menu,
+    .bc-radial-item,
+    .bc-radial-toggle,
+    .bc-radial-overlay,
+    .bc-radial-tooltip,
+    .bc-nav-toast,
+    .bc-brand-icon {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* =========================================================
+   BLOOMCRAFT - OUR COLLECTION
+   Warna, dekorasi, hover effect, dan animasi kategori
+   ========================================================= */
+
+.bc-home-wrap .home-collection {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-top: 100px;
+    padding-bottom: 110px;
+    background:
+        radial-gradient(
+            circle at 5% 15%,
+            rgba(244, 183, 183, 0.20),
+            transparent 28%
+        ),
+        radial-gradient(
+            circle at 95% 75%,
+            rgba(219, 194, 235, 0.24),
+            transparent 30%
+        ),
+        linear-gradient(
+            145deg,
+            #fffaf8 0%,
+            #fff4f1 48%,
+            #fff9f6 100%
+        );
+}
+
+/* Hiasan lingkaran di area koleksi */
+.bc-home-wrap .home-collection::before,
+.bc-home-wrap .home-collection::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    pointer-events: none;
+    filter: blur(2px);
+}
+
+.bc-home-wrap .home-collection::before {
+    width: 230px;
+    height: 230px;
+    top: 100px;
+    left: -110px;
+    background: rgba(231, 164, 164, 0.15);
+}
+
+.bc-home-wrap .home-collection::after {
+    width: 280px;
+    height: 280px;
+    right: -130px;
+    bottom: 40px;
+    background: rgba(199, 171, 220, 0.16);
+}
+
+/* Jarak antarkartu */
+.bc-home-wrap .home-category-grid {
+    position: relative;
+    z-index: 1;
+    gap: 28px;
+}
+
+/* Tampilan utama kartu */
+.bc-home-wrap .home-category-card {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border: 1px solid rgba(199, 77, 77, 0.12);
+    border-radius: 25px;
+    background: linear-gradient(
+        155deg,
+        #ffffff 0%,
+        #fff8f5 100%
+    );
+    box-shadow:
+        0 8px 25px rgba(105, 44, 44, 0.07),
+        0 2px 8px rgba(199, 77, 77, 0.04);
+    transform: translateY(0);
+    transition:
+        transform 0.45s cubic-bezier(.2, .8, .2, 1),
+        box-shadow 0.45s ease,
+        border-color 0.35s ease;
+    animation: bcCollectionEnter 0.75s ease both;
+}
+
+/* Animasi muncul secara berurutan */
+.bc-home-wrap .home-category-card:nth-child(1) {
+    animation-delay: 0.05s;
+}
+
+.bc-home-wrap .home-category-card:nth-child(2) {
+    animation-delay: 0.13s;
+}
+
+.bc-home-wrap .home-category-card:nth-child(3) {
+    animation-delay: 0.21s;
+}
+
+.bc-home-wrap .home-category-card:nth-child(4) {
+    animation-delay: 0.29s;
+}
+
+.bc-home-wrap .home-category-card:nth-child(5) {
+    animation-delay: 0.37s;
+}
+
+.bc-home-wrap .home-category-card:nth-child(6) {
+    animation-delay: 0.45s;
+}
+
+/* Efek saat kartu diarahkan kursor */
+.bc-home-wrap .home-category-card:hover {
+    transform: translateY(-10px);
+    border-color: rgba(199, 77, 77, 0.35);
+    box-shadow:
+        0 22px 42px rgba(105, 44, 44, 0.13),
+        0 8px 18px rgba(199, 77, 77, 0.10);
+}
+
+/* Area foto kategori */
+.bc-home-wrap .category-art {
+    position: relative;
+    min-height: 220px;
+    height: 220px;
+    padding: 0;
+    overflow: hidden;
+    isolation: isolate;
+    background: linear-gradient(
+        135deg,
+        #f8dada,
+        #f5e6e7,
+        #f9e9d8
+    );
+}
+
+/* Warna latar berbeda untuk setiap kategori */
+.bc-home-wrap .home-category-card:nth-child(1) .category-art {
+    background: linear-gradient(135deg, #f6cfd4, #fbe9e8);
+}
+
+.bc-home-wrap .home-category-card:nth-child(2) .category-art {
+    background: linear-gradient(135deg, #f3d8ad, #fff0d6);
+}
+
+.bc-home-wrap .home-category-card:nth-child(3) .category-art {
+    background: linear-gradient(135deg, #f5d5c5, #ffece0);
+}
+
+.bc-home-wrap .home-category-card:nth-child(4) .category-art {
+    background: linear-gradient(135deg, #e7d6ef, #f7eafa);
+}
+
+.bc-home-wrap .home-category-card:nth-child(5) .category-art {
+    background: linear-gradient(135deg, #d8e9dc, #eff6e9);
+}
+
+.bc-home-wrap .home-category-card:nth-child(6) .category-art {
+    background: linear-gradient(135deg, #f4d8df, #f8e8ef);
+}
+
+/* Foto memenuhi area gambar */
+.bc-home-wrap .category-photo {
+    position: relative;
+    z-index: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transform: scale(1);
+    transition: transform 0.8s cubic-bezier(.2, .7, .2, 1);
+}
+
+/* Foto sedikit membesar saat hover */
+.bc-home-wrap .home-category-card:hover .category-photo {
+    transform: scale(1.09);
+}
+
+/* Lapisan gradasi di atas foto */
+.bc-home-wrap .category-art::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+        180deg,
+        rgba(45, 15, 25, 0.02) 35%,
+        rgba(45, 15, 25, 0.30) 100%
+    );
+    opacity: 0.75;
+    transition: opacity 0.4s ease;
+}
+
+.bc-home-wrap .home-category-card:hover .category-art::after {
+    opacity: 1;
+}
+
+/* Hiasan lingkaran transparan */
+.bc-home-wrap .category-art::before {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    width: 95px;
+    height: 95px;
+    right: -35px;
+    top: -40px;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 50%;
+    pointer-events: none;
+    transition:
+        transform 0.6s ease,
+        opacity 0.4s ease;
+}
+
+.bc-home-wrap .home-category-card:hover .category-art::before {
+    transform: scale(1.7);
+}
+
+/* Label nomor kategori */
+.bc-home-wrap .category-art small {
+    position: absolute;
+    z-index: 3;
+    top: 17px;
+    left: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 43px;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 30px;
+    color: #ffffff;
+    background: rgba(81, 16, 16, 0.60);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-family: "DM Sans", sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    box-shadow: 0 4px 14px rgba(45, 15, 25, 0.12);
+    transition:
+        background 0.35s ease,
+        transform 0.35s ease;
+}
+
+.bc-home-wrap .home-category-card:hover .category-art small {
+    background: #8b1e1e;
+    transform: translateY(-3px);
+}
+
+/* Isi kartu */
+.bc-home-wrap .category-card-content {
+    position: relative;
+    z-index: 2;
+    padding: 25px 25px 28px;
+    background: linear-gradient(
+        180deg,
+        #ffffff 0%,
+        #fff9f6 100%
+    );
+}
+
+/* Garis dekoratif pada bagian bawah isi kartu */
+.bc-home-wrap .category-card-content::after {
+    content: "";
+    display: block;
+    width: 35px;
+    height: 3px;
+    margin-top: 18px;
+    border-radius: 10px;
+    background: linear-gradient(
+        90deg,
+        #c74d4d,
+        #e8a6a6,
+        #e8c6df
+    );
+    transition: width 0.4s ease;
+}
+
+.bc-home-wrap .home-category-card:hover
+.category-card-content::after {
+    width: 75px;
+}
+
+/* Animasi kemunculan kartu */
+@keyframes bcCollectionEnter {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsif tablet */
+@media (max-width: 960px) {
+    .bc-home-wrap .category-art {
+        height: 195px;
+        min-height: 195px;
+    }
+
+    .bc-home-wrap .category-card-content {
+        padding: 22px;
+    }
+}
+
+/* Responsif HP */
+@media (max-width: 640px) {
+    .bc-home-wrap .home-collection {
+        padding-top: 70px;
+        padding-bottom: 75px;
+    }
+
+    .bc-home-wrap .home-category-grid {
+        gap: 20px;
+    }
+
+    .bc-home-wrap .category-art {
+        height: 225px;
+        min-height: 225px;
+    }
+
+    .bc-home-wrap .category-card-content {
+        padding: 21px;
+    }
+
+    .bc-home-wrap .home-category-card:hover {
+        transform: translateY(-5px);
+    }
+}
+
+/* Menghormati pengaturan pengurangan animasi */
+@media (prefers-reduced-motion: reduce) {
+    .bc-home-wrap .home-category-card {
+        animation: none;
+        transition: none;
+    }
+
+    .bc-home-wrap .category-photo,
+    .bc-home-wrap .category-art::before,
+    .bc-home-wrap .category-art small {
+        transition: none;
+    }
+}
+
+/* =========================================================
+   BLOOMCRAFT - PENYEMPURNAAN ISI KARTU OUR COLLECTION
+   Fokus: label, judul, deskripsi, dan tombol kategori
+   ========================================================= */
+
+/* Hilangkan garis bawah bawaan tautan pada seluruh isi kartu */
+.bc-home-wrap .home-category-card,
+.bc-home-wrap .home-category-card:hover,
+.bc-home-wrap .home-category-card:focus {
+    text-decoration: none !important;
+}
+
+.bc-home-wrap .home-category-card .category-card-content,
+.bc-home-wrap .home-category-card .category-card-content * {
+    text-decoration: none !important;
+}
+
+/* Area isi kartu */
+.bc-home-wrap .home-category-card .category-card-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex: 1;
+    min-height: 220px;
+    padding: 25px 26px 24px;
+    background:
+        radial-gradient(
+            circle at 100% 0%,
+            rgba(244, 205, 210, 0.30),
+            transparent 45%
+        ),
+        linear-gradient(
+            145deg,
+            #ffffff 0%,
+            #fffaf7 65%,
+            #fff2ef 100%
+        );
+}
+
+/* Label kecil di atas judul */
+.bc-home-wrap .home-category-card .category-small-label {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 12px;
+    padding: 7px 11px;
+    border: 1px solid rgba(199, 77, 77, 0.14);
+    border-radius: 30px;
+    color: #a34550;
+    background: #fff0ef;
+    font-family: "DM Sans", sans-serif;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    line-height: 1.4;
+}
+
+/* Variasi warna label */
+.bc-home-wrap .category-money .category-small-label {
+    color: #9a6b2f;
+    background: #fff4df;
+}
+
+.bc-home-wrap .category-snack .category-small-label {
+    color: #b66b42;
+    background: #fff0e5;
+}
+
+.bc-home-wrap .category-gift .category-small-label {
+    color: #89639c;
+    background: #f5edfa;
+}
+
+.bc-home-wrap .category-artificial .category-small-label {
+    color: #547b62;
+    background: #edf6ed;
+}
+
+.bc-home-wrap .category-custom .category-small-label {
+    color: #a34f70;
+    background: #fcecf2;
+}
+
+/* Judul kategori */
+.bc-home-wrap .home-category-card .category-card-content h3 {
+    margin: 0 0 13px;
+    color: #511010;
+    font-family: "Playfair Display", serif;
+    font-size: clamp(21px, 2vw, 25px);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.5px;
+    transition: color 0.3s ease;
+}
+
+.bc-home-wrap .home-category-card:hover .category-card-content h3 {
+    color: #c74d4d;
+}
+
+/* Deskripsi kategori */
+.bc-home-wrap .home-category-card .category-card-content p {
+    margin: 0 0 23px;
+    color: #806666;
+    font-family: "DM Sans", sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.85;
+    letter-spacing: 0.05px;
+}
+
+/* Tombol lihat kategori */
+.bc-home-wrap .home-category-card .category-explore {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: auto;
+    padding: 10px 16px;
+    border: 1px solid rgba(199, 77, 77, 0.20);
+    border-radius: 30px;
+    color: #8b1e1e;
+    background: #fff0ef;
+    font-family: "DM Sans", sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    line-height: 1.4;
+    transition:
+        color 0.3s ease,
+        background 0.3s ease,
+        border-color 0.3s ease,
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+/* Ikon panah */
+.bc-home-wrap .home-category-card .category-explore i {
+    font-size: 11px;
+    transition: transform 0.3s ease;
+}
+
+/* Efek hover tombol */
+.bc-home-wrap .home-category-card:hover .category-explore {
+    color: #ffffff;
+    background: linear-gradient(135deg, #c74d4d, #8b1e1e);
+    border-color: transparent;
+    transform: translateY(-2px);
+    box-shadow: 0 7px 16px rgba(139, 30, 30, 0.18);
+}
+
+.bc-home-wrap .home-category-card:hover .category-explore i {
+    transform: translateX(4px);
+}
+
+/* Variasi warna tombol berdasarkan kategori */
+.bc-home-wrap .category-money:hover .category-explore {
+    background: linear-gradient(135deg, #c99a53, #9a6b2f);
+}
+
+.bc-home-wrap .category-gift:hover .category-explore {
+    background: linear-gradient(135deg, #ad88c3, #79518f);
+}
+
+.bc-home-wrap .category-artificial:hover .category-explore {
+    background: linear-gradient(135deg, #83a98b, #547b62);
+}
+
+/* Efek fokus untuk navigasi keyboard */
+.bc-home-wrap .home-category-card:focus-visible {
+    outline: 3px solid rgba(199, 77, 77, 0.55);
+    outline-offset: 5px;
+}
+
+/* Penyesuaian layar HP */
+@media (max-width: 640px) {
+    .bc-home-wrap .home-category-card .category-card-content {
+        min-height: 205px;
+        padding: 22px;
+    }
+
+    .bc-home-wrap .home-category-card .category-card-content h3 {
+        font-size: 23px;
+    }
+
+    .bc-home-wrap .home-category-card .category-card-content p {
+        font-size: 13px;
+    }
+}
+/* =========================================================
+   BLOOMCRAFT — VISUAL UPGRADE BERANDA & FOOTER
+   Fokus tampilan saja.
+   Tidak mengubah fungsi, tautan, PHP, atau JavaScript.
+========================================================= */
+
+/* =========================================================
+   01. PENYEMPURNAAN HERO BERANDA
+========================================================= */
+
+.bc-home-wrap {
+    background:
+        radial-gradient(
+            ellipse at 8% 8%,
+            rgba(235, 190, 190, .28),
+            transparent 32%
+        ),
+        radial-gradient(
+            ellipse at 92% 42%,
+            rgba(226, 204, 218, .20),
+            transparent 30%
+        ),
+        #fffaf7;
+}
+
+.bc-home-wrap .home-hero {
+    position: relative;
+    isolation: isolate;
+    min-height: 650px;
+    padding-top: clamp(65px, 8vw, 115px);
+    padding-bottom: clamp(65px, 8vw, 115px);
+}
+
+.bc-home-wrap .home-hero::before {
+    content: "✿";
+    position: absolute;
+    z-index: -1;
+    top: 45px;
+    left: 3%;
+    color: rgba(199, 77, 77, .10);
+    font-size: clamp(100px, 16vw, 210px);
+    line-height: 1;
+    transform: rotate(-18deg);
+    pointer-events: none;
+}
+
+.bc-home-wrap .home-hero-content {
+    position: relative;
+    padding: clamp(35px, 5vw, 65px);
+    border: 1px solid rgba(173, 104, 104, .15);
+    border-radius: 4px 35px 4px 35px;
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255, 255, 255, .96),
+            rgba(252, 233, 233, .82)
+        );
+    box-shadow:
+        0 25px 65px rgba(81, 16, 16, .075),
+        inset 0 0 35px rgba(255, 255, 255, .55);
+}
+
+.bc-home-wrap .home-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 15px;
+    border: 1px solid rgba(139, 30, 30, .13);
+    border-radius: 40px;
+    background: rgba(255, 255, 255, .72);
+}
+
+.bc-home-wrap .home-hero-content h1 {
+    font-size: clamp(42px, 5.2vw, 72px);
+    line-height: 1.08;
+    letter-spacing: -2px;
+}
+
+.bc-home-wrap .home-hero-content h1 span {
+    margin-top: 7px;
+    color: #a83c4c;
+    text-shadow: 0 8px 25px rgba(168, 60, 76, .10);
+}
+
+.bc-home-wrap .home-hero-content > p {
+    max-width: 450px;
+    font-size: 14px;
+    line-height: 2;
+}
+
+/* Foto hero */
+
+.bc-home-wrap .home-hero-visual {
+    position: relative;
+    padding: 12px;
+}
+
+.bc-home-wrap .hero-image-frame {
+    position: relative;
+    padding: 13px 13px 20px;
+    border: 1px solid rgba(255, 255, 255, .9);
+    border-radius: 180px 180px 24px 24px;
+    background: #fff;
+    box-shadow:
+        0 30px 70px rgba(81, 16, 16, .15),
+        0 5px 18px rgba(81, 16, 16, .05);
+    transform: rotate(1.2deg);
+    transition: transform .5s ease, box-shadow .5s ease;
+}
+
+.bc-home-wrap .hero-image-frame:hover {
+    transform: rotate(0deg) translateY(-6px);
+    box-shadow: 0 35px 80px rgba(81, 16, 16, .19);
+}
+
+.bc-home-wrap .hero-bouquet-photo {
+    height: clamp(400px, 43vw, 560px);
+    border-radius: 170px 170px 16px 16px;
+}
+
+.bc-home-wrap .hero-image-caption {
+    padding: 22px 14px 5px;
+    text-align: center;
+}
+
+.bc-home-wrap .hero-image-caption strong {
+    font-size: 23px;
+}
+
+/* Hiasan di sekitar foto */
+
+.bc-home-wrap .hero-image-decoration {
+    position: absolute;
+    top: 35px;
+    left: 25px;
+    z-index: 3;
+    color: #fff;
+    font-size: 30px;
+    text-shadow: 0 2px 12px rgba(81, 16, 16, .35);
+}
+
+.bc-home-wrap .hero-floating-card {
+    position: absolute;
+    right: -18px;
+    bottom: 65px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 16px 21px;
+    border: 1px solid rgba(255, 255, 255, .85);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, .94);
+    box-shadow: 0 15px 40px rgba(81, 16, 16, .13);
+    backdrop-filter: blur(12px);
+}
+
+.bc-home-wrap .hero-floating-card > i {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    color: #fff;
+    background: linear-gradient(145deg, #d77b85, #8b1e1e);
+    font-size: 17px;
+}
+
+.bc-home-wrap .hero-floating-card strong {
+    display: block;
+    color: #511010;
+    font-family: var(--bc-font-heading);
+    font-size: 15px;
+}
+
+.bc-home-wrap .hero-floating-card small {
+    color: #927777;
+    font-size: 10px;
+}
+
+/* Ajakan di dalam hero */
+
+.bc-home-wrap .bc-hero-navigation-prompt {
+    margin-top: 35px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(139, 30, 30, .13);
+}
+
+.bc-home-wrap .bc-hero-navigation-prompt h2 {
+    font-size: 27px;
+}
+
+/* =========================================================
+   02. BAGIAN CARA PEMESANAN
+========================================================= */
+
+.bc-home-wrap .home-howto {
+    position: relative;
+    isolation: isolate;
+    background:
+        radial-gradient(
+            circle at 90% 10%,
+            rgba(230, 194, 204, .22),
+            transparent 28%
+        ),
+        linear-gradient(180deg, #fff8f5, #fffdfb);
+}
+
+.bc-home-wrap .home-howto::before {
+    content: "BLOOMCRAFT";
+    position: absolute;
+    z-index: -1;
+    right: 3%;
+    bottom: 10%;
+    color: rgba(139, 30, 30, .035);
+    font-family: var(--bc-font-heading);
+    font-size: clamp(45px, 9vw, 120px);
+    font-weight: 700;
+    letter-spacing: 8px;
+    pointer-events: none;
+}
+
+.bc-home-wrap .home-step {
+    position: relative;
+    overflow: hidden;
+    padding: 30px 25px;
+    border: 1px solid rgba(173, 104, 104, .13);
+    border-radius: 8px 25px 8px 25px;
+    background: rgba(255, 255, 255, .92);
+    box-shadow: 0 12px 35px rgba(81, 16, 16, .055);
+    transition:
+        transform .35s ease,
+        box-shadow .35s ease,
+        border-color .35s ease;
+}
+
+.bc-home-wrap .home-step::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, #8b1e1e, #d99b9b, #ead6b5);
+    transform: scaleX(.25);
+    transform-origin: left;
+    transition: transform .4s ease;
+}
+
+.bc-home-wrap .home-step:hover {
+    transform: translateY(-8px);
+    border-color: rgba(199, 77, 77, .28);
+    box-shadow: 0 22px 45px rgba(81, 16, 16, .11);
+}
+
+.bc-home-wrap .home-step:hover::after {
+    transform: scaleX(1);
+}
+
+.bc-home-wrap .step-number {
+    color: #bd7777;
+    font-size: 22px;
+}
+
+.bc-home-wrap .step-icon {
+    display: grid;
+    place-items: center;
+    width: 55px;
+    height: 55px;
+    border: 1px solid rgba(199, 77, 77, .12);
+    border-radius: 18px;
+    color: #8b1e1e;
+    background: #fff0ed;
+}
+
+/* =========================================================
+   03. BAGIAN TENTANG BLOOMCRAFT
+========================================================= */
+
+.bc-home-wrap .home-about {
+    position: relative;
+    padding-top: 110px;
+    padding-bottom: 110px;
+}
+
+.bc-home-wrap .about-content {
+    position: relative;
+}
+
+.bc-home-wrap .about-content h2 {
+    font-size: clamp(38px, 4.5vw, 58px);
+    line-height: 1.12;
+}
+
+.bc-home-wrap .about-content p {
+    font-size: 14px;
+    line-height: 2;
+}
+
+.bc-home-wrap .about-divider {
+    width: 65px;
+    height: 2px;
+    background: linear-gradient(90deg, #8b1e1e, #e7b8b8);
+}
+
+/* =========================================================
+   04. FOOTER PREMIUM BLOOMCRAFT
+========================================================= */
+
+footer.bc-footer {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin-top: 0;
+    padding: 0;
+    color: #fdf2ed;
+    background:
+        radial-gradient(
+            circle at 8% 15%,
+            rgba(205, 119, 119, .19),
+            transparent 28%
+        ),
+        radial-gradient(
+            circle at 95% 85%,
+            rgba(226, 184, 161, .12),
+            transparent 30%
+        ),
+        linear-gradient(
+            135deg,
+            #351010 0%,
+            #511010 48%,
+            #701e28 100%
+        );
+}
+
+/* Dekorasi bunga di latar footer */
+
+footer.bc-footer::before {
+    content: "✿";
+    position: absolute;
+    z-index: -1;
+    top: -75px;
+    right: 5%;
+    color: rgba(255, 231, 220, .055);
+    font-size: 260px;
+    line-height: 1;
+    transform: rotate(18deg);
+    pointer-events: none;
+}
+
+footer.bc-footer::after {
+    content: "❀";
+    position: absolute;
+    z-index: -1;
+    bottom: -100px;
+    left: 4%;
+    color: rgba(255, 231, 220, .045);
+    font-size: 280px;
+    line-height: 1;
+    pointer-events: none;
+}
+
+/* Area utama footer */
+
+footer.bc-footer .bc-footer-main {
+    position: relative;
+    z-index: 1;
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity .5s ease, transform .5s ease;
+}
+
+footer.bc-footer .bc-footer-main.is-loading {
+    opacity: 0;
+    transform: translateY(12px);
+}
+
+/* Grid footer */
+
+footer.bc-footer .container.footer-grid {
+    width: min(100% - 80px, 1250px);
+    max-width: 1250px;
+    margin: 0 auto;
+    padding: 85px 0 65px;
+    display: grid;
+    grid-template-columns: 1.25fr .8fr 1.1fr;
+    gap: clamp(35px, 6vw, 90px);
+}
+
+/* Kolom footer */
+
+footer.bc-footer .footer-col {
+    min-width: 0;
+}
+
+/* Identitas BloomCraft */
+
+footer.bc-footer .footer-brand h3 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 13px;
+    color: #fff9f4;
+    font-family: var(--bc-font-heading);
+    font-size: 34px;
+    font-weight: 600;
+    letter-spacing: -.7px;
+}
+
+footer.bc-footer .footer-brand h3 i {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid rgba(255, 235, 220, .35);
+    border-radius: 50%;
+    color: #511010;
+    background: #f3d8ca;
+    font-size: 19px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .15);
+}
+
+footer.bc-footer .footer-decoration {
+    margin: 10px 0 17px;
+    color: #e8b9a7;
+    font-size: 23px;
+}
+
+footer.bc-footer .footer-brand > p {
+    max-width: 370px;
+    margin: 0;
+    color: rgba(255, 242, 235, .75);
+    font-size: 13px;
+    line-height: 2;
+}
+
+/* Judul kolom */
+
+footer.bc-footer .footer-col h4 {
+    position: relative;
+    margin: 9px 0 27px;
+    padding-bottom: 15px;
+    color: #fff5ee;
+    font-family: var(--bc-font-heading);
+    font-size: 22px;
+    font-weight: 500;
+}
+
+footer.bc-footer .footer-col h4::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 42px;
+    height: 2px;
+    border-radius: 5px;
+    background: linear-gradient(90deg, #e7b89f, #bd7777);
+}
+
+/* Daftar tautan */
+
+footer.bc-footer .footer-col ul {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+footer.bc-footer .footer-col ul li {
+    margin: 0;
+    padding: 0;
+}
+
+footer.bc-footer .footer-col ul li a {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    color: rgba(255, 242, 235, .75);
+    font-size: 13px;
+    text-decoration: none;
+    transition: color .25s ease, transform .25s ease;
+}
+
+footer.bc-footer .footer-col ul li a i {
+    color: #dfa99a;
+    font-size: 11px;
+    transition: transform .25s ease;
+}
+
+footer.bc-footer .footer-col ul li a:hover {
+    color: #fff;
+    transform: translateX(5px);
+}
+
+footer.bc-footer .footer-col ul li a:hover i {
+    transform: translateX(3px);
+}
+
+/* Informasi kontak */
+
+footer.bc-footer .footer-col > p {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 0 0 19px;
+    color: rgba(255, 242, 235, .76);
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+footer.bc-footer .footer-col > p i {
+    flex: 0 0 18px;
+    margin-top: 4px;
+    color: #e4ad9b;
+    font-size: 15px;
+    text-align: center;
+}
+
+footer.bc-footer .footer-col > p.js-copy-contact {
+    cursor: pointer;
+    transition: color .25s ease;
+}
+
+footer.bc-footer .footer-col > p.js-copy-contact:hover,
+footer.bc-footer .footer-col > p.js-copy-contact.is-copied {
+    color: #fff;
+}
+
+/* Ikon sosial media */
+
+footer.bc-footer .footer-social {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+footer.bc-footer .footer-social a {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255, 237, 226, .24);
+    border-radius: 50%;
+    color: #f8dfd4;
+    background: rgba(255, 255, 255, .07);
+    font-size: 17px;
+    text-decoration: none;
+    transition:
+        color .3s ease,
+        background .3s ease,
+        transform .3s ease,
+        border-color .3s ease;
+}
+
+footer.bc-footer .footer-social a:hover {
+    color: #511010;
+    background: #f3d8ca;
+    border-color: #f3d8ca;
+    transform: translateY(-5px);
+}
+
+/* Garis pemisah dan copyright */
+
+footer.bc-footer .footer-bottom {
+    position: relative;
+    z-index: 1;
+    width: min(100% - 80px, 1250px);
+    margin: 0 auto;
+    padding: 25px 0 28px;
+    border-top: 1px solid rgba(255, 235, 220, .17);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+footer.bc-footer .footer-bottom p {
+    margin: 0;
+    color: rgba(255, 242, 235, .68);
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+footer.bc-footer .footer-bottom span {
+    color: #e8b9a7;
+    font-family: var(--bc-font-heading);
+    font-size: 15px;
+    font-style: italic;
+}
+
+/* Skeleton footer */
+
+footer.bc-footer .bc-footer-skeleton {
+    display: none;
+    width: min(100% - 80px, 1250px);
+    margin: 0 auto;
+    padding: 85px 0;
+    grid-template-columns: 1.25fr .8fr 1.1fr;
+    gap: 60px;
+}
+
+footer.bc-footer .bc-footer-skeleton.is-active {
+    display: grid;
+}
+
+footer.bc-footer .bc-footer-shimmer {
+    height: 13px;
+    margin-bottom: 17px;
+    border-radius: 20px;
+    background: linear-gradient(
+        90deg,
+        rgba(255,255,255,.07),
+        rgba(255,255,255,.17),
+        rgba(255,255,255,.07)
+    );
+    background-size: 200% 100%;
+    animation: bcFooterShimmer 1.5s linear infinite;
+}
+
+footer.bc-footer .bc-footer-shimmer.head {
+    width: 65%;
+    height: 25px;
+    margin-bottom: 28px;
+}
+
+footer.bc-footer .bc-footer-shimmer.wide {
+    width: 90%;
+}
+
+footer.bc-footer .bc-footer-shimmer.short {
+    width: 55%;
+}
+
+@keyframes bcFooterShimmer {
+    from { background-position: 100% 0; }
+    to { background-position: -100% 0; }
+}
+
+/* Toast footer */
+
+.bc-footer-toast {
+    border: 1px solid rgba(255, 255, 255, .15);
+    border-radius: 30px;
+    color: #fff8f3;
+    background: #511010;
+    box-shadow: 0 12px 35px rgba(41, 8, 8, .25);
+}
+
+/* =========================================================
+   05. RESPONSIVE BERANDA DAN FOOTER
+========================================================= */
+
+@media (max-width: 960px) {
+    .bc-home-wrap .home-hero {
+        min-height: auto;
+    }
+
+    .bc-home-wrap .hero-floating-card {
+        right: -5px;
+    }
+
+    footer.bc-footer .container.footer-grid {
+        width: calc(100% - 60px);
+        grid-template-columns: 1fr 1fr;
+        gap: 45px 35px;
+    }
+
+    footer.bc-footer .footer-brand {
+        grid-column: 1 / -1;
+        max-width: 550px;
+    }
+
+    footer.bc-footer .bc-footer-skeleton {
+        width: calc(100% - 60px);
+        grid-template-columns: 1fr 1fr;
+    }
+
+    footer.bc-footer .bc-footer-skel-col:first-child {
+        grid-column: 1 / -1;
+    }
+
+    footer.bc-footer .footer-bottom {
+        width: calc(100% - 60px);
+    }
+}
+
+@media (max-width: 600px) {
+    .bc-home-wrap .home-hero {
+        padding: 38px 18px 55px;
+    }
+
+    .bc-home-wrap .home-hero-content {
+        padding: 30px 23px;
+    }
+
+    .bc-home-wrap .home-hero-content h1 {
+        font-size: clamp(37px, 10vw, 46px);
+    }
+
+    .bc-home-wrap .home-hero-visual {
+        padding: 5px 10px;
+    }
+
+    .bc-home-wrap .hero-image-frame {
+        border-radius: 130px 130px 20px 20px;
+    }
+
+    .bc-home-wrap .hero-bouquet-photo {
+        height: 360px;
+        border-radius: 120px 120px 14px 14px;
+    }
+
+    .bc-home-wrap .hero-floating-card {
+        right: -3px;
+        bottom: 55px;
+        padding: 12px 15px;
+    }
+
+    .bc-home-wrap .hero-floating-card > i {
+        width: 36px;
+        height: 36px;
+    }
+
+    .bc-home-wrap .home-howto {
+        padding: 65px 20px;
+    }
+
+    .bc-home-wrap .home-about {
+        padding: 70px 20px;
+    }
+
+    footer.bc-footer .container.footer-grid {
+        width: calc(100% - 42px);
+        padding: 60px 0 40px;
+        grid-template-columns: 1fr;
+        gap: 38px;
+    }
+
+    footer.bc-footer .footer-brand {
+        grid-column: auto;
+    }
+
+    footer.bc-footer .footer-brand h3 {
+        font-size: 30px;
+    }
+
+    footer.bc-footer .footer-col h4 {
+        margin-bottom: 22px;
+        font-size: 21px;
+    }
+
+    footer.bc-footer .footer-bottom {
+        width: calc(100% - 42px);
+        padding: 22px 0 27px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    footer.bc-footer .bc-footer-skeleton {
+        width: calc(100% - 42px);
+        padding: 55px 0;
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    footer.bc-footer .bc-footer-skel-col:first-child {
+        grid-column: auto;
+    }
+}
+
+/* Kurangi animasi jika pengguna mengaktifkan reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+    footer.bc-footer .bc-footer-shimmer {
+        animation: none;
+    }
+
+    footer.bc-footer *,
+    .bc-home-wrap .home-step,
+    .bc-home-wrap .hero-image-frame {
+        transition: none !important;
+    }
+}
+
+/* =========================================================
+   BLOOMCRAFT - CUSTOMER SCROLL & ANIMATION UPGRADE
+   Fokus: tombol scroll turun untuk halaman pelanggan
+========================================================= */
+
+/* TOMBOL SCROLL KE BAWAH */
+.bc-scroll-down {
+    position: fixed;
+    right: 26px;
+    bottom: 88px;
+    z-index: 9997;
+
+    width: 48px;
+    height: 48px;
+
+    display: grid;
+    place-items: center;
+
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 50%;
+
+    color: #fff9f4;
+    background: linear-gradient(145deg, #c87979, #8b1e1e);
+
+    font-size: 17px;
+    cursor: pointer;
+
+    box-shadow:
+        0 8px 22px rgba(81, 16, 16, 0.20),
+        inset 0 1px 2px rgba(255, 255, 255, 0.25);
+
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+
+    transition:
+        opacity .3s ease,
+        visibility .3s ease,
+        transform .3s ease,
+        box-shadow .3s ease,
+        background .3s ease;
+
+    animation: bcDownFloat 2.2s ease-in-out infinite;
+}
+
+.bc-scroll-down:hover {
+    background: linear-gradient(145deg, #a83c4c, #511010);
+    box-shadow: 0 12px 28px rgba(81, 16, 16, .28);
+    transform: translateY(-4px);
+}
+
+.bc-scroll-down:active {
+    transform: scale(.94);
+}
+
+.bc-scroll-down.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(12px);
+    animation: none;
+}
+
+.bc-scroll-down:focus-visible {
+    outline: 3px solid rgba(199, 77, 77, .35);
+    outline-offset: 5px;
+}
+
+@keyframes bcDownFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(6px);
+    }
+}
+
+/* ANIMASI KEMUNCULAN ELEMEN SAAT SCROLL */
+.bc-home-wrap .bc-scroll-reveal {
+    opacity: 0;
+    transform: translateY(35px);
+    transition:
+        opacity .75s ease,
+        transform .75s cubic-bezier(.2, .7, .2, 1);
+}
+
+.bc-home-wrap .bc-scroll-reveal.bc-is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* KARTU KATEGORI */
+.bc-home-wrap .home-category-card.bc-scroll-reveal {
+    transition:
+        opacity .7s ease,
+        transform .7s cubic-bezier(.2, .7, .2, 1),
+        box-shadow .4s ease,
+        border-color .4s ease;
+}
+
+/* KARTU LANGKAH PEMESANAN */
+.bc-home-wrap .home-step.bc-scroll-reveal {
+    transition:
+        opacity .7s ease,
+        transform .7s cubic-bezier(.2, .7, .2, 1),
+        box-shadow .35s ease;
+}
+
+/* RESPONSIVE HP */
+@media (max-width: 600px) {
+    .bc-scroll-down {
+        right: 16px;
+        bottom: 76px;
+        width: 44px;
+        height: 44px;
+        font-size: 15px;
+    }
+
+    .bc-home-wrap .bc-scroll-reveal {
+        transform: translateY(22px);
+    }
+}
+
+/* AKSESIBILITAS: KURANGI ANIMASI */
+@media (prefers-reduced-motion: reduce) {
+    .bc-scroll-down,
+    .bc-home-wrap .bc-scroll-reveal,
+    .bc-home-wrap .bc-scroll-reveal.bc-is-visible {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
+
+    .bc-home-wrap .bc-scroll-reveal {
+        opacity: 1;
+    }
+}
+
+
+/* =========================================================
+   BLOOMCRAFT — TOMBOL SCROLL TURUN GLOBAL PELANGGAN
+   Digunakan oleh tombol .bc-scroll-down pada halaman pelanggan.
+   Visibilitas dan tujuan scroll tetap diatur oleh JavaScript.
+========================================================= */
+
+button.bc-scroll-down {
+    position: fixed;
+    right: 26px;
+    bottom: 88px;
+    z-index: 9997;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+button.bc-scroll-down.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+@media (max-width: 600px) {
+    button.bc-scroll-down {
+        right: 16px;
+        bottom: 76px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    button.bc-scroll-down {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* =========================================================
+   BLOOMCRAFT — DESAIN HALAMAN CHECKOUT
+   Khusus halaman checkout pelanggan
+   Tidak mengubah fungsi atau proses PHP
+========================================================= */
+
+.bc-co-gift {
+    width: min(1180px, calc(100% - 40px));
+    margin: 50px auto 80px;
+    color: #49332f;
+    font-family: 'DM Sans', sans-serif;
+}
+
+.bc-co-gift,
+.bc-co-gift * {
+    box-sizing: border-box;
+}
+
+/* HERO CHECKOUT */
+.bc-co-gift .bc-co-hero {
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto 42px;
+}
+
+.bc-co-gift .bc-co-hero h1 {
+    color: #713c43;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(30px, 4vw, 45px);
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0 0 13px;
+}
+
+.bc-co-gift .bc-co-hero p {
+    color: #89716d;
+    font-size: 15px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+/* BODY CHECKOUT */
+.bc-co-gift .bc-co-body {
+    width: 100%;
+    transition: opacity .35s ease;
+}
+
+.bc-co-gift .bc-co-body.is-loading {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.bc-co-gift .bc-co-body:not(.is-loading) {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* LAYOUT UTAMA */
+.bc-co-gift .checkout-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(280px, .85fr);
+    align-items: start;
+    gap: 28px;
+}
+
+/* KARTU FORM DAN RINGKASAN */
+.bc-co-gift .form-card,
+.bc-co-gift .summary-card,
+.bc-co-gift .checkout-summary,
+.bc-co-gift .order-summary {
+    min-width: 0;
+    background: #fffdfb;
+    border: 1px solid #eee1dc;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 10px 35px rgba(91, 48, 52, .07);
+}
+
+/* JUDUL BAGIAN FORM */
+.bc-co-gift .form-card h2,
+.bc-co-gift .form-card h3,
+.bc-co-gift .summary-card h2,
+.bc-co-gift .checkout-summary h2,
+.bc-co-gift .order-summary h2 {
+    color: #713c43;
+    font-family: 'Playfair Display', serif;
+    font-size: 23px;
+    margin: 0 0 22px;
+}
+
+/* KELOMPOK FORM */
+.bc-co-gift .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 21px;
+}
+
+.bc-co-gift .form-group label,
+.bc-co-gift label {
+    color: #563d39;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.bc-co-gift input:not([type="checkbox"]):not([type="radio"]),
+.bc-co-gift textarea,
+.bc-co-gift select {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 15px;
+    color: #49332f;
+    background: #fff;
+    border: 1px solid #e8d9d3;
+    border-radius: 11px;
+    outline: none;
+    font: inherit;
+    font-size: 14px;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.bc-co-gift textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.bc-co-gift input:focus,
+.bc-co-gift textarea:focus,
+.bc-co-gift select:focus {
+    border-color: #a85e69;
+    box-shadow: 0 0 0 3px rgba(168, 94, 105, .12);
+}
+
+.bc-co-gift input::placeholder,
+.bc-co-gift textarea::placeholder {
+    color: #b6a5a0;
+}
+
+/* CHECKBOX DAN RADIO */
+.bc-co-gift input[type="checkbox"],
+.bc-co-gift input[type="radio"] {
+    accent-color: #884c55;
+}
+
+/* TOMBOL */
+.bc-co-gift button,
+.bc-co-gift input[type="submit"],
+.bc-co-gift .btn,
+.bc-co-gift .btn-primary {
+    font-family: 'DM Sans', sans-serif;
+}
+
+.bc-co-gift button[type="submit"],
+.bc-co-gift input[type="submit"],
+.bc-co-gift .btn-primary {
+    min-height: 49px;
+    padding: 13px 23px;
+    color: #fff;
+    background: linear-gradient(135deg, #713c43, #965963);
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.bc-co-gift button[type="submit"]:hover,
+.bc-co-gift input[type="submit"]:hover,
+.bc-co-gift .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(113, 60, 67, .2);
+}
+
+/* RINGKASAN PESANAN */
+.bc-co-gift .summary-card,
+.bc-co-gift .checkout-summary,
+.bc-co-gift .order-summary {
+    position: sticky;
+    top: 25px;
+}
+
+.bc-co-gift .summary-card p,
+.bc-co-gift .checkout-summary p,
+.bc-co-gift .order-summary p {
+    color: #78635e;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* SKELETON */
+.bc-co-gift .bc-co-skel {
+    display: grid;
+    grid-template-columns: 1.5fr .85fr;
+    gap: 28px;
+}
+
+.bc-co-gift .bc-co-skel-panel {
+    padding: 25px;
+    background: #fffdfb;
+    border: 1px solid #eee1dc;
+    border-radius: 20px;
+}
+
+.bc-co-gift .bc-co-bar {
+    height: 15px;
+    margin-bottom: 17px;
+    border-radius: 8px;
+    background: linear-gradient(
+        90deg,
+        #f1e8e4 25%,
+        #faf4f1 50%,
+        #f1e8e4 75%
+    );
+    background-size: 200% 100%;
+    animation: bcCoShimmer 1.4s infinite linear;
+}
+
+.bc-co-gift .bc-co-bar.h {
+    width: 65%;
+    height: 23px;
+}
+
+.bc-co-gift .bc-co-bar.f {
+    width: 100%;
+}
+
+.bc-co-gift .bc-co-bar.b {
+    width: 45%;
+    height: 45px;
+    margin-top: 25px;
+}
+
+@keyframes bcCoShimmer {
+    to {
+        background-position: -200% 0;
+    }
+}
+
+/* RESPONSIVE TABLET */
+@media (max-width: 850px) {
+    .bc-co-gift .checkout-layout,
+    .bc-co-gift .bc-co-skel {
+        grid-template-columns: 1fr;
+    }
+
+    .bc-co-gift .summary-card,
+    .bc-co-gift .checkout-summary,
+    .bc-co-gift .order-summary {
+        position: static;
+    }
+}
+
+/* RESPONSIVE HP */
+@media (max-width: 600px) {
+    .bc-co-gift {
+        width: calc(100% - 28px);
+        margin: 30px auto 55px;
+    }
+
+    .bc-co-gift .bc-co-hero {
+        margin-bottom: 27px;
+    }
+
+    .bc-co-gift .bc-co-hero h1 {
+        font-size: 29px;
+    }
+
+    .bc-co-gift .bc-co-hero p {
+        font-size: 13px;
+    }
+
+    .bc-co-gift .form-card,
+    .bc-co-gift .summary-card,
+    .bc-co-gift .checkout-summary,
+    .bc-co-gift .order-summary {
+        padding: 20px 17px;
+        border-radius: 16px;
+    }
+
+    .bc-co-gift .checkout-layout,
+    .bc-co-gift .bc-co-skel {
+        gap: 17px;
+    }
+
+    .bc-co-gift input:not([type="checkbox"]):not([type="radio"]),
+    .bc-co-gift textarea,
+    .bc-co-gift select {
+        font-size: 14px;
+    }
+}
+
+/* AKSESIBILITAS */
+@media (prefers-reduced-motion: reduce) {
+    .bc-co-gift *,
+    .bc-co-gift *::before,
+    .bc-co-gift *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+/* =========================================================
+   PERBAIKAN SKELETON CHECKOUT
+   Menghilangkan skeleton yang masih tampil bersamaan
+   dengan form checkout.
+========================================================= */
+
+.bc-co-gift > .bc-co-skel,
+.bc-co-gift .bc-co-skel.is-active {
+    display: none !important;
+}
+
+/* Pastikan form checkout tampil normal */
+.bc-co-gift .bc-co-body {
+    display: block;
+    opacity: 1;
+    visibility: visible;
+}
+
+/* =========================================================
+   BLOOMCRAFT — MODERN FLORAL LUXURY CHECKOUT
+   Desain khusus halaman checkout pelanggan
+========================================================= */
+
+/* AREA UTAMA */
+.bc-co-gift {
+    position: relative;
+    isolation: isolate;
+    width: min(1180px, calc(100% - 40px));
+    margin: 45px auto 85px;
+    padding: 35px;
+    border-radius: 30px;
+    background:
+        radial-gradient(ellipse at 0% 0%, rgba(239, 190, 195, .34), transparent 38%),
+        radial-gradient(ellipse at 100% 85%, rgba(224, 190, 165, .25), transparent 35%),
+        linear-gradient(145deg, #fff9f6 0%, #fff1f0 48%, #fffaf5 100%);
+}
+
+/* DEKORASI LATAR */
+.bc-co-gift::before,
+.bc-co-gift::after {
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    color: rgba(151, 83, 96, .08);
+    font-family: serif;
+    font-size: 115px;
+    line-height: 1;
+}
+
+.bc-co-gift::before {
+    content: "✿";
+    top: 15px;
+    right: 35px;
+}
+
+.bc-co-gift::after {
+    content: "❀";
+    bottom: 20px;
+    left: 15px;
+}
+
+/* JUDUL CHECKOUT */
+.bc-co-gift .bc-co-hero {
+    max-width: 760px;
+    margin: 0 auto 38px;
+    padding: 15px 15px 25px;
+    text-align: center;
+}
+
+.bc-co-gift .bc-co-hero h1 {
+    color: #793d4b;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 4vw, 48px);
+    line-height: 1.2;
+    letter-spacing: -.8px;
+    margin-bottom: 14px;
+}
+
+.bc-co-gift .bc-co-hero p {
+    color: #96747a;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+/* SUSUNAN FORM DAN RINGKASAN */
+.bc-co-gift .checkout-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(280px, .85fr);
+    align-items: start;
+    gap: 25px;
+}
+
+/* KARTU FORM */
+.bc-co-gift .form-card {
+    padding: 32px;
+    border: 1px solid #f0d9d8;
+    border-radius: 23px;
+    background: linear-gradient(145deg, #ffffff, #fff9f7);
+    box-shadow:
+        0 15px 40px rgba(128, 67, 79, .09),
+        inset 0 1px 0 #ffffff;
+}
+
+/* KARTU RINGKASAN */
+.bc-co-gift .checkout-layout > :nth-child(2) {
+    padding: 27px;
+    border: 1px solid #e9c9cb;
+    border-radius: 23px;
+    background:
+        radial-gradient(circle at top right, rgba(255,255,255,.22), transparent 45%),
+        linear-gradient(145deg, #8d4c5a, #713b49);
+    color: #fffaf8;
+    box-shadow: 0 16px 38px rgba(113, 59, 73, .20);
+}
+
+.bc-co-gift .checkout-layout > :nth-child(2) h2,
+.bc-co-gift .checkout-layout > :nth-child(2) h3 {
+    color: #fff8f4;
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+}
+
+.bc-co-gift .checkout-layout > :nth-child(2) p,
+.bc-co-gift .checkout-layout > :nth-child(2) div,
+.bc-co-gift .checkout-layout > :nth-child(2) span {
+    color: #fff0eb;
+}
+
+.bc-co-gift .checkout-layout > :nth-child(2) hr {
+    border: 0;
+    border-top: 1px solid rgba(255,255,255,.3);
+    margin: 15px 0;
+}
+
+/* JUDUL BAGIAN FORM */
+.bc-co-gift .form-card h2,
+.bc-co-gift .form-card h3 {
+    color: #793d4b;
+    font-family: 'Playfair Display', serif;
+}
+
+/* LABEL */
+.bc-co-gift .form-group {
+    margin-bottom: 23px;
+    gap: 10px;
+}
+
+.bc-co-gift .form-group label,
+.bc-co-gift label {
+    color: #714a50;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* INPUT */
+.bc-co-gift input:not([type="checkbox"]):not([type="radio"]),
+.bc-co-gift textarea,
+.bc-co-gift select {
+    min-height: 49px;
+    padding: 13px 16px;
+    color: #573b40;
+    background: #fffdfc;
+    border: 1px solid #ead5d3;
+    border-radius: 13px;
+    box-shadow: 0 3px 10px rgba(120, 67, 76, .035);
+    font-family: 'DM Sans', sans-serif;
+    transition: .25s ease;
+}
+
+.bc-co-gift textarea {
+    min-height: 115px;
+}
+
+.bc-co-gift input:focus,
+.bc-co-gift textarea:focus,
+.bc-co-gift select:focus {
+    border-color: #ad6876;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(173, 104, 118, .12);
+}
+
+/* TOMBOL PILIH TANGGAL DAN TOMBOL FORM */
+.bc-co-gift button {
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: .22s ease;
+}
+
+.bc-co-gift .form-card button:not([type="submit"]) {
+    padding: 9px 15px;
+    color: #854b58;
+    background: #fae9e9;
+    border: 1px solid #edced0;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.bc-co-gift .form-card button:not([type="submit"]):hover {
+    color: white;
+    background: #9a5967;
+    border-color: #9a5967;
+    transform: translateY(-2px);
+}
+
+.bc-co-gift button[type="submit"],
+.bc-co-gift input[type="submit"] {
+    min-height: 51px;
+    padding: 14px 24px;
+    color: white;
+    background: linear-gradient(135deg, #793d4b, #aa6573);
+    border: 0;
+    border-radius: 13px;
+    box-shadow: 0 8px 18px rgba(121, 61, 75, .2);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.bc-co-gift button[type="submit"]:hover,
+.bc-co-gift input[type="submit"]:hover {
+    background: linear-gradient(135deg, #63313e, #914c5c);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 22px rgba(121, 61, 75, .25);
+}
+
+/* KETERANGAN FORM */
+.bc-co-gift .form-card small,
+.bc-co-gift .form-card p {
+    color: #987c7c;
+    line-height: 1.7;
+}
+
+/* RESPONSIVE */
+@media (max-width: 850px) {
+    .bc-co-gift {
+        padding: 25px;
+    }
+
+    .bc-co-gift .checkout-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .bc-co-gift .checkout-layout > :nth-child(2) {
+        position: static;
+    }
+}
+
+@media (max-width: 600px) {
+    .bc-co-gift {
+        width: calc(100% - 22px);
+        margin: 25px auto 55px;
+        padding: 15px;
+        border-radius: 20px;
+    }
+
+    .bc-co-gift .bc-co-hero {
+        margin-bottom: 20px;
+    }
+
+    .bc-co-gift .bc-co-hero h1 {
+        font-size: 29px;
+    }
+
+    .bc-co-gift .form-card {
+        padding: 20px 16px;
+        border-radius: 17px;
+    }
+
+    .bc-co-gift .checkout-layout > :nth-child(2) {
+        padding: 21px 17px;
+        border-radius: 17px;
+    }
+}
+
+
+/* =========================================================
+   BLOOMCRAFT — ELEGANT BLUSH CHECKOUT
+   Palet: Blush, Coral, Crimson, Mahogany, Cream
+========================================================= */
+
+.bc-co-gift {
+    background: #FFF9F6;
+    border: 1px solid #FCE9E9;
+    box-shadow: 0 12px 35px rgba(81, 16, 16, .06);
+    color: #511010;
+}
+
+/* DEKORASI */
+.bc-co-gift::before,
+.bc-co-gift::after {
+    color: rgba(199, 77, 77, .07);
+}
+
+/* JUDUL */
+.bc-co-gift .bc-co-hero h1 {
+    color: #511010;
+    background: none;
+    -webkit-text-fill-color: #511010;
+}
+
+.bc-co-gift .bc-co-hero p {
+    color: #8B1E1E;
+}
+
+/* KARTU FORM */
+.bc-co-gift .form-card {
+    background: #FFFFFF;
+    border: 1px solid #FCE9E9;
+    box-shadow: 0 10px 28px rgba(81, 16, 16, .055);
+}
+
+/* KARTU RINGKASAN */
+.bc-co-gift .checkout-layout > :nth-child(2) {
+    background: #FCE9E9;
+    color: #511010;
+    border: 1px solid #f3d3d3;
+    box-shadow: 0 10px 28px rgba(81, 16, 16, .07);
+}
+
+.bc-co-gift .checkout-layout > :nth-child(2) h2,
+.bc-co-gift .checkout-layout > :nth-child(2) h3 {
+    color: #511010;
+}
+
+.bc-co-gift .checkout-layout > :nth-child(2) p,
+.bc-co-gift .checkout-layout > :nth-child(2) div,
+.bc-co-gift .checkout-layout > :nth-child(2) span,
+.bc-co-gift .checkout-layout > :nth-child(2) strong {
+    color: #511010;
+}
+
+.bc-co-gift .checkout-layout > :nth-child(2) hr {
+    border-top: 1px solid rgba(139, 30, 30, .2);
+}
+
+/* JUDUL FORM */
+.bc-co-gift .form-card h2,
+.bc-co-gift .form-card h3 {
+    color: #511010;
+}
+
+/* LABEL */
+.bc-co-gift .form-group label,
+.bc-co-gift label {
+    color: #511010;
+}
+
+/* INPUT */
+.bc-co-gift input:not([type="checkbox"]):not([type="radio"]),
+.bc-co-gift textarea,
+.bc-co-gift select {
+    color: #511010;
+    background: #FFF9F6;
+    border: 1px solid #F0D1D1;
+}
+
+.bc-co-gift input::placeholder,
+.bc-co-gift textarea::placeholder {
+    color: #ad8585;
+}
+
+.bc-co-gift input:focus,
+.bc-co-gift textarea:focus,
+.bc-co-gift select:focus {
+    border-color: #C74D4D;
+    box-shadow: 0 0 0 3px rgba(199, 77, 77, .12);
+    background: #FFFFFF;
+}
+
+/* TOMBOL PILIH TANGGAL */
+.bc-co-gift .form-card button:not([type="submit"]) {
+    color: #8B1E1E;
+    background: #FCE9E9;
+    border: 1px solid #efcccc;
+    box-shadow: none;
+}
+
+.bc-co-gift .form-card button:not([type="submit"]):hover {
+    color: #FFFFFF;
+    background: #C74D4D;
+    border-color: #C74D4D;
+}
+
+/* TOMBOL BUAT PESANAN */
+.bc-co-gift button[type="submit"],
+.bc-co-gift input[type="submit"] {
+    color: #FFFFFF;
+    background: #8B1E1E;
+    border: none;
+    box-shadow: 0 6px 15px rgba(139, 30, 30, .16);
+}
+
+.bc-co-gift button[type="submit"]:hover,
+.bc-co-gift input[type="submit"]:hover {
+    background: #C74D4D;
+    box-shadow: 0 8px 18px rgba(139, 30, 30, .18);
+}
+
+/* KETERANGAN */
+.bc-co-gift .form-card small,
+.bc-co-gift .form-card p {
+    color: #8B1E1E;
+}
+
+/* CHECKBOX DAN RADIO */
+.bc-co-gift input[type="checkbox"],
+.bc-co-gift input[type="radio"] {
+    accent-color: #C74D4D;
+}
+
+/* SKELETON */
+.bc-co-gift .bc-co-skel-panel {
+    background: #FFFFFF;
+    border-color: #FCE9E9;
+}
+
+.bc-co-gift .bc-co-bar {
+    background: linear-gradient(
+        90deg,
+        #FCE9E9 25%,
+        #FFF9F6 50%,
+        #FCE9E9 75%
+    );
+    background-size: 200% 100%;
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+    .bc-co-gift {
+        background: #FFF9F6;
+    }
+}
+/* MENYAMAKAN WARNA FORM CHECKOUT DENGAN RINGKASAN PESANAN */
+
+.bc-co-gift .form-card {
+    background: #FCE9E9 !important;
+    border: 1px solid #f3d3d3;
+    box-shadow: 0 10px 28px rgba(81, 16, 16, .06);
+}
+
+/* Mempertahankan warna input agar tetap jelas */
+.bc-co-gift input:not([type="checkbox"]):not([type="radio"]),
+.bc-co-gift textarea,
+.bc-co-gift select {
+    background: #FFF9F6;
+}
+
+/* =====================================================
+   BLOOMCRAFT — ANIMASI SCROLL KATALOG
+===================================================== */
+
+.bc-catalog-reveal {
+    opacity: 0;
+    transform: translateY(35px);
+    filter: blur(3px);
+    transition:
+        opacity .75s ease,
+        transform .75s cubic-bezier(.22, 1, .36, 1),
+        filter .75s ease;
+    will-change: opacity, transform;
+}
+
+.bc-catalog-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bc-catalog-reveal {
+        opacity: 1;
+        transform: none;
+        filter: none;
+        transition: none;
+    }
+}
+
+/* =====================================================
+   PERBAIKAN POSISI SECTION BERANDA BLOOMCRAFT
+   Menjaga konten tetap di tengah pada berbagai ukuran layar.
+   Tidak mengubah desain Hero dan Footer.
+===================================================== */
+
+/* BATAS LEBAR AREA SECTION */
+.bc-home-wrap .home-collection,
+.bc-home-wrap .home-howto,
+.bc-home-wrap .home-about {
+    width: 100%;
+    max-width: 1240px;
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+}
+
+/* JUDUL SECTION COLLECTION DAN HOW TO ORDER */
+.bc-home-wrap .home-collection .home-section-heading,
+.bc-home-wrap .home-howto .home-section-heading {
+    width: 100%;
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+}
+
+/* GARIS DEKORASI DI BAWAH JUDUL */
+.bc-home-wrap .home-heading-flower {
+    width: 100%;
+    text-align: center;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* GRID KATEGORI */
+.bc-home-wrap .home-category-grid {
+    width: 100%;
+    max-width: 1240px;
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+}
+
+/* TOMBOL LIHAT SEMUA KOLEKSI */
+.bc-home-wrap .collection-bottom {
+    width: 100%;
+    text-align: center;
+}
+
+/* GRID LANGKAH PEMESANAN */
+.bc-home-wrap .home-steps {
+    width: 100%;
+    max-width: 1160px;
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+}
+
+/* LINK PANDUAN PEMESANAN */
+.bc-home-wrap .howto-link {
+    width: 100%;
+    text-align: center;
+}
+
+/* BAGIAN ABOUT */
+.bc-home-wrap .home-about {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+}
+
+/* ISI TEKS ABOUT */
+.bc-home-wrap .home-about .about-content {
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* =====================================================
+   RESPONSIVE LAPTOP DAN MONITOR BESAR
+===================================================== */
+
+@media (min-width: 1200px) {
+    .bc-home-wrap .home-collection,
+    .bc-home-wrap .home-howto,
+    .bc-home-wrap .home-about {
+        max-width: 1240px;
+    }
+}
+
+/* =====================================================
+   RESPONSIVE TABLET
+===================================================== */
+
+@media (max-width: 900px) {
+    .bc-home-wrap .home-collection,
+    .bc-home-wrap .home-howto,
+    .bc-home-wrap .home-about {
+        max-width: 100%;
+    }
+}
+
+/* =====================================================
+   RESPONSIVE HP
+===================================================== */
+
+@media (max-width: 600px) {
+    .bc-home-wrap .home-collection,
+    .bc-home-wrap .home-howto,
+    .bc-home-wrap .home-about {
+        width: 100%;
+    }
+
+    .bc-home-wrap .home-collection .home-section-heading,
+    .bc-home-wrap .home-howto .home-section-heading {
+        text-align: center;
+    }
+
+    .bc-home-wrap .collection-bottom,
+    .bc-home-wrap .howto-link {
+        text-align: center;
+    }
+}
+
+
+/* =========================================================
+   BLOOMCRAFT - ABOUT SECTION REDESIGN
+   Khusus bagian perkenalan BloomCraft di halaman beranda
+========================================================= */
+
+.bc-home-wrap .home-about {
+    grid-template-columns: 0.9fr 1.1fr;
+    align-items: center;
+    gap: 75px;
+}
+
+/* KONTEN KANAN */
+.bc-home-wrap .about-content {
+    max-width: 620px;
+    width: 100%;
+}
+
+/* LABEL KECIL */
+.bc-home-wrap .about-kicker {
+    display: inline-block;
+    color: #A65C5C;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    margin-bottom: 22px;
+    animation: aboutFadeUp .8s ease both;
+}
+
+/* JUDUL UTAMA */
+.bc-home-wrap .about-main-title {
+    color: #511010;
+    font-family: Georgia, serif;
+    font-size: clamp(34px, 4vw, 53px);
+    font-weight: 500;
+    line-height: 1.16;
+    letter-spacing: -1.5px;
+    margin: 0 0 8px;
+    animation: aboutFadeUp .9s ease .1s both;
+}
+
+.bc-home-wrap .about-main-title span {
+    display: block;
+    color: #A7444D;
+    font-style: italic;
+    font-weight: 400;
+    margin-top: 5px;
+}
+
+/* PEMISAH BUNGA */
+.bc-home-wrap .about-divider {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin: 20px 0 22px;
+    color: #B66B6B;
+}
+
+.bc-home-wrap .about-divider span {
+    font-size: 22px;
+    animation: aboutFlowerRotate 9s linear infinite;
+}
+
+.bc-home-wrap .about-divider i {
+    display: block;
+    width: 90px;
+    height: 1px;
+    background: linear-gradient(to right, #C77A7A, transparent);
+}
+
+/* SUBJUDUL */
+.bc-home-wrap .about-subtitle {
+    color: #713A3A;
+    font-family: Georgia, serif;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.5;
+    margin: 0 0 12px;
+    animation: aboutFadeUp .9s ease .2s both;
+}
+
+/* DESKRIPSI */
+.bc-home-wrap .about-description {
+    color: #765D5D;
+    font-size: 14px;
+    line-height: 1.9;
+    max-width: 540px;
+    margin: 0 0 24px;
+    animation: aboutFadeUp .9s ease .3s both;
+}
+
+/* INFORMASI FLOWERS & GIFTS */
+.bc-home-wrap .about-highlights {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 25px 0 25px;
+}
+
+.bc-home-wrap .about-highlight {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 15px 13px;
+    background: rgba(252, 233, 233, .65);
+    border: 1px solid rgba(199, 77, 77, .12);
+    border-radius: 13px;
+    transition: transform .35s ease, box-shadow .35s ease,
+                background .35s ease;
+    animation: aboutFadeUp .9s ease .4s both;
+}
+
+.bc-home-wrap .about-highlight:nth-child(2) {
+    animation-delay: .5s;
+}
+
+.bc-home-wrap .about-highlight:hover {
+    transform: translateY(-5px);
+    background: #FFF9F6;
+    box-shadow: 0 10px 25px rgba(139, 30, 30, .09);
+}
+
+/* IKON INFORMASI */
+.bc-home-wrap .about-highlight-icon {
+    flex: 0 0 39px;
+    width: 39px;
+    height: 39px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #A7444D;
+    background: #FCE9E9;
+    font-size: 16px;
+    transition: transform .35s ease;
+}
+
+.bc-home-wrap .about-highlight:hover .about-highlight-icon {
+    transform: rotate(-12deg) scale(1.08);
+}
+
+/* TEKS INFORMASI */
+.bc-home-wrap .about-highlight h4 {
+    color: #713A3A;
+    font-family: Georgia, serif;
+    font-size: 14px;
+    margin: 0 0 5px;
+}
+
+.bc-home-wrap .about-highlight p {
+    color: #876D6D;
+    font-size: 11px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* TOMBOL KENALI BLOOMCRAFT */
+.bc-home-wrap .about-content .home-about-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 13px 23px;
+    margin-top: 2px;
+    border: 1px solid #8B1E1E;
+    border-radius: 30px;
+    background: #8B1E1E;
+    color: #FFF9F6;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .3px;
+    text-decoration: none;
+    transition: background .3s ease, color .3s ease,
+                transform .3s ease, box-shadow .3s ease;
+    animation: aboutFadeUp .9s ease .6s both;
+}
+
+.bc-home-wrap .about-content .home-about-link i {
+    transition: transform .3s ease;
+}
+
+.bc-home-wrap .about-content .home-about-link:hover {
+    color: #8B1E1E;
+    background: transparent;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(139, 30, 30, .12);
+}
+
+.bc-home-wrap .about-content .home-about-link:hover i {
+    transform: translateX(5px);
+}
+
+/* ANIMASI ORNAMEN PADA ILUSTRASI KIRI */
+.bc-home-wrap .about-flower-top {
+    animation: aboutFloat 4s ease-in-out infinite;
+}
+
+.bc-home-wrap .about-flower-bottom {
+    animation: aboutFloat 5s ease-in-out infinite reverse;
+}
+
+.bc-home-wrap .about-center-art i {
+    animation: aboutSoftPulse 3s ease-in-out infinite;
+}
+
+/* ANIMASI MASUK */
+@keyframes aboutFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes aboutFloat {
+    0%, 100% {
+        transform: translateY(0) rotate(0);
+    }
+
+    50% {
+        transform: translateY(-10px) rotate(5deg);
+    }
+}
+
+@keyframes aboutFlowerRotate {
+    from {
+        transform: rotate(0);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes aboutSoftPulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.07);
+    }
+}
+
+/* RESPONSIVE LAPTOP KECIL DAN TABLET */
+@media (max-width: 900px) {
+    .bc-home-wrap .home-about {
+        grid-template-columns: 1fr 1fr;
+        gap: 35px;
+        padding-left: 6%;
+        padding-right: 6%;
+    }
+
+    .bc-home-wrap .about-highlights {
+        grid-template-columns: 1fr;
+    }
+
+    .bc-home-wrap .about-main-title {
+        font-size: clamp(30px, 4vw, 42px);
+    }
+}
+
+/* RESPONSIVE HP */
+@media (max-width: 650px) {
+    .bc-home-wrap .home-about {
+        grid-template-columns: 1fr;
+        gap: 35px;
+        padding: 65px 7%;
+    }
+
+    .bc-home-wrap .about-visual {
+        min-height: 330px;
+    }
+
+    .bc-home-wrap .about-decorative-frame {
+        max-width: 320px;
+        height: 300px;
+    }
+
+    .bc-home-wrap .about-content {
+        max-width: 100%;
+    }
+
+    .bc-home-wrap .about-main-title {
+        font-size: 36px;
+    }
+
+    .bc-home-wrap .about-subtitle {
+        font-size: 18px;
+    }
+
+    .bc-home-wrap .about-highlights {
+        grid-template-columns: 1fr;
+    }
+
+    .bc-home-wrap .about-stamp {
+        right: 0;
+    }
+}
+
+/* MENGHORMATI PENGATURAN REDUKSI ANIMASI */
+@media (prefers-reduced-motion: reduce) {
+    .bc-home-wrap .about-content *,
+    .bc-home-wrap .about-flower-top,
+    .bc-home-wrap .about-flower-bottom,
+    .bc-home-wrap .about-center-art i,
+    .bc-home-wrap .about-divider span {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* =====================================================
+   PERBAIKAN LAYOUT ABOUT BLOOMCRAFT
+   FOTO DI KIRI - KONTEN DI KANAN
+===================================================== */
+
+/* Susunan utama untuk layar laptop */
+.bc-home-wrap .home-about {
+    display: grid !important;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 90px 55px;
+
+    gap: 65px;
+    box-sizing: border-box;
+}
+
+/* KOLOM KIRI: FOTO BUNGA */
+.bc-home-wrap .home-about .about-visual {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 100%;
+    min-width: 0;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+/* Ukuran foto */
+.bc-home-wrap .about-photo-frame {
+    width: 100%;
+    max-width: 390px;
+    margin: 0 auto;
+}
+
+/* KOLOM KANAN: SELURUH TULISAN */
+.bc-home-wrap .home-about .about-content {
+    display: block;
+    width: 100%;
+    max-width: 620px;
+    min-width: 0;
+
+    margin: 0;
+    text-align: left;
+    box-sizing: border-box;
+}
+
+/* Judul dan deskripsi tetap rata kiri */
+.bc-home-wrap .about-content .about-kicker,
+.bc-home-wrap .about-content .about-main-title,
+.bc-home-wrap .about-content .about-subtitle,
+.bc-home-wrap .about-content .about-description {
+    text-align: left;
+}
+
+/* Kartu informasi */
+.bc-home-wrap .about-content .about-highlights {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Tombol */
+.bc-home-wrap .about-content .home-about-link {
+    margin-left: 0;
+}
+
+/* LAPTOP KECIL DAN TABLET */
+@media (max-width: 900px) {
+    .bc-home-wrap .home-about {
+        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr) !important;
+        gap: 30px;
+        padding: 70px 30px;
+    }
+
+    .bc-home-wrap .about-photo-frame {
+        max-width: 320px;
+    }
+
+    .bc-home-wrap .about-content .about-highlights {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* HP: FOTO DI ATAS, TULISAN DI BAWAH */
+@media (max-width: 650px) {
+    .bc-home-wrap .home-about {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 35px;
+        padding: 60px 22px;
+    }
+
+    .bc-home-wrap .home-about .about-visual {
+        padding: 15px 25px;
+    }
+
+    .bc-home-wrap .about-photo-frame {
+        max-width: 300px;
+    }
+
+    .bc-home-wrap .home-about .about-content {
+        max-width: 100%;
+    }
+
+    .bc-home-wrap .about-content .about-highlights {
+        grid-template-columns: 1fr;
+    }
+}

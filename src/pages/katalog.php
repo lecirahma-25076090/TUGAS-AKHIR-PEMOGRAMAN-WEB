@@ -1220,4 +1220,5 @@ include __DIR__ . '/../components/novbar.php';
 })();
 </script>
 
+
 <?php include __DIR__ . '/../components/footer.php'; ?>
