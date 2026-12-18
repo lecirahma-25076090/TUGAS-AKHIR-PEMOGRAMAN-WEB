@@ -2,73 +2,87 @@
 
 ## 1. Pengertian
 
-Entity Relationship Diagram (ERD) merupakan gambaran hubungan antarentitas yang digunakan dalam database. ERD pada Sistem Pemesanan Buket Berbasis Web dibuat untuk menggambarkan data yang dibutuhkan dalam proses pemesanan buket, mulai dari data produk, pelanggan, pesanan, detail pesanan, pembayaran, hingga admin.
+Entity Relationship Diagram (ERD) merupakan diagram yang menggambarkan entitas, atribut, serta hubungan antarentitas dalam sebuah database. ERD pada Sistem Pemesanan Buket Berbasis Web BloomCraft digunakan untuk menjelaskan struktur data yang mendukung proses pengelolaan produk, pelanggan, pesanan, detail pesanan, pembayaran, dan aktivitas lainnya pada website.
+
+ERD dibuat sebagai gambaran hubungan antar-data yang digunakan oleh sistem, sehingga proses penyimpanan dan pengelolaan data dapat berjalan secara terstruktur.
 
 ## 2. Entitas yang Digunakan
 
-Berikut entitas yang digunakan dalam rancangan database Sistem Pemesanan Buket Berbasis Web:
+Database BloomCraft menggunakan beberapa tabel untuk mendukung kebutuhan sistem. Berikut enam entitas utama dalam proses pemesanan produk.
 
 ### a. Admin
-Digunakan untuk menyimpan data admin yang mengelola produk dan pesanan pada website.
 
-- id_admin (Primary Key)
-- username
-- password
-- nama_admin
+Digunakan untuk menyimpan informasi akun admin yang memiliki akses untuk mengelola website.
+
+- `id_admin` (Primary Key)
+- `username`
+- `password`
+- `nama_admin`
 
 ### b. Pelanggan
+
 Digunakan untuk menyimpan informasi pelanggan ketika melakukan pemesanan tanpa harus membuat akun.
 
-- id_pelanggan (Primary Key)
-- nama_pelanggan
-- no_whatsapp
-- email
+- `id_pelanggan` (Primary Key)
+- `nama_pelanggan`
+- `no_whatsapp`
+- `email`
 
 ### c. Produk
+
 Digunakan untuk menyimpan informasi buket yang ditampilkan pada katalog website.
 
-- id_produk (Primary Key)
-- nama_produk
-- deskripsi
-- harga
-- stok
-- gambar
-- status_produk
+- `id_produk` (Primary Key)
+- `nama_produk`
+- `deskripsi`
+- `harga`
+- `stok`
+- `gambar`
+- `status_produk`
 
 ### d. Pesanan
-Digunakan untuk menyimpan informasi pemesanan yang dilakukan pelanggan, termasuk informasi pengiriman dan status pesanan.
 
-- id_pesanan (Primary Key)
-- id_pelanggan (Foreign Key)
-- id_admin (Foreign Key)
-- kode_pesanan
-- tanggal_pesan
-- tanggal_pengiriman
-- alamat_pengiriman
-- total_harga
-- status_pesanan
+Digunakan untuk menyimpan informasi pemesanan yang dilakukan pelanggan, termasuk informasi pengiriman, catatan kartu, total harga, dan status pesanan.
+
+- `id_pesanan` (Primary Key)
+- `id_pelanggan` (Foreign Key)
+- `id_admin` (Foreign Key)
+- `kode_pesanan`
+- `tanggal_pesan`
+- `tanggal_pengiriman`
+- `alamat_pengiriman`
+- `catatan_kartu`
+- `total_harga`
+- `status_pesanan`
 
 ### e. Detail Pesanan
+
 Digunakan untuk menyimpan rincian produk yang dipesan dalam suatu pesanan, termasuk jumlah produk dan harga pada saat pemesanan.
 
-- id_detail (Primary Key)
-- id_pesanan (Foreign Key)
-- id_produk (Foreign Key)
-- jumlah
-- harga_saat_pesan
-- subtotal
+- `id_detail` (Primary Key)
+- `id_pesanan` (Foreign Key)
+- `id_produk` (Foreign Key)
+- `jumlah`
+- `harga_saat_pesan`
+- `subtotal`
 
 ### f. Pembayaran
-Digunakan untuk menyimpan informasi pembayaran pesanan, termasuk metode pembayaran dan bukti pembayaran yang diunggah pelanggan.
 
-- id_pembayaran (Primary Key)
-- id_pesanan (Foreign Key)
-- metode_pembayaran
-- bukti_pembayaran
-- tanggal_pembayaran
-- status_pembayaran
+Digunakan untuk menyimpan informasi pembayaran pesanan, termasuk metode pembayaran, nama pengirim, bukti pembayaran, tanggal pembayaran, dan status pembayaran.
+
+- `id_pembayaran` (Primary Key)
+- `id_pesanan` (Foreign Key)
+- `metode_pembayaran`
+- `nama_pengirim`
+- `bukti_pembayaran`
+- `tanggal_pembayaran`
+- `status_pembayaran`
+
+Selain enam entitas utama tersebut, database BloomCraft juga memiliki tabel pendukung untuk menangani permintaan custom bouquet, menyimpan foto referensi custom, dan mengatur zona pengiriman. Tabel pendukung tersebut meliputi `custom_bouquet`, `custom_bouquet_foto`, dan `zona_ongkir`.
 
 ## 3. Diagram ERD
+
+Diagram berikut menggambarkan hubungan enam entitas utama dalam proses pemesanan produk BloomCraft.
 
 ```mermaid
 erDiagram
@@ -110,6 +124,7 @@ erDiagram
         datetime tanggal_pesan
         date tanggal_pengiriman
         text alamat_pengiriman
+        text catatan_kartu
         decimal total_harga
         varchar status_pesanan
     }
@@ -127,41 +142,54 @@ erDiagram
         int id_pembayaran PK
         int id_pesanan FK
         varchar metode_pembayaran
+        varchar nama_pengirim
         varchar bukti_pembayaran
         datetime tanggal_pembayaran
         varchar status_pembayaran
     }
 ```
 
+**Catatan:** Diagram di atas menggambarkan entitas utama pemesanan. Tabel custom bouquet, foto referensi custom, dan zona pengiriman merupakan tabel pendukung yang juga digunakan dalam implementasi database. Untuk menampilkan seluruh hubungan dan atribut tabel tersebut secara akurat, diagram lengkap perlu dicocokkan dengan struktur tabel aktual di TiDB Cloud.
+
 ## 4. Penjelasan Hubungan Antarentitas
 
 1. **Admin dan Pesanan**  
-   Admin dapat mengelola banyak pesanan, sedangkan setiap pesanan dapat dikelola oleh admin. Admin yang menangani pesanan dapat dicatat setelah pesanan mulai diproses.
+   Admin dapat mengelola banyak pesanan. Informasi admin yang menangani pesanan dapat disimpan pada tabel Pesanan melalui `id_admin`.
 
 2. **Pelanggan dan Pesanan**  
    Satu pelanggan dapat melakukan lebih dari satu pesanan, sedangkan satu pesanan hanya dimiliki oleh satu pelanggan.
 
 3. **Pesanan dan Detail Pesanan**  
-   Satu pesanan memiliki satu atau lebih detail pesanan yang berisi produk, jumlah, dan harga produk yang dipesan.
+   Satu pesanan dapat memiliki satu atau lebih detail pesanan yang berisi informasi produk, jumlah, harga saat pemesanan, dan subtotal.
 
 4. **Produk dan Detail Pesanan**  
-   Satu produk dapat tercatat dalam banyak detail pesanan, sedangkan satu detail pesanan hanya mengacu pada satu produk.
+   Satu produk dapat tercatat dalam banyak detail pesanan, sedangkan setiap detail pesanan mengacu pada satu produk.
 
 5. **Pesanan dan Pembayaran**  
-   Satu pesanan memiliki maksimal satu data pembayaran yang berisi metode pembayaran, bukti pembayaran, dan status pembayaran.
+   Data pembayaran terhubung dengan pesanan melalui `id_pesanan`. Hubungan ini digunakan untuk menyimpan informasi pembayaran dan memudahkan admin melakukan verifikasi.
 
-## 5. Kesesuaian ERD dengan Wireframe
+## 5. Kesesuaian ERD dengan Fitur BloomCraft
 
-Rancangan ERD ini disusun berdasarkan proses yang terdapat pada wireframe website, yaitu:
+Rancangan ERD mendukung beberapa proses utama pada website BloomCraft, yaitu:
 
 - **Halaman Beranda dan Katalog:** menggunakan data pada tabel Produk untuk menampilkan buket yang tersedia.
 - **Halaman Detail Produk:** menampilkan informasi produk berdasarkan data pada tabel Produk.
 - **Halaman Keranjang:** menampung pilihan produk dan jumlah produk yang akan dipesan sebelum checkout.
-- **Halaman Checkout:** menyimpan data pelanggan, alamat pengiriman, tanggal pengiriman, serta informasi pesanan.
-- **Halaman Pembayaran:** menyimpan metode pembayaran dan bukti pembayaran pada tabel Pembayaran.
+- **Halaman Checkout:** menggunakan data Pelanggan dan menyimpan informasi pemesanan pada tabel Pesanan.
+- **Halaman Pembayaran:** menggunakan tabel Pembayaran untuk menyimpan metode pembayaran, nama pengirim, bukti pembayaran, dan status pembayaran.
 - **Halaman Konfirmasi Pesanan:** menampilkan informasi pesanan yang tersimpan pada tabel Pesanan dan Detail Pesanan.
-- **Halaman Pelacakan Pesanan:** menggunakan kode pesanan dan nomor WhatsApp untuk membantu pelanggan melihat status pesanan.
+- **Halaman Pelacakan Pesanan:** menggunakan kode pesanan dan nomor WhatsApp pelanggan untuk membantu menampilkan informasi serta status pesanan.
+- **Fitur Custom Bouquet:** didukung oleh tabel custom bouquet dan foto referensi untuk menyimpan data permintaan buket sesuai keinginan pelanggan.
+- **Pengaturan Pengiriman:** didukung oleh tabel zona pengiriman untuk menyimpan informasi zona dan biaya pengiriman.
 
-## 6. Kesimpulan
+## 6. Implementasi Database
 
-ERD ini merupakan rancangan awal database yang digunakan untuk mendukung Sistem Pemesanan Buket Berbasis Web. Rancangan terdiri dari enam entitas utama yang saling berhubungan untuk mendukung pengelolaan produk, pemesanan tanpa akun pelanggan, pembayaran, dan pelacakan pesanan. Rancangan ini akan menjadi dasar dalam pembuatan database menggunakan MySQL atau MariaDB pada tahap implementasi.
+ERD digunakan sebagai gambaran hubungan data dalam proses perancangan dan pengembangan database BloomCraft. Dalam implementasinya, database menggunakan TiDB Cloud yang kompatibel dengan MySQL.
+
+Website menggunakan PHP dan MySQLi untuk mengakses database tersebut. Data yang tersimpan digunakan oleh halaman pelanggan maupun admin sesuai dengan kebutuhan masing-masing fitur.
+
+## 7. Kesimpulan
+
+Entity Relationship Diagram (ERD) BloomCraft menggambarkan hubungan antarentitas yang digunakan untuk mendukung proses pemesanan buket berbasis web. Entitas utama terdiri dari Admin, Pelanggan, Produk, Pesanan, Detail Pesanan, dan Pembayaran. Selain itu, terdapat tabel pendukung untuk menangani permintaan custom bouquet, foto referensi, serta pengaturan zona pengiriman.
+
+Rancangan ERD menjadi acuan dalam memahami struktur dan hubungan data yang digunakan pada database TiDB Cloud serta mendukung pengembangan fitur website BloomCraft.
