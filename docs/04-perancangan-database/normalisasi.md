@@ -1,10 +1,14 @@
 # Normalisasi Database
 
-Normalisasi dilakukan untuk menyusun data database agar lebih terstruktur dan mengurangi pengulangan data. Pada website Sistem Pemesanan Buket Berbasis Web, proses normalisasi digunakan untuk memisahkan data pelanggan, produk, pesanan, detail pesanan, dan pembayaran sesuai dengan kebutuhan penyimpanan data.
+Normalisasi database merupakan proses penyusunan data agar lebih terstruktur, mengurangi pengulangan data, dan menjaga konsistensi informasi. Pada Sistem Pemesanan Buket Berbasis Web BloomCraft, normalisasi digunakan untuk memisahkan data pelanggan, produk, pesanan, detail pesanan, pembayaran, serta data pendukung lainnya sesuai dengan kebutuhan sistem.
+
+Proses normalisasi dilakukan melalui beberapa tahapan, yaitu Unnormalized Form (UNF), First Normal Form (1NF), Second Normal Form (2NF), dan Third Normal Form (3NF). Tahapan ini digunakan sebagai dasar dalam menyusun struktur tabel database BloomCraft.
 
 ## 1. Bentuk Data Awal (UNF)
 
-Sebelum data dipisahkan ke dalam tabel, informasi pemesanan dapat dicatat dalam satu tabel yang berisi data pelanggan, pesanan, dan produk yang dibeli. Contoh data awal pemesanan dapat dilihat berikut ini.
+Sebelum data dipisahkan ke dalam beberapa tabel, informasi pemesanan dapat dicatat dalam satu tabel yang berisi data pelanggan, pesanan, dan produk yang dibeli.
+
+Contoh data awal pemesanan dapat dilihat pada tabel berikut.
 
 | Kode Pesanan | Nama Pelanggan | WhatsApp | Produk | Jumlah | Harga |
 |---|---|---|---|---|---|
@@ -12,11 +16,13 @@ Sebelum data dipisahkan ke dalam tabel, informasi pemesanan dapat dicatat dalam 
 | PB001 | Rani | 08xxxx | Buket Snack | 2 | 150000 |
 | PB002 | Dinda | 08xxxx | Buket Tulip | 1 | 120000 |
 
-Pada bentuk data awal tersebut, informasi pelanggan dan pesanan dapat muncul berulang ketika satu pesanan berisi beberapa produk. Selain itu, data produk dan transaksi masih tercampur sehingga perlu disusun kembali.
+Pada bentuk data awal tersebut, informasi pelanggan dan pesanan dapat muncul berulang ketika satu pesanan berisi beberapa produk. Data pelanggan, produk, dan transaksi juga masih tercampur dalam satu tabel sehingga perlu disusun kembali agar lebih terorganisasi.
 
 ## 2. First Normal Form (1NF)
 
-Pada tahap 1NF, setiap kolom diisi dengan satu nilai dan setiap baris mewakili satu rincian data. Produk yang dipesan dicatat dalam baris terpisah, sehingga tidak ada beberapa produk yang digabung dalam satu kolom.
+Pada tahap First Normal Form (1NF), setiap kolom harus berisi satu nilai atau bersifat atomik. Setiap baris juga harus dapat dibedakan dari baris lainnya.
+
+Produk yang dipesan dicatat dalam baris terpisah sehingga tidak ada beberapa produk yang digabung dalam satu kolom.
 
 | Kode Pesanan | Nama Pelanggan | WhatsApp | Produk | Jumlah | Harga |
 |---|---|---|---|---|---|
@@ -24,13 +30,15 @@ Pada tahap 1NF, setiap kolom diisi dengan satu nilai dan setiap baris mewakili s
 | PB001 | Rani | 08xxxx | Buket Snack | 2 | 150000 |
 | PB002 | Dinda | 08xxxx | Buket Tulip | 1 | 120000 |
 
-Pada tahap ini, data produk dalam setiap pesanan sudah dicatat secara terpisah. Namun, data pelanggan dan informasi pesanan masih berulang apabila terdapat beberapa produk dalam satu transaksi.
+Pada tahap ini, setiap produk dalam pesanan sudah dicatat secara terpisah. Namun, informasi pelanggan dan pesanan masih berulang apabila satu transaksi memiliki lebih dari satu produk. Oleh karena itu, data perlu dipisahkan lebih lanjut pada tahap berikutnya.
 
 ## 3. Second Normal Form (2NF)
 
-Pada tahap 2NF, data mulai dipisahkan berdasarkan fungsi dan ketergantungan datanya. Informasi pelanggan, produk, pesanan, dan rincian produk yang dipesan tidak lagi disimpan dalam satu tabel yang sama.
+Pada tahap Second Normal Form (2NF), tabel harus memenuhi ketentuan 1NF dan setiap atribut non-kunci harus bergantung sepenuhnya pada kunci utama tabel.
 
-Pemisahan data dilakukan menjadi beberapa tabel berikut:
+Data mulai dipisahkan berdasarkan fungsi dan ketergantungannya. Informasi pelanggan, produk, pesanan, dan rincian produk yang dipesan tidak lagi disimpan dalam satu tabel yang sama.
+
+Pemisahan data dilakukan menjadi beberapa tabel berikut.
 
 ### Tabel Pelanggan
 
@@ -38,6 +46,8 @@ Pemisahan data dilakukan menjadi beberapa tabel berikut:
 |---|---|---|---|
 | 1 | Rani | 08xxxx | rani@email.com |
 | 2 | Dinda | 08xxxx | dinda@email.com |
+
+Tabel Pelanggan digunakan untuk menyimpan informasi pelanggan yang melakukan pemesanan.
 
 ### Tabel Produk
 
@@ -47,12 +57,16 @@ Pemisahan data dilakukan menjadi beberapa tabel berikut:
 | 2 | Buket Snack | 150000 |
 | 3 | Buket Tulip | 120000 |
 
+Tabel Produk digunakan untuk menyimpan informasi produk yang tersedia pada katalog website.
+
 ### Tabel Pesanan
 
 | id_pesanan | id_pelanggan | kode_pesanan | total_harga |
 |---|---|---|---|
 | 1 | 1 | PB001 | 400000 |
 | 2 | 2 | PB002 | 120000 |
+
+Tabel Pesanan digunakan untuk menyimpan informasi transaksi yang dilakukan pelanggan.
 
 ### Tabel Detail Pesanan
 
@@ -62,29 +76,43 @@ Pemisahan data dilakukan menjadi beberapa tabel berikut:
 | 2 | 1 | 2 | 2 | 150000 | 300000 |
 | 3 | 2 | 3 | 1 | 120000 | 120000 |
 
-Dengan pemisahan tersebut, informasi pelanggan dan produk dapat disimpan pada tabel masing-masing, sedangkan rincian produk yang dibeli disimpan pada tabel Detail Pesanan. Harga produk ketika dipesan juga dicatat agar tetap sesuai dengan transaksi yang dilakukan.
+Tabel Detail Pesanan digunakan untuk menyimpan rincian produk yang terdapat dalam setiap transaksi.
+
+Dengan pemisahan tersebut, informasi pelanggan dan produk dapat disimpan pada tabel masing-masing. Sementara itu, hubungan antara pesanan dan produk dicatat melalui tabel Detail Pesanan. Harga produk saat dipesan juga disimpan agar nilai transaksi tetap sesuai dengan harga ketika pemesanan dilakukan.
 
 ## 4. Third Normal Form (3NF)
 
-Pada tahap 3NF, tabel diperiksa kembali agar setiap atribut menyimpan informasi sesuai dengan fungsi tabelnya dan tidak bergantung pada atribut lain yang bukan kunci tabel.
+Pada tahap Third Normal Form (3NF), tabel harus memenuhi ketentuan 2NF dan tidak memiliki ketergantungan transitif pada atribut non-kunci. Setiap atribut non-kunci harus bergantung pada kunci utama tabelnya.
 
-Pada rancangan website pemesanan buket, data disusun menjadi enam tabel utama sebagai berikut:
+Pada database BloomCraft, data disusun berdasarkan fungsi masing-masing tabel agar informasi tidak tercampur dan lebih mudah dikelola.
+
+Berikut tabel utama yang digunakan:
 
 | Nama Tabel | Fungsi |
 |---|---|
-| Admin | Menyimpan data akun admin yang mengelola website. |
+| Admin | Menyimpan informasi akun admin yang mengelola website. |
 | Pelanggan | Menyimpan informasi pelanggan saat melakukan pemesanan. |
 | Produk | Menyimpan informasi buket yang ditampilkan pada katalog. |
-| Pesanan | Menyimpan informasi transaksi dan pengiriman pelanggan. |
-| Detail Pesanan | Menyimpan rincian produk, jumlah, dan harga dalam pesanan. |
-| Pembayaran | Menyimpan informasi metode pembayaran, bukti pembayaran, dan status pembayaran. |
+| Pesanan | Menyimpan informasi transaksi, pelanggan, pengiriman, dan status pesanan. |
+| Detail Pesanan | Menyimpan rincian produk, jumlah, harga saat pemesanan, dan subtotal. |
+| Pembayaran | Menyimpan informasi metode pembayaran, nama pengirim, bukti pembayaran, dan status pembayaran. |
 
-Data admin dipisahkan dari data pesanan, sedangkan data pembayaran disimpan pada tabel tersendiri. Data pelanggan dan produk juga tidak dicampur dengan rincian transaksi. Pemisahan ini membantu pengelolaan data menjadi lebih terstruktur.
+Selain tabel utama tersebut, database BloomCraft juga memiliki tabel pendukung untuk memenuhi kebutuhan fitur lainnya, yaitu:
+
+| Nama Tabel | Fungsi |
+|---|---|
+| custom_bouquet | Menyimpan informasi permintaan custom bouquet dari pelanggan. |
+| custom_bouquet_foto | Menyimpan informasi foto referensi yang diunggah untuk permintaan custom bouquet. |
+| zona_ongkir | Menyimpan informasi zona pengiriman dan biaya pengiriman. |
+
+Pemisahan tabel tersebut membantu pengelolaan data produk, pelanggan, transaksi, pembayaran, permintaan custom, dan pengiriman agar lebih terstruktur. Setiap tabel memiliki identitas data melalui primary key, sedangkan hubungan antar-tabel menggunakan foreign key sesuai struktur database.
 
 ## 5. Hasil Normalisasi
 
-Berdasarkan proses penyusunan data dari bentuk awal hingga rancangan tabel, database Sistem Pemesanan Buket Berbasis Web direncanakan menggunakan enam tabel utama, yaitu Admin, Pelanggan, Produk, Pesanan, Detail Pesanan, dan Pembayaran.
+Berdasarkan proses penyusunan data dari bentuk awal hingga pemisahan tabel, database BloomCraft menggunakan enam tabel utama dan beberapa tabel pendukung untuk memenuhi kebutuhan sistem.
 
-Setiap tabel memiliki primary key sebagai identitas data dan beberapa tabel menggunakan foreign key untuk menghubungkan data. Rancangan ini disesuaikan dengan kebutuhan website, mulai dari menampilkan katalog, menerima pemesanan tanpa akun pelanggan, menyimpan rincian pesanan, mengelola pembayaran, hingga melakukan pelacakan pesanan.
+Tabel utama terdiri dari Admin, Pelanggan, Produk, Pesanan, Detail Pesanan, dan Pembayaran. Sementara itu, tabel pendukung terdiri dari custom_bouquet, custom_bouquet_foto, dan zona_ongkir.
 
-Normalisasi ini merupakan bagian dari perancangan awal database dan akan diperiksa kembali sebelum diterapkan menggunakan MySQL/MariaDB.
+Struktur tabel tersebut digunakan untuk mendukung berbagai proses pada website, mulai dari menampilkan katalog, menyimpan data pelanggan, menerima pemesanan tanpa akun, mencatat rincian produk, mengelola pembayaran, menangani permintaan custom bouquet, hingga mengatur biaya pengiriman.
+
+Hasil perancangan ini menjadi acuan dalam pengelolaan database BloomCraft yang diimplementasikan menggunakan TiDB Cloud. Dengan pemisahan data berdasarkan fungsi masing-masing tabel, informasi dapat dikelola secara lebih terstruktur dan mendukung kebutuhan fitur website.
